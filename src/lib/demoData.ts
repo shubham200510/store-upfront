@@ -50,9 +50,14 @@ const mithaiSignatureId = '20000000-0000-4000-8000-000000000007';
 const mithaiGiftingId = '20000000-0000-4000-8000-000000000008';
 const mithaiFarsanId = '20000000-0000-4000-8000-000000000009';
 
-function mithaiMetadata(variants: ItemVariant[], tags: string[]) {
+function taggedMetadata(variants: ItemVariant[], tags: string[]) {
   return { variants, tags };
 }
+
+const noorId = '10000000-0000-4000-8000-000000000004';
+const noorSkincareId = '20000000-0000-4000-8000-000000000010';
+const noorColourId = '20000000-0000-4000-8000-000000000011';
+const noorBridalId = '20000000-0000-4000-8000-000000000012';
 
 export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
   'roast-house-cafe': {
@@ -542,7 +547,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             is_veg: true,
             is_bestseller: true,
             image_url: "https://images.unsplash.com/photo-1667185487656-91aee4306658?auto=format&fit=crop&w=1200&q=80",
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 320 },
               { id: '500g', name: '500g', price: 620 },
               { id: '1kg', name: '1 kg', price: 1200 },
@@ -559,7 +564,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 195,
             is_veg: true,
             is_bestseller: true,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 195 },
               { id: '500g', name: '500g', price: 375 },
               { id: '1kg', name: '1 kg', price: 720 },
@@ -577,7 +582,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             is_veg: true,
             is_bestseller: false,
             image_url: "https://images.unsplash.com/photo-1681476747916-8a8fc7e2001e?auto=format&fit=crop&w=1200&q=80",
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 185 },
               { id: '500g', name: '500g', price: 355 },
               { id: '1kg', name: '1 kg', price: 680 },
@@ -604,7 +609,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 540,
             is_veg: true,
             is_bestseller: true,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: 'small-box', name: '6-piece box', price: 540 },
               { id: 'medium-box', name: '12-piece box', price: 1020 },
               { id: 'large-box', name: '24-piece box', price: 1950 },
@@ -621,7 +626,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 290,
             is_veg: true,
             is_bestseller: false,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 290 },
               { id: '500g', name: '500g', price: 560 },
               { id: '1kg', name: '1 kg', price: 1080 },
@@ -638,7 +643,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 490,
             is_veg: true,
             is_bestseller: false,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: 'small-box', name: '6-piece box', price: 490 },
               { id: 'medium-box', name: '12-piece box', price: 940 },
               { id: 'large-box', name: '24-piece box', price: 1800 },
@@ -665,7 +670,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 130,
             is_veg: true,
             is_bestseller: false,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 130 },
               { id: '500g', name: '500g', price: 245 },
               { id: '1kg', name: '1 kg', price: 465 },
@@ -682,7 +687,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 105,
             is_veg: true,
             is_bestseller: false,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 105 },
               { id: '500g', name: '500g', price: 200 },
               { id: '1kg', name: '1 kg', price: 380 },
@@ -699,7 +704,7 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
             price: 125,
             is_veg: true,
             is_bestseller: false,
-            metadata: mithaiMetadata([
+            metadata: taggedMetadata([
               { id: '250g', name: '250g', price: 125 },
               { id: '500g', name: '500g', price: 235 },
               { id: '1kg', name: '1 kg', price: 450 },
@@ -750,6 +755,248 @@ export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
         title: "A festive thali",
         subtitle: null,
         image_url: "https://images.unsplash.com/photo-1659907521212-8bbdfa688aa6?auto=format&fit=crop&w=1200&q=80",
+        sort_order: 3,
+      },
+    ],
+  },
+  'noor-beauty-bar': {
+    business: {
+      ...businessDefaults,
+      id: noorId,
+      slug: "noor-beauty-bar",
+      name: "Noor Beauty Bar",
+      category: "cosmetics",
+      tagline: "Skincare and colour for everyday rituals",
+      bio: "An Ahmedabad boutique for skincare, wearable colour and bridal touch-up kits.",
+      address: "Near CG Road, Navrangpura",
+      city: "Ahmedabad",
+      whatsapp_number: "+910000000004",
+      cover_image_url: "https://images.unsplash.com/photo-1694742971702-3887ed069538?auto=format&fit=crop&w=1200&q=80",
+      theme_config: {"template_key":"cosmetics"},
+      timings: {
+        timezone: 'Asia/Kolkata',
+        hours: {
+          monday: { open: '10:30', close: '20:30' },
+          tuesday: { open: '10:30', close: '20:30' },
+          wednesday: { open: '10:30', close: '20:30' },
+          thursday: { open: '10:30', close: '20:30' },
+          friday: { open: '10:30', close: '20:30' },
+          saturday: { open: '10:30', close: '21:00' },
+          sunday: { open: '11:00', close: '21:00' },
+        },
+      },
+    },
+    sections: [
+      {
+        ...sectionDefaults,
+        id: noorSkincareId,
+        business_id: noorId,
+        title: "Skincare Essentials",
+        subtitle: "Everyday cleansers, hydration and sun care",
+        sort_order: 1,
+        items: [
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000027',
+            business_id: noorId,
+            section_id: noorSkincareId,
+            name: "Barrier Dew Serum",
+            description: "A lightweight, fragrance-free serum with panthenol and glycerin.",
+            price: 649,
+            is_bestseller: true,
+            image_url: "https://images.unsplash.com/photo-1777840347880-747242e0db00?auto=format&fit=crop&w=1200&q=80",
+            metadata: taggedMetadata([
+              { id: '30-ml', name: '30 ml', price: 649 },
+              { id: '50-ml', name: '50 ml', price: 949 },
+            ], ["Sensitive Skin","Vegan"]),
+            sort_order: 1,
+          },
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000028',
+            business_id: noorId,
+            section_id: noorSkincareId,
+            name: "Cloud Gel Cleanser",
+            description: "A low-foam, fragrance-free gel that rinses clean.",
+            price: 429,
+            image_url: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=80",
+            metadata: taggedMetadata([
+              { id: '60-ml', name: '60 ml', price: 429 },
+              { id: '120-ml', name: '120 ml', price: 699 },
+            ], ["Sensitive Skin","Fragrance Free"]),
+            sort_order: 2,
+          },
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000029',
+            business_id: noorId,
+            section_id: noorSkincareId,
+            name: "Daily Veil Sunscreen",
+            description: "A broad-spectrum SPF 50 fluid with a soft, sheer finish.",
+            price: 499,
+            is_bestseller: true,
+            metadata: taggedMetadata([
+              { id: '30-ml', name: '30 ml', price: 499 },
+              { id: '50-ml', name: '50 ml', price: 749 },
+            ], ["SPF 50","Vegan"]),
+            sort_order: 3,
+          },
+        ],
+      },
+      {
+        ...sectionDefaults,
+        id: noorColourId,
+        business_id: noorId,
+        title: "Lip & Cheek Tints",
+        subtitle: "Buildable colour for lips and cheeks",
+        sort_order: 2,
+        items: [
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000030',
+            business_id: noorId,
+            section_id: noorColourId,
+            name: "Petal Lip & Cheek Tint",
+            description: "A blendable cream tint with a soft, diffused finish.",
+            price: 549,
+            is_bestseller: true,
+            image_url: "https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80",
+            metadata: taggedMetadata([
+              { id: 'rosewood', name: 'Rosewood', price: 549 },
+              { id: 'terracotta', name: 'Terracotta', price: 579 },
+              { id: 'berry', name: 'Berry', price: 579 },
+            ], ["Vegan","Buildable Colour"]),
+            sort_order: 1,
+          },
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000031',
+            business_id: noorId,
+            section_id: noorColourId,
+            name: "Velvet Matte Lip Colour",
+            description: "A lipstick with a soft matte finish and warm-toned shades.",
+            price: 599,
+            image_url: "https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80",
+            metadata: taggedMetadata([
+              { id: 'rosewood', name: 'Rosewood', price: 599 },
+              { id: 'terracotta', name: 'Terracotta', price: 599 },
+              { id: 'mulberry', name: 'Mulberry', price: 629 },
+            ], ["Matte Finish"]),
+            sort_order: 2,
+          },
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000032',
+            business_id: noorId,
+            section_id: noorColourId,
+            name: "Glass Petal Lip Gloss",
+            description: "A sheer gloss with a light, non-sticky finish.",
+            price: 449,
+            metadata: taggedMetadata([
+              { id: 'clear', name: 'Clear', price: 449 },
+              { id: 'rose-glaze', name: 'Rose Glaze', price: 479 },
+            ], ["Buildable Colour"]),
+            sort_order: 3,
+          },
+        ],
+      },
+      {
+        ...sectionDefaults,
+        id: noorBridalId,
+        business_id: noorId,
+        title: "Eye & Bridal Kits",
+        subtitle: "Soft neutrals, festive tones and ready-to-gift edits",
+        sort_order: 3,
+        items: [
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000033',
+            business_id: noorId,
+            section_id: noorBridalId,
+            name: "Studio Eye Quad",
+            description: "Four pressed shadows in a mix of matte and soft shimmer.",
+            price: 899,
+            image_url: "https://images.unsplash.com/photo-1722505292825-abf98118c226?auto=format&fit=crop&w=1200&q=80",
+            metadata: taggedMetadata([
+              { id: 'bronze-edit', name: 'Bronze Edit', price: 899 },
+              { id: 'rose-edit', name: 'Rose Edit', price: 949 },
+            ], ["Matte Finish"]),
+            sort_order: 1,
+          },
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000034',
+            business_id: noorId,
+            section_id: noorBridalId,
+            name: "Bridal Touch-Up Kit",
+            description: "A compact edit for on-the-go makeup touch-ups.",
+            price: 1499,
+            image_url: "https://images.unsplash.com/photo-1694742971702-3887ed069538?auto=format&fit=crop&w=1200&q=80",
+            metadata: taggedMetadata([
+              { id: 'warm-edit', name: 'Warm Edit', price: 1499 },
+              { id: 'rose-edit', name: 'Rose Edit', price: 1599 },
+            ], ["Gift Ready","Buildable Colour"]),
+            sort_order: 2,
+          },
+          {
+            ...itemDefaults,
+            id: '30000000-0000-4000-8000-000000000035',
+            business_id: noorId,
+            section_id: noorBridalId,
+            name: "Satin Kajal Duo",
+            description: "Two creamy kajal pencils with a smooth satin finish.",
+            price: 499,
+            in_stock: false,
+            metadata: taggedMetadata([
+              { id: 'black-&-brown', name: 'Black & Brown', price: 499 },
+              { id: 'black-&-plum', name: 'Black & Plum', price: 529 },
+            ], ["Vegan"]),
+            sort_order: 3,
+          },
+        ],
+      },
+    ],
+    offers: [
+      {
+        ...mediaDefaults,
+        id: '40000000-0000-4000-8000-000000000011',
+        business_id: noorId,
+        type: "offer_banner",
+        title: "The shade edit",
+        subtitle: "Ask for an in-store shade match and build a lip-and-cheek pair.",
+        image_url: "https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80",
+        sort_order: 1,
+      },
+    ],
+    gallery: [
+      {
+        ...mediaDefaults,
+        id: '40000000-0000-4000-8000-000000000012',
+        business_id: noorId,
+        type: "gallery_photo",
+        title: "Skincare on the counter",
+        subtitle: null,
+        image_url: "https://images.unsplash.com/photo-1777840347880-747242e0db00?auto=format&fit=crop&w=1200&q=80",
+        sort_order: 1,
+      },
+      {
+        ...mediaDefaults,
+        id: '40000000-0000-4000-8000-000000000013',
+        business_id: noorId,
+        type: "gallery_photo",
+        title: "Lip colour notes",
+        subtitle: null,
+        image_url: "https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80",
+        sort_order: 2,
+      },
+      {
+        ...mediaDefaults,
+        id: '40000000-0000-4000-8000-000000000014',
+        business_id: noorId,
+        type: "gallery_photo",
+        title: "The eye edit",
+        subtitle: null,
+        image_url: "https://images.unsplash.com/photo-1722505292825-abf98118c226?auto=format&fit=crop&w=1200&q=80",
         sort_order: 3,
       },
     ],

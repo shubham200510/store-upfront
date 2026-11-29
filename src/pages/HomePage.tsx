@@ -5,6 +5,7 @@ const shortcuts = [
   { label: 'Roast House Cafe', to: '/roast-house-cafe' },
   { label: 'Velvet Studio Salon', to: '/velvet-studio-salon' },
   { label: 'Shree Kesar Mithai', to: '/shree-kesar-mithai' },
+  { label: 'Noor Beauty Bar', to: '/noor-beauty-bar' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];

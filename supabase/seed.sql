@@ -276,4 +276,84 @@ begin
 end;
 $$;
 
+do $$
+declare
+  noor_id constant uuid := '10000000-0000-4000-8000-000000000004';
+  skincare_section constant uuid := '20000000-0000-4000-8000-000000000010';
+  colour_section constant uuid := '20000000-0000-4000-8000-000000000011';
+  bridal_section constant uuid := '20000000-0000-4000-8000-000000000012';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    cover_image_url, theme_config, timings
+  )
+  values (
+    noor_id, 'noor-beauty-bar', 'Noor Beauty Bar', 'cosmetics', 'Skincare and colour for everyday rituals',
+    'An Ahmedabad boutique for skincare, wearable colour and bridal touch-up kits.', 'Near CG Road, Navrangpura', 'Ahmedabad', '+910000000004',
+    'https://images.unsplash.com/photo-1694742971702-3887ed069538?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"cosmetics"}',
+    '{"timezone":"Asia/Kolkata","hours":{"monday":{"open":"10:30","close":"20:30"},"tuesday":{"open":"10:30","close":"20:30"},"wednesday":{"open":"10:30","close":"20:30"},"thursday":{"open":"10:30","close":"20:30"},"friday":{"open":"10:30","close":"20:30"},"saturday":{"open":"10:30","close":"21:00"},"sunday":{"open":"11:00","close":"21:00"}}}'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = noor_id and slug = 'noor-beauty-bar'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (skincare_section, noor_id, 'Skincare Essentials', 'Everyday cleansers, hydration and sun care', 1),
+    (colour_section, noor_id, 'Lip & Cheek Tints', 'Buildable colour for lips and cheeks', 2),
+    (bridal_section, noor_id, 'Eye & Bridal Kits', 'Soft neutrals, festive tones and ready-to-gift edits', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, is_veg, is_bestseller, in_stock, image_url, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000027', noor_id, skincare_section,
+      'Barrier Dew Serum', 'A lightweight, fragrance-free serum with panthenol and glycerin.', 649, null, true, true, 'https://images.unsplash.com/photo-1777840347880-747242e0db00?auto=format&fit=crop&w=1200&q=80',
+      '{"variants":[{"id":"30-ml","name":"30 ml","price":649},{"id":"50-ml","name":"50 ml","price":949}],"tags":["Sensitive Skin","Vegan"]}', 1),
+    ('30000000-0000-4000-8000-000000000028', noor_id, skincare_section,
+      'Cloud Gel Cleanser', 'A low-foam, fragrance-free gel that rinses clean.', 429, null, false, true, 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=80',
+      '{"variants":[{"id":"60-ml","name":"60 ml","price":429},{"id":"120-ml","name":"120 ml","price":699}],"tags":["Sensitive Skin","Fragrance Free"]}', 2),
+    ('30000000-0000-4000-8000-000000000029', noor_id, skincare_section,
+      'Daily Veil Sunscreen', 'A broad-spectrum SPF 50 fluid with a soft, sheer finish.', 499, null, true, true, null,
+      '{"variants":[{"id":"30-ml","name":"30 ml","price":499},{"id":"50-ml","name":"50 ml","price":749}],"tags":["SPF 50","Vegan"]}', 3),
+    ('30000000-0000-4000-8000-000000000030', noor_id, colour_section,
+      'Petal Lip & Cheek Tint', 'A blendable cream tint with a soft, diffused finish.', 549, null, true, true, 'https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80',
+      '{"variants":[{"id":"rosewood","name":"Rosewood","price":549},{"id":"terracotta","name":"Terracotta","price":579},{"id":"berry","name":"Berry","price":579}],"tags":["Vegan","Buildable Colour"]}', 1),
+    ('30000000-0000-4000-8000-000000000031', noor_id, colour_section,
+      'Velvet Matte Lip Colour', 'A lipstick with a soft matte finish and warm-toned shades.', 599, null, false, true, 'https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80',
+      '{"variants":[{"id":"rosewood","name":"Rosewood","price":599},{"id":"terracotta","name":"Terracotta","price":599},{"id":"mulberry","name":"Mulberry","price":629}],"tags":["Matte Finish"]}', 2),
+    ('30000000-0000-4000-8000-000000000032', noor_id, colour_section,
+      'Glass Petal Lip Gloss', 'A sheer gloss with a light, non-sticky finish.', 449, null, false, true, null,
+      '{"variants":[{"id":"clear","name":"Clear","price":449},{"id":"rose-glaze","name":"Rose Glaze","price":479}],"tags":["Buildable Colour"]}', 3),
+    ('30000000-0000-4000-8000-000000000033', noor_id, bridal_section,
+      'Studio Eye Quad', 'Four pressed shadows in a mix of matte and soft shimmer.', 899, null, false, true, 'https://images.unsplash.com/photo-1722505292825-abf98118c226?auto=format&fit=crop&w=1200&q=80',
+      '{"variants":[{"id":"bronze-edit","name":"Bronze Edit","price":899},{"id":"rose-edit","name":"Rose Edit","price":949}],"tags":["Matte Finish"]}', 1),
+    ('30000000-0000-4000-8000-000000000034', noor_id, bridal_section,
+      'Bridal Touch-Up Kit', 'A compact edit for on-the-go makeup touch-ups.', 1499, null, false, true, 'https://images.unsplash.com/photo-1694742971702-3887ed069538?auto=format&fit=crop&w=1200&q=80',
+      '{"variants":[{"id":"warm-edit","name":"Warm Edit","price":1499},{"id":"rose-edit","name":"Rose Edit","price":1599}],"tags":["Gift Ready","Buildable Colour"]}', 2),
+    ('30000000-0000-4000-8000-000000000035', noor_id, bridal_section,
+      'Satin Kajal Duo', 'Two creamy kajal pencils with a smooth satin finish.', 499, null, false, false, null,
+      '{"variants":[{"id":"black-&-brown","name":"Black & Brown","price":499},{"id":"black-&-plum","name":"Black & Plum","price":529}],"tags":["Vegan"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000011', noor_id, 'offer_banner', 'The shade edit', 'Ask for an in-store shade match and build a lip-and-cheek pair.',
+      'https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80', 1),
+    ('40000000-0000-4000-8000-000000000012', noor_id, 'gallery_photo', 'Skincare on the counter', null,
+      'https://images.unsplash.com/photo-1777840347880-747242e0db00?auto=format&fit=crop&w=1200&q=80', 1),
+    ('40000000-0000-4000-8000-000000000013', noor_id, 'gallery_photo', 'Lip colour notes', null,
+      'https://images.unsplash.com/photo-1754006874729-cf13c180a861?auto=format&fit=crop&w=1200&q=80', 2),
+    ('40000000-0000-4000-8000-000000000014', noor_id, 'gallery_photo', 'The eye edit', null,
+      'https://images.unsplash.com/photo-1722505292825-abf98118c226?auto=format&fit=crop&w=1200&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
