@@ -3,10 +3,11 @@ import type { BusinessCategory } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 
 const Cafe = lazy(() => import('./cafe/CafeTemplate'));
+const Salon = lazy(() => import('./salon/SalonTemplate'));
 const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
   cafe: Cafe,
-  salon: Placeholder,
+  salon: Salon,
   sweet_shop: Placeholder,
   cosmetics: Placeholder,
   gym: Placeholder,
