@@ -1,0 +1,129 @@
+export type BusinessCategory = 'cafe' | 'salon' | 'sweet_shop' | 'cosmetics' | 'gym';
+
+export type AnalyticsEventType =
+  | 'qr_menu_scan'
+  | 'qr_review_scan'
+  | 'whatsapp_click'
+  | 'call_click'
+  | 'maps_click';
+
+export type GalleryOfferType = 'offer_banner' | 'gallery_photo' | 'before_after';
+
+export interface ThemeConfig {
+  template_key?: string;
+  background?: string;
+  text?: string;
+  accent?: string;
+  heading_font?: string;
+  body_font?: string;
+}
+
+type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
+export interface DayHours {
+  /** Local time in 24-hour HH:mm format. */
+  open: string;
+  close: string;
+}
+
+export interface BusinessTimings {
+  timezone?: 'Asia/Kolkata';
+  /** A null entry marks a closed day. An omitted entry has no configured hours. */
+  hours?: Partial<Record<Weekday, DayHours | null>>;
+}
+
+export interface ItemVariant {
+  id: string;
+  name: string;
+  price: number;
+}
+
+export interface ItemMetadata {
+  variants?: ItemVariant[];
+  gender?: 'women' | 'men' | 'unisex';
+  duration_minutes?: number;
+}
+
+export interface Business {
+  id: string;
+  slug: string;
+  name: string;
+  category: BusinessCategory;
+  tagline: string | null;
+  bio: string | null;
+  address: string | null;
+  city: string | null;
+  phone: string | null;
+  whatsapp_number: string;
+  instagram_url: string | null;
+  google_review_url: string | null;
+  google_maps_url: string | null;
+  logo_url: string | null;
+  cover_image_url: string | null;
+  theme_config: ThemeConfig;
+  timings: BusinessTimings;
+  is_active: boolean;
+  owner_user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Section {
+  id: string;
+  business_id: string;
+  title: string;
+  subtitle: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Item {
+  id: string;
+  business_id: string;
+  section_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  unit_label: string | null;
+  image_url: string | null;
+  is_veg: boolean | null;
+  is_bestseller: boolean;
+  in_stock: boolean;
+  metadata: ItemMetadata;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GalleryOffer {
+  id: string;
+  business_id: string;
+  type: GalleryOfferType;
+  title: string | null;
+  subtitle: string | null;
+  image_url: string | null;
+  secondary_image_url: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface AnalyticsEvent {
+  id: string;
+  business_id: string;
+  event_type: AnalyticsEventType;
+  referrer: string | null;
+  created_at: string;
+}
+
+export interface SectionWithItems extends Section {
+  items: Item[];
+}
+
+export interface BusinessStorefrontData {
+  business: Business;
+  sections: SectionWithItems[];
+  offers: GalleryOffer[];
+  gallery: GalleryOffer[];
+}

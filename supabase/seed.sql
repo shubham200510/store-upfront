@@ -1,0 +1,199 @@
+begin;
+
+-- Demo contact numbers are placeholders. Existing storefront rows are preserved.
+do $$
+declare
+  cafe_id constant uuid := '10000000-0000-4000-8000-000000000001';
+  coffee_section constant uuid := '20000000-0000-4000-8000-000000000001';
+  breakfast_section constant uuid := '20000000-0000-4000-8000-000000000002';
+  lunch_section constant uuid := '20000000-0000-4000-8000-000000000003';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    cover_image_url, theme_config, timings
+  )
+  values (
+    cafe_id, 'roast-house-cafe', 'Roast House Cafe', 'cafe',
+    'Slow mornings, fresh roasts',
+    'A neighbourhood cafe serving Indian specialty coffee, breakfast plates and griddled sandwiches.',
+    'Near Commerce Six Roads, Navrangpura', 'Ahmedabad', '+910000000001',
+    'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80',
+    '{
+      "template_key": "cafe",
+      "background": "#FAF4E8",
+      "text": "#28231F",
+      "accent": "#A94732",
+      "heading_font": "Instrument Serif",
+      "body_font": "DM Sans"
+    }',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open": "08:00", "close": "21:00"},
+        "tuesday": {"open": "08:00", "close": "21:00"},
+        "wednesday": {"open": "08:00", "close": "21:00"},
+        "thursday": {"open": "08:00", "close": "21:00"},
+        "friday": {"open": "08:00", "close": "22:00"},
+        "saturday": {"open": "09:00", "close": "22:00"},
+        "sunday": {"open": "09:00", "close": "21:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = cafe_id and slug = 'roast-house-cafe'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (coffee_section, cafe_id, 'Coffee and Chai', 'Espresso and Indian classics', 1),
+    (breakfast_section, cafe_id, 'Breakfast Plates', 'From the morning kitchen', 2),
+    (lunch_section, cafe_id, 'Sandwiches and Small Plates', 'Griddled to order', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, is_veg, is_bestseller, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000001', cafe_id, coffee_section,
+      'South Indian Filter Coffee', 'Chicory coffee with hot milk and jaggery on the side.', 120, true, true, 1),
+    ('30000000-0000-4000-8000-000000000002', cafe_id, coffee_section,
+      'Kokum Cold Brew', 'Cold brew with a tart kokum syrup and soda.', 195, true, false, 2),
+    ('30000000-0000-4000-8000-000000000003', cafe_id, coffee_section,
+      'Masala Chai', 'Assam tea simmered with ginger, cardamom and milk.', 95, true, false, 3),
+    ('30000000-0000-4000-8000-000000000004', cafe_id, breakfast_section,
+      'Ahmedabadi Poha', 'Flattened rice with peanuts, sev, coriander and lemon.', 145, true, true, 1),
+    ('30000000-0000-4000-8000-000000000005', cafe_id, breakfast_section,
+      'Paneer Bhurji Toast', 'Spiced paneer scramble on griddled sourdough.', 220, true, false, 2),
+    ('30000000-0000-4000-8000-000000000006', cafe_id, breakfast_section,
+      'Masala Omelette Pav', 'Two-egg omelette with chilli, onion and buttered pav.', 185, false, false, 3),
+    ('30000000-0000-4000-8000-000000000007', cafe_id, lunch_section,
+      'Tandoori Paneer Melt', 'Tandoori paneer, cheddar and mint chutney on sourdough.', 285, true, true, 1),
+    ('30000000-0000-4000-8000-000000000008', cafe_id, lunch_section,
+      'Pepper Chicken Sandwich', 'Black-pepper chicken, pickled onions and lemon mayo.', 325, false, false, 2),
+    ('30000000-0000-4000-8000-000000000009', cafe_id, lunch_section,
+      'Masala Corn Toast', 'Sweet corn, green chilli and cheese on toasted bread.', 195, true, false, 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (
+    id, business_id, type, title, subtitle, image_url, is_active, sort_order
+  )
+  values
+    ('40000000-0000-4000-8000-000000000001', cafe_id, 'offer_banner',
+      'Weekday Breakfast Combo', 'Ahmedabadi Poha and filter coffee for INR 225, weekdays until 11:30.',
+      'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1200&q=80', true, 1),
+    ('40000000-0000-4000-8000-000000000002', cafe_id, 'gallery_photo',
+      'Inside the Cafe', 'A look at the cafe seating.',
+      'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80', true, 1),
+    ('40000000-0000-4000-8000-000000000003', cafe_id, 'gallery_photo',
+      'Coffee at the Bar', 'A freshly poured cup.',
+      'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80', true, 2),
+    ('40000000-0000-4000-8000-000000000004', cafe_id, 'gallery_photo',
+      'Weekend Coffee', 'Coffee for a slower morning.',
+      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80', true, 3)
+  on conflict do nothing;
+end;
+$$;
+
+do $$
+declare
+  salon_id constant uuid := '10000000-0000-4000-8000-000000000002';
+  cut_section constant uuid := '20000000-0000-4000-8000-000000000004';
+  colour_section constant uuid := '20000000-0000-4000-8000-000000000005';
+  skin_section constant uuid := '20000000-0000-4000-8000-000000000006';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    cover_image_url, theme_config, timings
+  )
+  values (
+    salon_id, 'velvet-studio-salon', 'Velvet Studio Salon', 'salon',
+    'Cuts, colour and considered care',
+    'An appointment-led studio for haircuts, colour consultations and skin treatments.',
+    'Near Vastrapur Lake, Vastrapur', 'Ahmedabad', '+910000000002',
+    'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80',
+    '{
+      "template_key": "salon",
+      "background": "#F4EEE8",
+      "text": "#332B2A",
+      "accent": "#785552",
+      "heading_font": "Cormorant Garamond",
+      "body_font": "Inter"
+    }',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": null,
+        "tuesday": {"open": "10:30", "close": "20:00"},
+        "wednesday": {"open": "10:30", "close": "20:00"},
+        "thursday": {"open": "10:30", "close": "20:00"},
+        "friday": {"open": "10:30", "close": "20:00"},
+        "saturday": {"open": "10:00", "close": "20:30"},
+        "sunday": {"open": "10:00", "close": "19:30"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = salon_id and slug = 'velvet-studio-salon'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (cut_section, salon_id, 'Cuts and Styling', 'Consultation, cut and finish', 1),
+    (colour_section, salon_id, 'Colour and Hair Care', 'Root touch-ups and treatments', 2),
+    (skin_section, salon_id, 'Skin Services', 'Express and full facial appointments', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000010', salon_id, cut_section,
+      'Precision Cut and Finish', 'Consultation, wash, layered cut and blow-dry.', 950, '60 min',
+      '{"gender":"women","duration_minutes":60}', 1),
+    ('30000000-0000-4000-8000-000000000011', salon_id, cut_section,
+      'Clipper and Scissor Cut', 'A tapered cut with neckline and sideburn detailing.', 500, '35 min',
+      '{"gender":"men","duration_minutes":35}', 2),
+    ('30000000-0000-4000-8000-000000000012', salon_id, cut_section,
+      'Wash and Blow-Dry', 'Shampoo, conditioning and a smooth or textured finish.', 650, '40 min',
+      '{"gender":"unisex","duration_minutes":40}', 3),
+    ('30000000-0000-4000-8000-000000000013', salon_id, colour_section,
+      'Root Touch-Up', 'Single-shade root colour, wash and rough dry.', 1600, '90 min',
+      '{"gender":"unisex","duration_minutes":90}', 1),
+    ('30000000-0000-4000-8000-000000000014', salon_id, colour_section,
+      'Hair Spa', 'Scalp massage and a conditioning mask tailored to your hair.', 1300, '60 min',
+      '{"gender":"unisex","duration_minutes":60}', 2),
+    ('30000000-0000-4000-8000-000000000015', salon_id, colour_section,
+      'Gloss and Tone', 'Demi-permanent toning to refresh previously coloured hair.', 2100, '75 min',
+      '{"gender":"unisex","duration_minutes":75}', 3),
+    ('30000000-0000-4000-8000-000000000016', salon_id, skin_section,
+      'Express Clean-Up', 'Cleanse, gentle exfoliation and a hydrating finish.', 850, '30 min',
+      '{"gender":"unisex","duration_minutes":30}', 1),
+    ('30000000-0000-4000-8000-000000000017', salon_id, skin_section,
+      'Hydrating Facial', 'A gentle facial with a hydration mask and light massage.', 1650, '55 min',
+      '{"gender":"unisex","duration_minutes":55}', 2)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (
+    id, business_id, type, title, subtitle, image_url, secondary_image_url, is_active, sort_order
+  )
+  values
+    ('40000000-0000-4000-8000-000000000005', salon_id, 'offer_banner',
+      'Midweek Hair Spa', 'Hair spa for INR 1,100 on Tuesdays and Wednesdays by appointment.',
+      'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80', null, true, 1),
+    ('40000000-0000-4000-8000-000000000006', salon_id, 'before_after',
+      'Styling Reference', 'Two stock photos illustrate the before-and-after layout.',
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80', true, 2)
+  on conflict do nothing;
+end;
+$$;
+
+commit;
