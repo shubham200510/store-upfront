@@ -1,9 +1,20 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import ClientAdminPage from '@/pages/ClientAdminPage';
+import HomePage from '@/pages/HomePage';
+import RedirectPage from '@/pages/RedirectPage';
+import StorefrontPage from '@/pages/StorefrontPage';
+import SuperAdminPage from '@/pages/SuperAdminPage';
+
 export default function App() {
   return (
-    <main className="grid min-h-screen place-items-center bg-stone-50 px-6 py-16 text-stone-900">
-      <h1 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
-        Local Growth Kit - Foundation Ready
-      </h1>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/super-admin" element={<SuperAdminPage />} />
+        <Route path="/manage" element={<ClientAdminPage />} />
+        <Route path="/r/:slug/:type" element={<RedirectPage />} />
+        <Route path="/:slug" element={<StorefrontPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

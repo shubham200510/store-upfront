@@ -1,0 +1,32 @@
+import { lazy, Suspense } from 'react';
+import type { BusinessCategory } from '@/types/business';
+import type { TemplateProps } from '@/types/template';
+
+const Placeholder = lazy(() => import('./TemplatePlaceholder'));
+const templates = {
+  cafe: Placeholder,
+  salon: Placeholder,
+  sweet_shop: Placeholder,
+  cosmetics: Placeholder,
+  gym: Placeholder,
+} satisfies Record<BusinessCategory, typeof Placeholder>;
+
+function hasTemplate(key: string): key is BusinessCategory {
+  return Object.hasOwn(templates, key);
+}
+
+export default function TemplateRouter(props: TemplateProps) {
+  const { business } = props.data;
+  const key = business.theme_config.template_key ?? business.category;
+
+  if (!hasTemplate(key)) {
+    return <main role="alert" className="mx-auto max-w-2xl px-6 py-12">This storefront template is unavailable.</main>;
+  }
+
+  const Template = templates[key];
+  return (
+    <Suspense fallback={<main role="status" className="mx-auto max-w-2xl px-6 py-12">Loading storefront…</main>}>
+      <Template {...props} />
+    </Suspense>
+  );
+}

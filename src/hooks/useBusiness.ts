@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useState } from 'react';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import type { AnalyticsEventType, Business, BusinessStorefrontData, Item } from '@/types/business';
+import type { TrackEventFn } from '@/types/template';
+
+type BusinessState =
+  | { status: 'loading' | 'not_found'; data: null; errorMessage: null }
+  | { status: 'ready'; data: BusinessStorefrontData; errorMessage: null }
+  | { status: 'error'; data: null; errorMessage: string };
+
+const loading: BusinessState = { status: 'loading', data: null, errorMessage: null };
+const notFound: BusinessState = { status: 'not_found', data: null, errorMessage: null };
+
+async function getDemoStorefront(slug: string): Promise<BusinessStorefrontData | null> {
+  const { DEMO_STOREFRONTS } = await import('@/lib/demoData');
+  return Object.hasOwn(DEMO_STOREFRONTS, slug) ? DEMO_STOREFRONTS[slug] : null;
+}
+
+function getClient() {
+  if (!supabase) throw new Error('The storefront connection is misconfigured.');
+  return supabase;
+}
+
+export async function resolveActiveBusiness(slug: string, signal: AbortSignal): Promise<Business | null> {
+  if (!isSupabaseConfigured) {
+    const demo = await getDemoStorefront(slug);
+    return demo?.business.is_active ? demo.business : null;
+  }
+
+  const { data, error } = await getClient()
+    .from('businesses')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_active', true)
+    .abortSignal(signal)
+    .maybeSingle();
+
+  if (error) throw new Error('Unable to load business details. Please try again.');
+  return data;
+}
+
+async function loadStorefront(slug: string, signal: AbortSignal): Promise<BusinessStorefrontData | null> {
+  if (!isSupabaseConfigured) {
+    const demo = await getDemoStorefront(slug);
+    return demo?.business.is_active ? demo : null;
+  }
+
+  const business = await resolveActiveBusiness(slug, signal);
+  if (!business || signal.aborted) return null;
+
+  const client = getClient();
+  const [sections, items, media] = await Promise.all([
+    client.from('sections').select('*').eq('business_id', business.id).eq('is_active', true)
+      .order('sort_order').order('id').abortSignal(signal),
+    client.from('items').select('*').eq('business_id', business.id)
+      .order('sort_order').order('id').abortSignal(signal),
+    client.from('gallery_offers').select('*').eq('business_id', business.id).eq('is_active', true)
+      .order('sort_order').order('id').abortSignal(signal),
+  ]);
+
+  if (sections.error || items.error || media.error) {
+    throw new Error('Unable to load this storefront’s content. Please try again.');
+  }
+
+  const itemsBySection = new Map<string, Item[]>();
+  for (const item of items.data) {
+    const sectionItems = itemsBySection.get(item.section_id);
+    if (sectionItems) {
+      sectionItems.push(item);
+    } else {
+      itemsBySection.set(item.section_id, [item]);
+    }
+  }
+
+  return {
+    business,
+    sections: sections.data.map((section) => ({
+      ...section,
+      items: itemsBySection.get(section.id) ?? [],
+    })),
+    offers: media.data.filter((entry) => entry.type === 'offer_banner'),
+    gallery: media.data.filter((entry) => entry.type === 'gallery_photo' || entry.type === 'before_after'),
+  };
+}
+
+export async function recordBusinessEvent(businessId: string, eventType: AnalyticsEventType): Promise<void> {
+  if (!supabase) return;
+
+  try {
+    const { error } = await supabase.from('analytics_events').insert({
+      business_id: businessId,
+      event_type: eventType,
+      referrer: typeof document === 'undefined' ? null : document.referrer || null,
+    });
+    if (error) console.warn('Could not record the storefront event.', error.message);
+  } catch (error) {
+    console.warn('Could not record the storefront event.', error);
+  }
+}
+
+export function useBusiness(slug: string | undefined): BusinessState & { trackEvent: TrackEventFn } {
+  const [resolved, setResolved] = useState<{ slug: string; state: BusinessState }>();
+  const state = !slug ? notFound : resolved?.slug === slug ? resolved.state : loading;
+  const businessId = state.data?.business.id;
+
+  useEffect(() => {
+    if (!slug) return;
+
+    const controller = new AbortController();
+    void loadStorefront(slug, controller.signal).then(
+      (data) => {
+        if (controller.signal.aborted) return;
+        setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
+      },
+      (error: unknown) => {
+        if (controller.signal.aborted) return;
+        const errorMessage = error instanceof Error ? error.message : 'Unable to load this storefront.';
+        setResolved({ slug, state: { status: 'error', data: null, errorMessage } });
+      },
+    );
+
+    return () => controller.abort();
+  }, [slug]);
+
+  const trackEvent = useCallback<TrackEventFn>((eventType) => {
+    if (businessId) void recordBusinessEvent(businessId, eventType);
+  }, [businessId]);
+
+  return { ...state, trackEvent };
+}

@@ -1,0 +1,52 @@
+import { createClient } from '@supabase/supabase-js';
+import type { AnalyticsEvent, Business, GalleryOffer, Item, Section } from '@/types/business';
+
+type Table<Row, RequiredOnInsert extends keyof Row> = {
+  Row: { [Column in keyof Row]: Row[Column] };
+  Insert: Pick<Row, RequiredOnInsert> & Partial<Omit<Row, RequiredOnInsert>>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+type Database = {
+  public: {
+    Tables: {
+      businesses: Table<Business, 'slug' | 'name' | 'category' | 'whatsapp_number'>;
+      sections: Table<Section, 'business_id' | 'title'>;
+      items: Table<Item, 'business_id' | 'section_id' | 'name' | 'price'>;
+      gallery_offers: Table<GalleryOffer, 'business_id' | 'type'>;
+      analytics_events: Table<AnalyticsEvent, 'business_id' | 'event_type'>;
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+  };
+};
+
+const url: unknown = import.meta.env.VITE_SUPABASE_URL;
+const anonKey: unknown = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = typeof url === 'string' ? url.trim() : '';
+const supabaseAnonKey = typeof anonKey === 'string' ? anonKey.trim() : '';
+
+export const isSupabaseConfigured: boolean = Boolean(supabaseUrl && supabaseAnonKey);
+
+const fetchWithAnalyticsKeepalive: typeof fetch = (input, init) => {
+  const requestUrl = input instanceof Request ? input.url : input;
+  if (init?.method === 'POST' && new URL(requestUrl).pathname.endsWith('/rest/v1/analytics_events')) {
+    return fetch(input, { ...init, keepalive: true });
+  }
+  return fetch(input, init);
+};
+
+function initializeSupabase() {
+  if (!isSupabaseConfigured) return null;
+
+  try {
+    return createClient<Database>(supabaseUrl, supabaseAnonKey, {
+      global: { fetch: fetchWithAnalyticsKeepalive },
+    });
+  } catch {
+    return null;
+  }
+}
+
+export const supabase = initializeSupabase();
