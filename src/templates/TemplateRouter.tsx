@@ -2,9 +2,10 @@ import { lazy, Suspense } from 'react';
 import type { BusinessCategory } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 
+const Cafe = lazy(() => import('./cafe/CafeTemplate'));
 const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
-  cafe: Placeholder,
+  cafe: Cafe,
   salon: Placeholder,
   sweet_shop: Placeholder,
   cosmetics: Placeholder,
