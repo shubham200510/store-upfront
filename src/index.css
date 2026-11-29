@@ -33,3 +33,34 @@
     display: none;
   }
 }
+
+#qr-standee-print {
+  display: none;
+}
+
+@media print {
+  body:has(#qr-standee-print) {
+    overflow: visible !important;
+    background: white !important;
+    color: black !important;
+  }
+
+  body:has(#qr-standee-print) > :not(#qr-standee-print) {
+    display: none !important;
+  }
+
+  #qr-standee-print {
+    display: block !important;
+    padding: 12mm;
+  }
+
+  #qr-standee-print .qr-standee-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8mm;
+  }
+
+  #qr-standee-print .qr-standee-card {
+    break-inside: avoid;
+    border: 1px solid #333;
+  }
+}

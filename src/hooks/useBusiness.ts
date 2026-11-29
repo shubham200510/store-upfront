@@ -12,8 +12,8 @@ const loading: BusinessState = { status: 'loading', data: null, errorMessage: nu
 const notFound: BusinessState = { status: 'not_found', data: null, errorMessage: null };
 
 async function getDemoStorefront(slug: string): Promise<BusinessStorefrontData | null> {
-  const { DEMO_STOREFRONTS } = await import('@/lib/demoData');
-  return Object.hasOwn(DEMO_STOREFRONTS, slug) ? DEMO_STOREFRONTS[slug] : null;
+  const { getDemoStorefront: readStorefront } = await import('@/lib/adminApi');
+  return readStorefront(slug);
 }
 
 function getClient() {

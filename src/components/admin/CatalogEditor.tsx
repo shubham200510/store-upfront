@@ -1,0 +1,115 @@
+import { useRef, useState } from 'react';
+import {
+  deleteGalleryOffer, deleteItem, deleteSection, toggleItemStock, upsertGalleryOffer, upsertSection,
+} from '@/lib/adminApi';
+import type { BusinessWorkspace } from '@/lib/adminApi';
+import type { Item, Section } from '@/types/business';
+import { CatalogMediaEditor } from './CatalogMediaEditor';
+import { CatalogSections } from './CatalogSections';
+import { ItemEditorModal } from './ItemEditorModal';
+import { errorText, nextSortOrder, saveRow } from './adminUi';
+
+type WorkspaceChange = (previous: BusinessWorkspace) => BusinessWorkspace;
+
+interface CatalogEditorProps {
+  workspace: BusinessWorkspace;
+  onChange: (update: WorkspaceChange) => void;
+}
+
+export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
+  const { business, sections, items, galleryOffers } = workspace;
+  const [editor, setEditor] = useState<{ section: Section; item?: Item }>();
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; error?: boolean }>();
+  const inFlight = useRef(false);
+
+  async function mutate(action: () => Promise<WorkspaceChange>, message: string): Promise<boolean> {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    setBusy(true);
+    setFeedback(undefined);
+
+    try {
+      onChange(await action());
+      setFeedback({ message });
+      return true;
+    } catch (failure) {
+      setFeedback({ message: errorText(failure), error: true });
+      return false;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="space-y-5" aria-label="Catalog and offers">
+      <h2 className="font-serif text-2xl font-semibold">Catalog &amp; Offers</h2>
+      {feedback && <p role={feedback.error ? 'alert' : 'status'} className={`text-sm ${feedback.error ? 'text-red-800' : 'text-stone-700'}`}>{feedback.message}</p>}
+      <CatalogSections
+        sections={sections}
+        items={items}
+        busy={busy}
+        onSaveSection={(title, id) => mutate(async () => {
+          const saved = await upsertSection(id ? { id, title } : { business_id: business.id, title, sort_order: nextSortOrder(sections) });
+          return (previous) => ({ ...previous, sections: saveRow(previous.sections, saved) });
+        }, 'Section saved.')}
+        onDeleteSection={(section) => {
+          if (!window.confirm(`Delete "${section.title}" and all its items?`)) return;
+          void mutate(async () => {
+            await deleteSection(section.id);
+            return (previous) => ({
+              ...previous,
+              sections: previous.sections.filter((row) => row.id !== section.id),
+              items: previous.items.filter((row) => row.section_id !== section.id),
+            });
+          }, 'Section deleted.');
+        }}
+        onEditItem={(section, item) => setEditor({ section, item })}
+        onToggleStock={(item) => void mutate(async () => {
+          const saved = await toggleItemStock(item.id, !item.in_stock);
+          return (previous) => ({ ...previous, items: saveRow(previous.items, saved) });
+        }, 'Stock status updated.')}
+        onDeleteItem={(item) => {
+          if (!window.confirm(`Delete "${item.name}"?`)) return;
+          void mutate(async () => {
+            await deleteItem(item.id);
+            return (previous) => ({ ...previous, items: previous.items.filter((row) => row.id !== item.id) });
+          }, 'Item deleted.');
+        }}
+      />
+      <CatalogMediaEditor
+        entries={galleryOffers}
+        busy={busy}
+        onAdd={(fields) => mutate(async () => {
+          const saved = await upsertGalleryOffer({ ...fields, business_id: business.id, sort_order: nextSortOrder(galleryOffers) });
+          return (previous) => ({ ...previous, galleryOffers: saveRow(previous.galleryOffers, saved) });
+        }, 'Content added.')}
+        onToggle={(entry) => void mutate(async () => {
+          const saved = await upsertGalleryOffer({ id: entry.id, is_active: !entry.is_active });
+          return (previous) => ({ ...previous, galleryOffers: saveRow(previous.galleryOffers, saved) });
+        }, 'Visibility updated.')}
+        onDelete={(entry) => {
+          if (!window.confirm(`Delete "${entry.title || 'this entry'}"?`)) return;
+          void mutate(async () => {
+            await deleteGalleryOffer(entry.id);
+            return (previous) => ({ ...previous, galleryOffers: previous.galleryOffers.filter((row) => row.id !== entry.id) });
+          }, 'Content deleted.');
+        }}
+      />
+      {editor && (
+        <ItemEditorModal
+          section={editor.section}
+          item={editor.item}
+          sortOrder={nextSortOrder(items.filter((item) => item.section_id === editor.section.id))}
+          onClose={() => setEditor(undefined)}
+          onSaved={(item) => {
+            onChange((previous) => ({ ...previous, items: saveRow(previous.items, item) }));
+            setEditor(undefined);
+            setFeedback({ message: 'Item saved.' });
+          }}
+        />
+      )}
+    </section>
+  );
+}

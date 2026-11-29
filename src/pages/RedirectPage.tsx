@@ -1,33 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { recordBusinessEvent, resolveActiveBusiness } from '@/hooks/useBusiness';
-import { getStorefrontUrl } from '@/lib/qr';
+import { getGoogleReviewDestination, getStorefrontUrl } from '@/lib/qr';
 import type { AnalyticsEventType } from '@/types/business';
 
 const analyticsTimeoutMs = 200;
 
-function googleReviewDestination(value: string | null): string | null {
-  if (!value) return null;
 
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-
-    const { hostname, pathname } = url;
-    if (hostname === 'search.google.com' && pathname === '/local/writereview') return url.href;
-    if (hostname === 'g.page' && /\/review\/?$/.test(pathname)) return url.href;
-    if (hostname === 'maps.app.goo.gl' && pathname !== '/') return url.href;
-    if (hostname === 'goo.gl' && pathname.startsWith('/maps/')) return url.href;
-
-    const googleMapsHost = ['www.google.com', 'maps.google.com', 'www.google.co.in', 'maps.google.co.in'];
-    if (googleMapsHost.includes(hostname) && /^\/maps(?:\/|$)/.test(pathname)) return url.href;
-    if (googleMapsHost.includes(hostname) && pathname === '/search' && url.hash.startsWith('#lrd=')) return url.href;
-  } catch {
-    return null;
-  }
-
-  return null;
-}
 
 async function trackScan(businessId: string, eventType: AnalyticsEventType): Promise<void> {
   let timeoutId: number | undefined;
@@ -70,7 +49,7 @@ function BusinessRedirect({ slug, type }: { slug: string; type: 'menu' | 'review
         await trackScan(business.id, type === 'menu' ? 'qr_menu_scan' : 'qr_review_scan');
         if (controller.signal.aborted) return;
 
-        const destination = type === 'review' ? googleReviewDestination(business.google_review_url) : null;
+        const destination = type === 'review' ? getGoogleReviewDestination(business.google_review_url) : null;
         if (destination) {
           window.location.replace(destination);
         } else {
