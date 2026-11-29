@@ -4,6 +4,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 const shortcuts = [
   { label: 'Roast House Cafe', to: '/roast-house-cafe' },
   { label: 'Velvet Studio Salon', to: '/velvet-studio-salon' },
+  { label: 'Shree Kesar Mithai', to: '/shree-kesar-mithai' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];

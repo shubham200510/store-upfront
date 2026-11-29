@@ -196,4 +196,84 @@ begin
 end;
 $$;
 
+do $$
+declare
+  mithai_id constant uuid := '10000000-0000-4000-8000-000000000003';
+  signature_section constant uuid := '20000000-0000-4000-8000-000000000007';
+  gifting_section constant uuid := '20000000-0000-4000-8000-000000000008';
+  farsan_section constant uuid := '20000000-0000-4000-8000-000000000009';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    cover_image_url, theme_config, timings
+  )
+  values (
+    mithai_id, 'shree-kesar-mithai', 'Shree Kesar Mithai', 'sweet_shop', 'Small batches, festive tables',
+    'An Ahmedabad mithai counter for fresh ghee sweets, Gujarati farsan and hand-packed gift boxes.', 'Near Manek Chowk, Khadia', 'Ahmedabad', '+910000000003',
+    'https://images.unsplash.com/photo-1699708263762-00ca477760bd?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"sweet_shop"}',
+    '{"timezone":"Asia/Kolkata","hours":{"monday":{"open":"09:00","close":"20:30"},"tuesday":{"open":"09:00","close":"20:30"},"wednesday":{"open":"09:00","close":"20:30"},"thursday":{"open":"09:00","close":"20:30"},"friday":{"open":"09:00","close":"20:30"},"saturday":{"open":"09:00","close":"21:30"},"sunday":{"open":"09:00","close":"21:30"}}}'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = mithai_id and slug = 'shree-kesar-mithai'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (signature_section, mithai_id, 'Signature Desi Ghee Mithai', 'Classic sweets made in small batches', 1),
+    (gifting_section, mithai_id, 'Dry Fruit & Festive Gift Boxes', 'Assortments to share or send', 2),
+    (farsan_section, mithai_id, 'Namkeen & Farsan', 'Savoury counter staples', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, is_veg, is_bestseller, image_url, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000018', mithai_id, signature_section,
+      'Kaju Katli', 'Thin cashew diamonds finished with edible silver leaf.', 320, true, true, 'https://images.unsplash.com/photo-1667185487656-91aee4306658?auto=format&fit=crop&w=1200&q=80',
+      '{"tags":["Made Fresh Daily"],"variants":[{"id":"250g","name":"250g","price":320},{"id":"500g","name":"500g","price":620},{"id":"1kg","name":"1 kg","price":1200}]}', 1),
+    ('30000000-0000-4000-8000-000000000019', mithai_id, signature_section,
+      'Besan Ladoo', 'Slow-roasted gram flour, desi ghee and cardamom.', 195, true, true, null,
+      '{"tags":["Desi Ghee","Made Fresh Daily"],"variants":[{"id":"250g","name":"250g","price":195},{"id":"500g","name":"500g","price":375},{"id":"1kg","name":"1 kg","price":720}]}', 2),
+    ('30000000-0000-4000-8000-000000000020', mithai_id, signature_section,
+      'Gulab Jamun', 'Soft khoya dumplings soaked in cardamom syrup.', 185, true, false, 'https://images.unsplash.com/photo-1681476747916-8a8fc7e2001e?auto=format&fit=crop&w=1200&q=80',
+      '{"tags":["Desi Ghee","Made Fresh Daily"],"variants":[{"id":"250g","name":"250g","price":185},{"id":"500g","name":"500g","price":355},{"id":"1kg","name":"1 kg","price":680}]}', 3),
+    ('30000000-0000-4000-8000-000000000021', mithai_id, gifting_section,
+      'Kesar Signature Gift Box', 'An assorted selection of cashew sweets, besan ladoo and dry fruit rolls.', 540, true, true, null,
+      '{"tags":["Gift Box"],"variants":[{"id":"small-box","name":"6-piece box","price":540},{"id":"medium-box","name":"12-piece box","price":1020},{"id":"large-box","name":"24-piece box","price":1950}]}', 1),
+    ('30000000-0000-4000-8000-000000000022', mithai_id, gifting_section,
+      'Date & Walnut Rolls', 'Chopped walnuts and dates rolled in toasted sesame.', 290, true, false, null,
+      '{"tags":["No Added Sugar","Made Fresh Daily"],"variants":[{"id":"250g","name":"250g","price":290},{"id":"500g","name":"500g","price":560},{"id":"1kg","name":"1 kg","price":1080}]}', 2),
+    ('30000000-0000-4000-8000-000000000023', mithai_id, gifting_section,
+      'Fig & Pistachio Box', 'Anjeer and roasted pistachio bites packed in an assorted gift box.', 490, true, false, null,
+      '{"tags":["Gift Box","No Added Sugar"],"variants":[{"id":"small-box","name":"6-piece box","price":490},{"id":"medium-box","name":"12-piece box","price":940},{"id":"large-box","name":"24-piece box","price":1800}]}', 3),
+    ('30000000-0000-4000-8000-000000000024', mithai_id, farsan_section,
+      'Methi Mathri', 'Flaky fenugreek crackers made with desi ghee.', 130, true, false, null,
+      '{"tags":["Desi Ghee"],"variants":[{"id":"250g","name":"250g","price":130},{"id":"500g","name":"500g","price":245},{"id":"1kg","name":"1 kg","price":465}]}', 1),
+    ('30000000-0000-4000-8000-000000000025', mithai_id, farsan_section,
+      'Surti Sev', 'Fine gram-flour sev seasoned with ajwain and black pepper.', 105, true, false, null,
+      '{"tags":[],"variants":[{"id":"250g","name":"250g","price":105},{"id":"500g","name":"500g","price":200},{"id":"1kg","name":"1 kg","price":380}]}', 2),
+    ('30000000-0000-4000-8000-000000000026', mithai_id, farsan_section,
+      'Masala Chivda', 'Toasted poha with peanuts, curry leaves and mild spices.', 125, true, false, null,
+      '{"tags":["Made Fresh Daily"],"variants":[{"id":"250g","name":"250g","price":125},{"id":"500g","name":"500g","price":235},{"id":"1kg","name":"1 kg","price":450}]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000007', mithai_id, 'offer_banner', 'Festive gift boxes', 'Pre-order assorted mithai boxes for celebrations and office gifting.',
+      'https://images.unsplash.com/photo-1659907521212-8bbdfa688aa6?auto=format&fit=crop&w=1200&q=80', 1),
+    ('40000000-0000-4000-8000-000000000008', mithai_id, 'gallery_photo', 'Cashew diamonds', null,
+      'https://images.unsplash.com/photo-1699708263762-00ca477760bd?auto=format&fit=crop&w=1200&q=80', 1),
+    ('40000000-0000-4000-8000-000000000009', mithai_id, 'gallery_photo', 'Syrup-soaked gulab jamun', null,
+      'https://images.unsplash.com/photo-1681476747916-8a8fc7e2001e?auto=format&fit=crop&w=1200&q=80', 2),
+    ('40000000-0000-4000-8000-000000000010', mithai_id, 'gallery_photo', 'A festive thali', null,
+      'https://images.unsplash.com/photo-1659907521212-8bbdfa688aa6?auto=format&fit=crop&w=1200&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;

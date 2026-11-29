@@ -4,11 +4,12 @@ import type { TemplateProps } from '@/types/template';
 
 const Cafe = lazy(() => import('./cafe/CafeTemplate'));
 const Salon = lazy(() => import('./salon/SalonTemplate'));
+const SweetShop = lazy(() => import('./sweet-shop/SweetShopTemplate'));
 const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
   cafe: Cafe,
   salon: Salon,
-  sweet_shop: Placeholder,
+  sweet_shop: SweetShop,
   cosmetics: Placeholder,
   gym: Placeholder,
 } satisfies Record<BusinessCategory, typeof Placeholder>;
