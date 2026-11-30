@@ -13,6 +13,7 @@ const shortcuts = [
   { label: 'Shanti Dental Care', to: '/shanti-dental-care' },
   { label: 'Volt Hub Electronics', to: '/volt-hub-electronics' },
   { label: 'Jeevan Care Pharmacy', to: '/jeevan-care-pharmacy' },
+  { label: 'Copper Barrel Lounge', to: '/copper-barrel-lounge' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];

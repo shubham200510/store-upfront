@@ -996,4 +996,95 @@ begin
 end;
 $$;
 
+do $$
+declare
+  copper_id constant uuid := '10000000-0000-4000-8000-000000000012';
+  cocktails_section constant uuid := '20000000-0000-4000-8000-000000000034';
+  tapas_section constant uuid := '20000000-0000-4000-8000-000000000035';
+  zero_proof_section constant uuid := '20000000-0000-4000-8000-000000000036';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    copper_id, 'copper-barrel-lounge', 'Copper Barrel Lounge', 'bar',
+    'Whisky cocktails, wood-fired bites and a seat after dark.',
+    'A Koregaon Park lounge with craft drinks, Indian small plates and alcohol-free mixers.',
+    'Near Lane 7, Koregaon Park', 'Pune', '+910000000012',
+    'https://www.google.com/maps/search/?api=1&query=Lane+7%2C+Koregaon+Park%2C+Pune',
+    'https://images.unsplash.com/photo-1739799120521-c5f44a9335a3?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"bar"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"16:00","close":"01:00"},
+        "tuesday": {"open":"16:00","close":"01:00"},
+        "wednesday": {"open":"16:00","close":"01:00"},
+        "thursday": {"open":"16:00","close":"01:00"},
+        "friday": {"open":"16:00","close":"01:00"},
+        "saturday": {"open":"16:00","close":"01:00"},
+        "sunday": {"open":"16:00","close":"01:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = copper_id and slug = 'copper-barrel-lounge'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (cocktails_section, copper_id, 'Signature Cocktails & Craft Pours', 'House cocktails and draught wheat beer', 1),
+    (tapas_section, copper_id, 'Tapas & Wood-Fired Bites', 'Small plates and flatbreads for the table', 2),
+    (zero_proof_section, copper_id, 'Zero-Proof & Artisanal Mixers', 'Alcohol-free pours with fruit, herbs and spice', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, image_url,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000100', copper_id, cocktails_section,
+      'Smoked Jaggery Old Fashioned', 'Whisky, jaggery, orange bitters and a hint of smoke.', 590, 'https://images.unsplash.com/photo-1761361371739-546f12a9cee4?auto=format&fit=crop&w=360&q=80',
+      null, true, true, '{"variants":[{"name":"30 ml","price":590,"id":"30-ml"},{"name":"60 ml","price":820,"id":"60-ml"}],"tags":["Smoked","Signature"]}', 1),
+    ('30000000-0000-4000-8000-000000000101', copper_id, cocktails_section,
+      'Kokum & Gin Highball', 'Gin, tart kokum and soda over ice.', 490, null,
+      null, false, true, '{"variants":[{"name":"30 ml","price":490,"id":"30-ml"},{"name":"60 ml","price":650,"id":"60-ml"}],"tags":["Happy Hour"]}', 2),
+    ('30000000-0000-4000-8000-000000000102', copper_id, cocktails_section,
+      'House Wheat Beer', 'A draught wheat beer with a soft citrus finish.', 340, 'https://images.unsplash.com/photo-1713474898385-26c268d30a23?auto=format&fit=crop&w=360&q=80',
+      null, false, true, '{"variants":[{"name":"Pint","price":340,"id":"pint"},{"name":"Pitcher","price":980,"id":"pitcher"}],"tags":["On Tap","Happy Hour"]}', 3),
+    ('30000000-0000-4000-8000-000000000103', copper_id, tapas_section,
+      'Tandoori Paneer Skewers', 'Charred paneer and peppers with a coriander-mint chutney.', 399, 'https://images.unsplash.com/photo-1666001120694-3ebe8fd207be?auto=format&fit=crop&w=360&q=80',
+      true, true, true, '{"variants":[{"name":"Regular","price":399,"id":"regular"},{"name":"Sharing Platter","price":629,"id":"sharing-platter"}],"tags":["Chef''s Special","Shareable"]}', 1),
+    ('30000000-0000-4000-8000-000000000104', copper_id, tapas_section,
+      'Pepper Chicken Sliders', 'Black-pepper chicken, pickled onion and toasted buns.', 449, 'https://images.unsplash.com/photo-1687258891382-d1d87399c711?auto=format&fit=crop&w=360&q=80',
+      false, false, true, '{"variants":[{"name":"Regular","price":449,"id":"regular"},{"name":"Sharing Platter","price":749,"id":"sharing-platter"}],"tags":["Shareable"]}', 2),
+    ('30000000-0000-4000-8000-000000000105', copper_id, tapas_section,
+      'Wood-Fired Mushroom Flatbread', 'Roasted mushrooms, garlic and vegetarian mozzarella on a wood-fired crust.', 429, 'https://images.unsplash.com/photo-1788537894870-3e1bafa1fdf6?auto=format&fit=crop&w=360&q=80',
+      true, false, true, '{"variants":[{"name":"Regular","price":429,"id":"regular"},{"name":"Sharing Platter","price":659,"id":"sharing-platter"}],"tags":["Chef''s Special","Shareable"]}', 3),
+    ('30000000-0000-4000-8000-000000000106', copper_id, zero_proof_section,
+      'Kokum & Lime Fizz', 'Kokum, fresh lime and sparkling water.', 260, 'https://images.unsplash.com/photo-1595977514600-72cbc8376c38?auto=format&fit=crop&w=360&q=80',
+      null, true, true, '{"variants":[{"name":"Glass","price":260,"id":"glass"},{"name":"Pitcher","price":720,"id":"pitcher"}],"tags":["Zero-Proof","Happy Hour"]}', 1),
+    ('30000000-0000-4000-8000-000000000107', copper_id, zero_proof_section,
+      'Jamun & Ginger Cooler', 'Jamun, ginger and soda with a squeeze of lime.', 280, 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=360&q=80',
+      null, false, true, '{"variants":[{"name":"Glass","price":280,"id":"glass"},{"name":"Pitcher","price":780,"id":"pitcher"}],"tags":["Zero-Proof"]}', 2),
+    ('30000000-0000-4000-8000-000000000108', copper_id, zero_proof_section,
+      'Pineapple & Basil Spritz', 'Pineapple, basil and soda with a splash of lemon.', 290, null,
+      null, false, false, '{"variants":[{"name":"Glass","price":290,"id":"glass"},{"name":"Pitcher","price":810,"id":"pitcher"}],"tags":["Zero-Proof"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000041', copper_id, 'offer_banner', 'Happy Hour', 'Weekdays, 5–7 PM IST. Ask about selected craft pours and zero-proof mixes.', null, 1),
+    ('40000000-0000-4000-8000-000000000042', copper_id, 'gallery_photo', 'Seats in the lounge', null, 'https://images.unsplash.com/photo-1696062985865-d74848842eae?auto=format&fit=crop&w=800&q=80', 1),
+    ('40000000-0000-4000-8000-000000000043', copper_id, 'gallery_photo', 'After-dark bar lighting', null, 'https://images.unsplash.com/photo-1572302920907-288481a7835e?auto=format&fit=crop&w=800&q=80', 2),
+    ('40000000-0000-4000-8000-000000000044', copper_id, 'gallery_photo', 'The bar counter', null, 'https://images.unsplash.com/photo-1663984579869-4929f1c80913?auto=format&fit=crop&w=800&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
