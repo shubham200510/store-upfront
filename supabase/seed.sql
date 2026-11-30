@@ -431,4 +431,104 @@ begin
 end;
 $$;
 
+do $$
+declare
+  vastra_id constant uuid := '10000000-0000-4000-8000-000000000006';
+  festive_section constant uuid := '20000000-0000-4000-8000-000000000016';
+  everyday_section constant uuid := '20000000-0000-4000-8000-000000000017';
+  menswear_section constant uuid := '20000000-0000-4000-8000-000000000018';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    vastra_id, 'vastra-loom-studio', 'Vastra Loom Studio', 'clothing',
+    'Handloom favourites for festivities and every day.',
+    'A Jaipur apparel studio specialising in small-batch cotton, linen blends and occasionwear.',
+    'Civil Lines', 'Jaipur', '+910000000006',
+    'https://www.google.com/maps/search/?api=1&query=Civil+Lines%2C+Jaipur',
+    'https://images.unsplash.com/photo-1756483509254-3cc48a5a15b2?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"clothing"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": null,
+        "tuesday": {"open":"11:00","close":"19:30"},
+        "wednesday": {"open":"11:00","close":"19:30"},
+        "thursday": {"open":"11:00","close":"19:30"},
+        "friday": {"open":"11:00","close":"20:00"},
+        "saturday": {"open":"11:00","close":"20:00"},
+        "sunday": {"open":"12:00","close":"19:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = vastra_id and slug = 'vastra-loom-studio'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (festive_section, vastra_id, 'Festive & Ethnic Edit', 'Tailored cuts and handloom textures for celebrations', 1),
+    (everyday_section, vastra_id, 'Everyday Linen & Cotton', 'Easy layers and breathable separates', 2),
+    (menswear_section, vastra_id, 'Menswear & Co-ords', 'Straight-cut kurtas and matching sets', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label, image_url,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000045', vastra_id, festive_section,
+      'Bronze Silk-Blend Anarkali', 'A full-length silk-blend anarkali with a fitted bodice, flowing panels and a soft lining.', 3290, 'Single garment',
+      'https://images.unsplash.com/photo-1571908599407-cdb918ed83bf?auto=format&fit=crop&w=840&q=80', null, true, true,
+      '{"variants":[{"id":"s","name":"S","price":3290},{"id":"m","name":"M","price":3290},{"id":"l","name":"L","price":3490},{"id":"xl","name":"XL","price":3490}],"tags":["Silk Blend","Festive","Womenswear"]}', 1),
+    ('30000000-0000-4000-8000-000000000046', vastra_id, festive_section,
+      'Vermilion Festive Kurta Set', 'A vermilion kurta and straight trousers with subtle tonal detailing for festive evenings.', 2850, 'Two-piece set',
+      'https://images.unsplash.com/photo-1668371679302-a8ec781e876e?auto=format&fit=crop&w=840&q=80', null, true, true,
+      '{"variants":[{"id":"s","name":"S","price":2850},{"id":"m","name":"M","price":2850},{"id":"l","name":"L","price":2850},{"id":"xl","name":"XL","price":2950}],"tags":["Festive","Womenswear"]}', 2),
+    ('30000000-0000-4000-8000-000000000047', vastra_id, festive_section,
+      'Ivory Embroidered Kurta', 'An ivory kurta in lightweight cotton with tone-on-tone embroidery and side slits.', 1990, 'Single garment',
+      'https://images.unsplash.com/photo-1667665970124-2273c6ef3489?auto=format&fit=crop&w=840&q=80', null, false, true,
+      '{"variants":[{"id":"s","name":"S","price":1990},{"id":"m","name":"M","price":1990},{"id":"l","name":"L","price":1990},{"id":"xl","name":"XL","price":2090}],"tags":["Handloom Cotton","Festive","Womenswear"]}', 3),
+    ('30000000-0000-4000-8000-000000000048', vastra_id, everyday_section,
+      'Oat Linen Midi Dress', 'A softly structured sleeveless midi with a relaxed waist and roomy side pockets.', 2450, 'Single garment',
+      'https://images.unsplash.com/photo-1747396206869-75ea57b325ce?auto=format&fit=crop&w=840&q=80', null, true, true,
+      '{"variants":[{"id":"s","name":"S","price":2450},{"id":"m","name":"M","price":2450},{"id":"l","name":"L","price":2450},{"id":"xl","name":"XL","price":2450}],"tags":["Linen Blend","Womenswear"]}', 1),
+    ('30000000-0000-4000-8000-000000000049', vastra_id, everyday_section,
+      'Indigo Linen Shirt', 'A mid-weight blue linen-blend shirt with a relaxed cut, button front and curved hem.', 1590, 'Single garment',
+      'https://images.unsplash.com/photo-1740711152088-88a009e877bb?auto=format&fit=crop&w=840&q=80', null, false, true,
+      '{"variants":[{"id":"s","name":"S","price":1590},{"id":"m","name":"M","price":1590},{"id":"l","name":"L","price":1590},{"id":"xl","name":"XL","price":1690}],"tags":["Linen Blend","Menswear"]}', 2),
+    ('30000000-0000-4000-8000-000000000050', vastra_id, everyday_section,
+      'Slate Handloom Cotton Set', 'A breezy slate cotton top and straight trousers for days when you want an easy matching set.', 2190, 'Two-piece set',
+      'https://images.unsplash.com/photo-1571587289339-cb7da03fb5a6?auto=format&fit=crop&w=840&q=80', null, false, true,
+      '{"variants":[{"id":"s","name":"S","price":2190},{"id":"m","name":"M","price":2190},{"id":"l","name":"L","price":2190},{"id":"xl","name":"XL","price":2290}],"tags":["Handloom Cotton","Womenswear"]}', 3),
+    ('30000000-0000-4000-8000-000000000051', vastra_id, menswear_section,
+      'Olive Handloom Kurta', 'A straight-cut cotton kurta with a stand collar and a softly textured handloom weave.', 1790, 'Single garment',
+      'https://images.unsplash.com/photo-1727835523545-70ee992b5763?auto=format&fit=crop&w=840&q=80', null, true, true,
+      '{"variants":[{"id":"s","name":"S","price":1790},{"id":"m","name":"M","price":1790},{"id":"l","name":"L","price":1790},{"id":"xl","name":"XL","price":1890}],"tags":["Handloom Cotton","Menswear"]}', 1),
+    ('30000000-0000-4000-8000-000000000052', vastra_id, menswear_section,
+      'Ivory Kurta & Trouser Set', 'An ivory kurta paired with tapered trousers in a light cotton weave.', 2590, 'Two-piece set',
+      'https://images.unsplash.com/photo-1729347917808-e3e35a462fec?auto=format&fit=crop&w=840&q=80', null, false, true,
+      '{"variants":[{"id":"s","name":"S","price":2590},{"id":"m","name":"M","price":2590},{"id":"l","name":"L","price":2590},{"id":"xl","name":"XL","price":2690}],"tags":["Handloom Cotton","Festive","Menswear"]}', 2),
+    ('30000000-0000-4000-8000-000000000053', vastra_id, menswear_section,
+      'Marigold Kurta', 'A warm marigold kurta with a short button placket and a relaxed straight fit.', 1490, 'Single garment',
+      'https://images.unsplash.com/photo-1701365676249-9d7ab5022dec?auto=format&fit=crop&w=840&q=80', null, false, false,
+      '{"variants":[{"id":"s","name":"S","price":1490},{"id":"m","name":"M","price":1490},{"id":"l","name":"L","price":1490},{"id":"xl","name":"XL","price":1490}],"tags":["Handloom Cotton","Festive","Menswear"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000019', vastra_id, 'offer_banner', 'Winter fitting edit', 'Reserve a complimentary in-store fitting for the festive collection.', null, 1),
+    ('40000000-0000-4000-8000-000000000020', vastra_id, 'gallery_photo', 'Festive silhouettes', null, 'https://images.unsplash.com/photo-1756483488645-5973a1a92e33?auto=format&fit=crop&w=840&q=80', 1),
+    ('40000000-0000-4000-8000-000000000021', vastra_id, 'gallery_photo', 'Handloom colour palette', null, 'https://images.unsplash.com/photo-1717585679395-bbe39b5fb6bc?auto=format&fit=crop&w=840&q=80', 2),
+    ('40000000-0000-4000-8000-000000000022', vastra_id, 'gallery_photo', 'Cotton kurta styling', null, 'https://images.unsplash.com/photo-1727835523550-18478cacefa2?auto=format&fit=crop&w=840&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
