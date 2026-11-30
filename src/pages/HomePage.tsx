@@ -10,6 +10,7 @@ const shortcuts = [
   { label: 'Vastra Loom Studio', to: '/vastra-loom-studio' },
   { label: 'Green Basket Kirana', to: '/green-basket-kirana' },
   { label: 'Aranya Heritage Stay', to: '/aranya-heritage-stay' },
+  { label: 'Shanti Dental Care', to: '/shanti-dental-care' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];

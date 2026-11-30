@@ -10,6 +10,7 @@ const Gym = lazy(() => import('./gym/GymTemplate'));
 const Clothing = lazy(() => import('./clothing/ClothingTemplate'));
 const Grocery = lazy(() => import('./grocery/GroceryTemplate'));
 const Hotel = lazy(() => import('./hotel/HotelTemplate'));
+const Clinic = lazy(() => import('./clinic/ClinicTemplate'));
 const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
   cafe: Cafe,
@@ -20,7 +21,7 @@ const templates = {
   clothing: Clothing,
   grocery: Grocery,
   hotel: Hotel,
-  clinic: Placeholder,
+  clinic: Clinic,
   electronics: Placeholder,
   chemist: Placeholder,
   bar: Placeholder,

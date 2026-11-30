@@ -724,4 +724,95 @@ begin
 end;
 $$;
 
+do $$
+declare
+  shanti_id constant uuid := '10000000-0000-4000-8000-000000000009';
+  diagnostics_section constant uuid := '20000000-0000-4000-8000-000000000025';
+  restorative_section constant uuid := '20000000-0000-4000-8000-000000000026';
+  orthodontic_section constant uuid := '20000000-0000-4000-8000-000000000027';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, phone, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    shanti_id, 'shanti-dental-care', 'Shanti Dental Care', 'clinic',
+    'Checkups, dental treatments and care for every age.',
+    'A neighbourhood dental clinic in Aundh with preventive, restorative and orthodontic services.',
+    'Near Parihar Chowk, Aundh', 'Pune', '+910000000009', '+910000000009',
+    'https://www.google.com/maps/search/?api=1&query=Parihar+Chowk%2C+Aundh%2C+Pune',
+    'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"clinic"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"09:30","close":"20:30"},
+        "tuesday": {"open":"09:30","close":"20:30"},
+        "wednesday": {"open":"09:30","close":"20:30"},
+        "thursday": {"open":"09:30","close":"20:30"},
+        "friday": {"open":"09:30","close":"20:30"},
+        "saturday": {"open":"09:30","close":"20:30"},
+        "sunday": {"open":"10:00","close":"13:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = shanti_id and slug = 'shanti-dental-care'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (diagnostics_section, shanti_id, 'Consultations & Diagnostics', 'Checkups, dental imaging and visits for children', 1),
+    (restorative_section, shanti_id, 'Preventive & Restorative Care', 'Cleaning, fillings and treatment consultations', 2),
+    (orthodontic_section, shanti_id, 'Cosmetic & Orthodontic Treatments', 'Options for alignment, retainers and whitening', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000073', shanti_id, diagnostics_section,
+      'Dental Checkup', 'An oral examination and time to discuss your dental concerns and next steps.', 500, '30 mins',
+      null, true, true, '{"variants":[{"name":"First Visit","price":500,"id":"first-visit"},{"name":"Follow-Up","price":350,"id":"follow-up"}],"tags":["Preventive","Consultation"]}', 1),
+    ('30000000-0000-4000-8000-000000000074', shanti_id, diagnostics_section,
+      'Digital Dental Imaging', 'Dental imaging and a review of the images with the dentist.', 450, '20 mins',
+      null, false, true, '{"variants":[{"name":"Single Tooth","price":450,"id":"single-tooth"},{"name":"Full Mouth","price":1100,"id":"full-mouth"}],"tags":["Digital Scan","Diagnostics"]}', 2),
+    ('30000000-0000-4000-8000-000000000075', shanti_id, diagnostics_section,
+      'Paediatric Dental Consultation', 'A dental visit for children, with time for parents to ask questions.', 600, '30 mins',
+      null, true, true, '{"variants":[{"name":"First Visit","price":600,"id":"first-visit"},{"name":"Follow-Up","price":400,"id":"follow-up"}],"tags":["Pediatric","Consultation"]}', 3),
+    ('30000000-0000-4000-8000-000000000076', shanti_id, restorative_section,
+      'Scaling & Polishing', 'A professional cleaning visit to remove tartar and polish tooth surfaces.', 1100, '45 mins',
+      null, true, true, '{"variants":[{"name":"Single Arch","price":1100,"id":"single-arch"},{"name":"Full Mouth","price":1900,"id":"full-mouth"}],"tags":["Preventive","Cleaning"]}', 1),
+    ('30000000-0000-4000-8000-000000000077', shanti_id, restorative_section,
+      'Tooth-Coloured Filling', 'An appointment for a tooth-coloured filling, with the estimate based on the number of teeth.', 1450, '45 mins',
+      null, false, true, '{"variants":[{"name":"Single Tooth","price":1450,"id":"single-tooth"},{"name":"Two Teeth","price":2600,"id":"two-teeth"}],"tags":["Restorative"]}', 2),
+    ('30000000-0000-4000-8000-000000000078', shanti_id, restorative_section,
+      'Root Canal Treatment Consultation', 'A consultation to assess the tooth and discuss treatment options and fees.', 700, '30 mins',
+      null, true, true, '{"variants":[{"name":"First Visit","price":700,"id":"first-visit"},{"name":"Follow-Up","price":500,"id":"follow-up"}],"tags":["Restorative","Consultation"]}', 3),
+    ('30000000-0000-4000-8000-000000000079', shanti_id, orthodontic_section,
+      'Orthodontic Assessment', 'A bite assessment and digital scan for a discussion about braces or aligners.', 850, '45 mins',
+      null, false, true, '{"variants":[{"name":"First Visit","price":850,"id":"first-visit"},{"name":"Follow-Up","price":600,"id":"follow-up"}],"tags":["Orthodontics","Digital Scan"]}', 1),
+    ('30000000-0000-4000-8000-000000000080', shanti_id, orthodontic_section,
+      'Professional Whitening', 'An in-clinic whitening session with a review of suitability before treatment.', 3400, 'per session',
+      null, false, true, '{"variants":[{"name":"Single Arch","price":3400,"id":"single-arch"},{"name":"Full Mouth","price":6100,"id":"full-mouth"}],"tags":["Cosmetic"]}', 2),
+    ('30000000-0000-4000-8000-000000000081', shanti_id, orthodontic_section,
+      'Retainer Review', 'A visit to check the fit and condition of an existing retainer.', 600, '25 mins',
+      null, false, false, '{"variants":[{"name":"First Visit","price":600,"id":"first-visit"},{"name":"Follow-Up","price":400,"id":"follow-up"}],"tags":["Orthodontics","Consultation"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000030', shanti_id, 'offer_banner', 'Sunday dental checkup camp', 'Ask reception about the next camp and available checkup slots.', null, 1),
+    ('40000000-0000-4000-8000-000000000031', shanti_id, 'gallery_photo', 'Patient waiting area', null, 'https://images.unsplash.com/photo-1629909614456-6b1c5c94cecc?auto=format&fit=crop&w=840&q=80', 1),
+    ('40000000-0000-4000-8000-000000000032', shanti_id, 'gallery_photo', 'Consultation room', null, 'https://images.unsplash.com/photo-1704455306251-b4634215d98f?auto=format&fit=crop&w=840&q=80', 2),
+    ('40000000-0000-4000-8000-000000000033', shanti_id, 'gallery_photo', 'Examination equipment', null, 'https://images.unsplash.com/photo-1770321119305-f191c09c5801?auto=format&fit=crop&w=840&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
