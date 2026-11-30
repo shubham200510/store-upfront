@@ -906,4 +906,94 @@ begin
 end;
 $$;
 
+do $$
+declare
+  jeevan_id constant uuid := '10000000-0000-4000-8000-000000000011';
+  first_aid_section constant uuid := '20000000-0000-4000-8000-000000000031';
+  monitoring_section constant uuid := '20000000-0000-4000-8000-000000000032';
+  baby_care_section constant uuid := '20000000-0000-4000-8000-000000000033';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, phone, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    jeevan_id, 'jeevan-care-pharmacy', 'Jeevan Care Pharmacy', 'chemist',
+    'First aid, wellness essentials and prescription inquiries.',
+    'A neighbourhood pharmacy in Indiranagar offering first aid, wellness products and local order inquiries.',
+    'Near 12th Main, Indiranagar', 'Bengaluru', '+910000000011', '+910000000011',
+    'https://www.google.com/maps/search/?api=1&query=12th+Main%2C+Indiranagar%2C+Bengaluru',
+    'https://images.unsplash.com/photo-1789108978116-2763682414a4?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"chemist"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"08:00","close":"23:00"},
+        "tuesday": {"open":"08:00","close":"23:00"},
+        "wednesday": {"open":"08:00","close":"23:00"},
+        "thursday": {"open":"08:00","close":"23:00"},
+        "friday": {"open":"08:00","close":"23:00"},
+        "saturday": {"open":"08:00","close":"23:00"},
+        "sunday": {"open":"09:00","close":"22:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = jeevan_id and slug = 'jeevan-care-pharmacy'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (first_aid_section, jeevan_id, 'Daily OTC & First Aid', 'Thermometers, dressings and hydration sachets', 1),
+    (monitoring_section, jeevan_id, 'Diabetes, BP & Heart Wellness', 'Home monitoring devices and everyday wellness supplies', 2),
+    (baby_care_section, jeevan_id, 'Baby Care & Nutrition', 'Everyday baby care and nutrition products', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, image_url,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000091', jeevan_id, first_aid_section,
+      'Digital Thermometer', 'Digital display, flexible tip and protective storage case.', 199, 'https://images.unsplash.com/photo-1594790628624-9e563bea851d?auto=format&fit=crop&w=360&q=80',
+      null, true, true, '{"variants":[{"name":"Single","price":199,"id":"single"},{"name":"Pack of 2","price":369,"id":"pack-of-2"}],"tags":["Digital Device","First Aid"]}', 1),
+    ('30000000-0000-4000-8000-000000000092', jeevan_id, first_aid_section,
+      'Adhesive Bandage Strips', 'Individually wrapped fabric strips with a cushioned centre pad.', 49, null,
+      null, true, true, '{"variants":[{"name":"Pack of 20","price":49,"id":"pack-of-20"},{"name":"Pack of 50","price":99,"id":"pack-of-50"}],"tags":["OTC","First Aid"]}', 2),
+    ('30000000-0000-4000-8000-000000000093', jeevan_id, first_aid_section,
+      'Electrolyte ORS Sachets', 'Oral rehydration salts in individually sealed powder sachets.', 110, null,
+      null, true, true, '{"variants":[{"name":"Pack of 5","price":110,"id":"pack-of-5"},{"name":"Pack of 10","price":210,"id":"pack-of-10"}],"tags":["OTC","Daily Care"]}', 3),
+    ('30000000-0000-4000-8000-000000000094', jeevan_id, monitoring_section,
+      'Upper Arm BP Monitor', 'Digital monitor with an upper-arm cuff. Choose a kit with or without an adapter.', 1599, 'https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=360&q=80',
+      null, true, true, '{"variants":[{"name":"Monitor Kit","price":1599,"id":"monitor-kit"},{"name":"Kit + Adapter","price":1899,"id":"kit-adapter"}],"tags":["Digital Device","Monitoring"]}', 1),
+    ('30000000-0000-4000-8000-000000000095', jeevan_id, monitoring_section,
+      'Blood Glucose Test Strips', 'Replacement strips for a compatible glucose meter. Share your meter model when ordering.', 449, 'https://images.unsplash.com/photo-1714642596931-2293df25c4a3?auto=format&fit=crop&w=360&q=80',
+      null, false, true, '{"variants":[{"name":"Pack of 25","price":449,"id":"pack-of-25"},{"name":"Pack of 50","price":799,"id":"pack-of-50"}],"tags":["Monitoring"]}', 2),
+    ('30000000-0000-4000-8000-000000000096', jeevan_id, monitoring_section,
+      'Plain Isabgol Husk', 'Plain psyllium husk with no added sugar, in a sealed pouch.', 165, null,
+      null, false, true, '{"variants":[{"name":"100 g","price":165,"id":"100-g"},{"name":"200 g","price":310,"id":"200-g"}],"tags":["Sugar Free","Daily Care"]}', 3),
+    ('30000000-0000-4000-8000-000000000097', jeevan_id, baby_care_section,
+      'Fragrance-Free Baby Wipes', 'Soft unscented wipes in a resealable pack.', 79, null,
+      null, false, true, '{"variants":[{"name":"Pack of 24","price":79,"id":"pack-of-24"},{"name":"Pack of 72","price":179,"id":"pack-of-72"}],"tags":["Pediatric","Daily Care"]}', 1),
+    ('30000000-0000-4000-8000-000000000098', jeevan_id, baby_care_section,
+      'Zinc Oxide Baby Barrier Cream', 'Fragrance-free barrier cream, available in two tube sizes.', 159, null,
+      null, false, true, '{"variants":[{"name":"50 g","price":159,"id":"50-g"},{"name":"100 g","price":289,"id":"100-g"}],"tags":["Pediatric","Daily Care"]}', 2),
+    ('30000000-0000-4000-8000-000000000099', jeevan_id, baby_care_section,
+      'Orange Vitamin C Gummies', 'Orange-flavoured vitamin C gummies in a sealed jar.', 259, 'https://images.unsplash.com/photo-1648139346494-2b961c5a2bb7?auto=format&fit=crop&w=360&q=80',
+      null, false, false, '{"variants":[{"name":"Pack of 30","price":259,"id":"pack-of-30"},{"name":"Pack of 60","price":459,"id":"pack-of-60"}],"tags":["Nutrition","OTC"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000038', jeevan_id, 'offer_banner', 'Free local delivery', 'Free delivery within Indiranagar on orders of ₹499 or more.', null, 1),
+    ('40000000-0000-4000-8000-000000000039', jeevan_id, 'gallery_photo', 'Inside the pharmacy', null, 'https://images.unsplash.com/photo-1765031092161-a9ebe556117e?auto=format&fit=crop&w=800&q=80', 1),
+    ('40000000-0000-4000-8000-000000000040', jeevan_id, 'gallery_photo', 'Pharmacy shelves', null, 'https://images.unsplash.com/photo-1696861286643-341a8d7a79e9?auto=format&fit=crop&w=800&q=80', 2)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
