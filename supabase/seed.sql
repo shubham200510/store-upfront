@@ -531,4 +531,97 @@ begin
 end;
 $$;
 
+do $$
+declare
+  kirana_id constant uuid := '10000000-0000-4000-8000-000000000007';
+  staples_section constant uuid := '20000000-0000-4000-8000-000000000019';
+  oils_section constant uuid := '20000000-0000-4000-8000-000000000020';
+  dairy_section constant uuid := '20000000-0000-4000-8000-000000000021';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    kirana_id, 'green-basket-kirana', 'Green Basket Kirana', 'grocery',
+    'Fresh dairy, pantry staples and everyday essentials.',
+    'A neighbourhood kirana with fresh dairy, loose grains, cold-pressed oils and local delivery.',
+    'Near Law Garden, Ellisbridge', 'Ahmedabad', '+910000000007',
+    'https://www.google.com/maps/search/?api=1&query=Law+Garden%2C+Ahmedabad',
+    'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1100&q=80',
+    '{"template_key":"grocery"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"08:00","close":"21:00"},
+        "tuesday": {"open":"08:00","close":"21:00"},
+        "wednesday": {"open":"08:00","close":"21:00"},
+        "thursday": {"open":"08:00","close":"21:00"},
+        "friday": {"open":"08:00","close":"21:30"},
+        "saturday": {"open":"08:00","close":"21:30"},
+        "sunday": {"open":"08:30","close":"20:30"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = kirana_id and slug = 'green-basket-kirana'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (staples_section, kirana_id, 'Atta, Rice & Dal Staples', 'Flour, grains and pulses for everyday cooking', 1),
+    (oils_section, kirana_id, 'Cold-Pressed Oils & Ghee', 'Cooking oils and traditional cow ghee', 2),
+    (dairy_section, kirana_id, 'Dairy, Snacks & Beverages', 'Chilled staples and pantry snacks', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, image_url,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000054', kirana_id, staples_section,
+      'Stone-Ground Whole Wheat Atta', 'Freshly milled whole wheat flour for soft rotis and parathas.', 72, 'https://images.unsplash.com/photo-1714842981153-ffeaf74e7a1a?auto=format&fit=crop&w=240&q=80',
+      true, true, true, '{"variants":[{"name":"1 kg","price":72,"id":"1-kg"},{"name":"5 kg","price":330,"id":"5-kg"}],"tags":["Stone-Ground","Daily Essential"]}', 1),
+    ('30000000-0000-4000-8000-000000000055', kirana_id, staples_section,
+      'Aged Basmati Rice', 'Long-grain aromatic basmati for pulao and biryani.', 145, 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=240&q=80',
+      true, true, true, '{"variants":[{"name":"1 kg","price":145,"id":"1-kg"},{"name":"5 kg","price":685,"id":"5-kg"}],"tags":["Daily Essential"]}', 2),
+    ('30000000-0000-4000-8000-000000000056', kirana_id, staples_section,
+      'Unpolished Toor Dal', 'Split pigeon peas for everyday dal, sambar and khichdi.', 92, null,
+      true, true, true, '{"variants":[{"name":"500 g","price":92,"id":"500-g"},{"name":"1 kg","price":176,"id":"1-kg"}],"tags":["Organic","Daily Essential"]}', 3),
+    ('30000000-0000-4000-8000-000000000057', kirana_id, staples_section,
+      'Whole Brown Masoor', 'Unpolished whole brown lentils for curries and khichdi.', 76, 'https://images.unsplash.com/photo-1763368392508-3d4bddfdd20a?auto=format&fit=crop&w=240&q=80',
+      true, false, true, '{"variants":[{"name":"500 g","price":76,"id":"500-g"},{"name":"1 kg","price":145,"id":"1-kg"}],"tags":["Organic","Daily Essential"]}', 4),
+    ('30000000-0000-4000-8000-000000000058', kirana_id, oils_section,
+      'Cold-Pressed Groundnut Oil', 'Mild, nutty oil for everyday sabzis and tadka.', 165, 'https://images.unsplash.com/photo-1552592074-ea7a91b851b3?auto=format&fit=crop&w=240&q=80',
+      true, true, true, '{"variants":[{"name":"500 ml","price":165,"id":"500-ml"},{"name":"1 L","price":315,"id":"1-l"}],"tags":["Cold-Pressed","Daily Essential"]}', 1),
+    ('30000000-0000-4000-8000-000000000059', kirana_id, oils_section,
+      'Traditional Cow Ghee', 'Slow-cooked cow ghee with a rich, nutty finish.', 249, 'https://images.unsplash.com/photo-1573812461383-e5f8b759d12e?auto=format&fit=crop&w=240&q=80',
+      true, false, true, '{"variants":[{"name":"250 g","price":249,"id":"250-g"},{"name":"500 g","price":470,"id":"500-g"}],"tags":["Daily Essential"]}', 2),
+    ('30000000-0000-4000-8000-000000000060', kirana_id, oils_section,
+      'Kachi Ghani Mustard Oil', 'Pungent mustard oil for pickles and regional cooking.', 139, null,
+      true, false, false, '{"variants":[{"name":"500 ml","price":139,"id":"500-ml"},{"name":"1 L","price":265,"id":"1-l"}],"tags":["Cold-Pressed"]}', 3),
+    ('30000000-0000-4000-8000-000000000061', kirana_id, dairy_section,
+      'Fresh Toned Milk', 'Pasteurised toned milk for tea, breakfast and everyday use.', 32, 'https://images.unsplash.com/photo-1639151082235-406d8eb262b9?auto=format&fit=crop&w=240&q=80',
+      true, true, true, '{"variants":[{"name":"500 ml","price":32,"id":"500-ml"},{"name":"1 L","price":62,"id":"1-l"}],"tags":["Farm Fresh","Daily Essential"]}', 1),
+    ('30000000-0000-4000-8000-000000000062', kirana_id, dairy_section,
+      'Plain Set Dahi', 'Thick, unsweetened curd for raita or serving with a meal.', 32, 'https://images.unsplash.com/photo-1571212515416-fef01fc43637?auto=format&fit=crop&w=240&q=80',
+      true, false, true, '{"variants":[{"name":"200 g","price":32,"id":"200-g"},{"name":"400 g","price":58,"id":"400-g"}],"tags":["Farm Fresh"]}', 2),
+    ('30000000-0000-4000-8000-000000000063', kirana_id, dairy_section,
+      'Lightly Salted Roasted Chana', 'Crunchy roasted chickpeas with a little salt.', 69, 'https://images.unsplash.com/photo-1776765828683-eb5ec29711e2?auto=format&fit=crop&w=240&q=80',
+      true, false, true, '{"variants":[{"name":"200 g","price":69,"id":"200-g"},{"name":"500 g","price":155,"id":"500-g"}],"tags":["Daily Essential"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000023', kirana_id, 'offer_banner', 'Same-day neighbourhood delivery', 'Order by 5 pm for same-day delivery around Law Garden.', null, 1),
+    ('40000000-0000-4000-8000-000000000024', kirana_id, 'gallery_photo', 'The grocery aisle', null, 'https://images.unsplash.com/photo-1773946836315-bd8269b62b93?auto=format&fit=crop&w=780&q=80', 1),
+    ('40000000-0000-4000-8000-000000000025', kirana_id, 'gallery_photo', 'Fresh produce shelves', null, 'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=780&q=80', 2)
+  on conflict do nothing;
+end;
+$$;
+
 commit;

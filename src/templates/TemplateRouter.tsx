@@ -8,6 +8,7 @@ const SweetShop = lazy(() => import('./sweet-shop/SweetShopTemplate'));
 const Cosmetics = lazy(() => import('./cosmetics/CosmeticsTemplate'));
 const Gym = lazy(() => import('./gym/GymTemplate'));
 const Clothing = lazy(() => import('./clothing/ClothingTemplate'));
+const Grocery = lazy(() => import('./grocery/GroceryTemplate'));
 const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
   cafe: Cafe,
@@ -16,7 +17,7 @@ const templates = {
   cosmetics: Cosmetics,
   gym: Gym,
   clothing: Clothing,
-  grocery: Placeholder,
+  grocery: Grocery,
   hotel: Placeholder,
   clinic: Placeholder,
   electronics: Placeholder,

@@ -8,6 +8,7 @@ const shortcuts = [
   { label: 'Noor Beauty Bar', to: '/noor-beauty-bar' },
   { label: 'Iron Pulse Fitness', to: '/iron-pulse-fitness' },
   { label: 'Vastra Loom Studio', to: '/vastra-loom-studio' },
+  { label: 'Green Basket Kirana', to: '/green-basket-kirana' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];
