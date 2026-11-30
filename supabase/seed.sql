@@ -624,4 +624,104 @@ begin
 end;
 $$;
 
+do $$
+declare
+  aranya_id constant uuid := '10000000-0000-4000-8000-000000000008';
+  rooms_section constant uuid := '20000000-0000-4000-8000-000000000022';
+  experiences_section constant uuid := '20000000-0000-4000-8000-000000000023';
+  dining_section constant uuid := '20000000-0000-4000-8000-000000000024';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    aranya_id, 'aranya-heritage-stay', 'Aranya Heritage Stay', 'hotel',
+    'A quiet courtyard stay in the old lanes of Amer.',
+    'A boutique homestay in Jaipur with heritage rooms, seasonal meals and experiences hosted by local makers.',
+    'Near Sagar Road, Amer', 'Jaipur', '+910000000008',
+    'https://www.google.com/maps/search/?api=1&query=Sagar+Road%2C+Amer%2C+Jaipur',
+    'https://images.unsplash.com/photo-1694366454450-7979697bab21?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"hotel"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"08:00","close":"22:00"},
+        "tuesday": {"open":"08:00","close":"22:00"},
+        "wednesday": {"open":"08:00","close":"22:00"},
+        "thursday": {"open":"08:00","close":"22:00"},
+        "friday": {"open":"08:00","close":"22:00"},
+        "saturday": {"open":"08:00","close":"22:00"},
+        "sunday": {"open":"08:00","close":"22:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = aranya_id and slug = 'aranya-heritage-stay'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (rooms_section, aranya_id, 'Heritage Rooms & Suites', 'Rooms with courtyard views, carved wood and handwoven textiles', 1),
+    (experiences_section, aranya_id, 'Curated Stay Experiences', 'Spend time with local hosts and makers', 2),
+    (dining_section, aranya_id, 'Dining & Local Transfers', 'Meals at the property and private airport pickups', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label, image_url,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000064', aranya_id, rooms_section,
+      'Courtyard King Suite', 'A spacious king suite with a sitting nook and windows overlooking the inner courtyard.', 4800, 'per night',
+      'https://images.unsplash.com/photo-1790419683322-b08a7050c424?auto=format&fit=crop&w=900&q=80', null, true, true,
+      '{"variants":[{"name":"Room Only","price":4800,"id":"room-only"},{"name":"With Breakfast","price":5500,"id":"with-breakfast"},{"name":"Half Board","price":6800,"id":"half-board"}],"tags":["King Bed","Courtyard View","Free Wi-Fi"]}', 1),
+    ('30000000-0000-4000-8000-000000000065', aranya_id, rooms_section,
+      'Jharokha Balcony Room', 'A king room with a private balcony for morning tea and an evening breeze.', 3900, 'per night',
+      'https://images.unsplash.com/photo-1733829994889-4a224e674c7b?auto=format&fit=crop&w=900&q=80', null, true, true,
+      '{"variants":[{"name":"Room Only","price":3900,"id":"room-only"},{"name":"With Breakfast","price":4600,"id":"with-breakfast"}],"tags":["King Bed","Private Balcony","Free Wi-Fi"]}', 2),
+    ('30000000-0000-4000-8000-000000000066', aranya_id, rooms_section,
+      'Haveli Twin Room', 'Two single beds and a quiet view across the courtyard.', 3200, 'per night',
+      'https://images.unsplash.com/photo-1671037198031-5d8b12d3d2b1?auto=format&fit=crop&w=900&q=80', null, false, false,
+      '{"variants":[{"name":"Room Only","price":3200,"id":"room-only"},{"name":"With Breakfast","price":3850,"id":"with-breakfast"}],"tags":["Twin Beds","Courtyard View","Free Wi-Fi"]}', 3),
+    ('30000000-0000-4000-8000-000000000067', aranya_id, experiences_section,
+      'Amer Heritage Walk', 'A guided walk through the old lanes of Amer, with time for the stepwell and local markets.', 800, 'per walk',
+      'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=900&q=80', null, false, true,
+      '{"variants":[{"name":"Single","price":800,"id":"single"},{"name":"Couple","price":1450,"id":"couple"}],"tags":["Local Host","Guided Walk"]}', 1),
+    ('30000000-0000-4000-8000-000000000068', aranya_id, experiences_section,
+      'Pottery Workshop', 'Try the wheel with a local potter in a small hands-on session.', 1100, 'per session',
+      'https://images.unsplash.com/photo-1595351298020-038700609878?auto=format&fit=crop&w=900&q=80', null, false, true,
+      '{"variants":[{"name":"Single","price":1100,"id":"single"},{"name":"Couple","price":2000,"id":"couple"}],"tags":["Local Host","Hands-on Workshop"]}', 2),
+    ('30000000-0000-4000-8000-000000000069', aranya_id, experiences_section,
+      'Courtyard Chai & Stories', 'Evening chai and stories about the neighbourhood in the shaded courtyard.', 450, 'per session',
+      'https://images.unsplash.com/photo-1632641252948-ccbc2fb7d6e9?auto=format&fit=crop&w=900&q=80', null, false, true,
+      '{"variants":[{"name":"Single","price":450,"id":"single"},{"name":"Couple","price":800,"id":"couple"}],"tags":["Local Host","Courtyard View"]}', 3),
+    ('30000000-0000-4000-8000-000000000070', aranya_id, dining_section,
+      'Rajasthani Thali Dinner', 'A seasonal thali served in the courtyard, with a choice of individual or shared service.', 950, 'per dinner',
+      'https://images.unsplash.com/photo-1680993032090-1ef7ea9b51e5?auto=format&fit=crop&w=900&q=80', null, false, true,
+      '{"variants":[{"name":"Single","price":950,"id":"single"},{"name":"Couple","price":1750,"id":"couple"}],"tags":["Courtyard Dining","Seasonal Menu"]}', 1),
+    ('30000000-0000-4000-8000-000000000071', aranya_id, dining_section,
+      'Courtyard Breakfast', 'A relaxed breakfast with poha, parathas and masala chai.', 450, 'per breakfast',
+      null, null, false, true,
+      '{"variants":[{"name":"Single","price":450,"id":"single"},{"name":"Couple","price":800,"id":"couple"}],"tags":["Courtyard Dining","Seasonal Menu"]}', 2),
+    ('30000000-0000-4000-8000-000000000072', aranya_id, dining_section,
+      'Jaipur Airport Transfer', 'Pre-arranged private pickup from Jaipur International Airport.', 1250, 'per trip',
+      null, null, false, true,
+      '{"variants":[{"name":"Sedan","price":1250,"id":"sedan"},{"name":"SUV","price":1850,"id":"suv"}],"tags":["Private Transfer"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000026', aranya_id, 'offer_banner', 'Winter courtyard stay', 'Ask about a hosted evening chai with direct bookings of two nights or more.', null, 1),
+    ('40000000-0000-4000-8000-000000000027', aranya_id, 'gallery_photo', 'Shaded courtyard seating', null, 'https://images.unsplash.com/photo-1632641252948-ccbc2fb7d6e9?auto=format&fit=crop&w=840&q=80', 1),
+    ('40000000-0000-4000-8000-000000000028', aranya_id, 'gallery_photo', 'Heritage façade', null, 'https://images.unsplash.com/photo-1629725053305-9bb7886f9545?auto=format&fit=crop&w=840&q=80', 2),
+    ('40000000-0000-4000-8000-000000000029', aranya_id, 'gallery_photo', 'The guest rooms', null, 'https://images.unsplash.com/photo-1698752160677-7e112b18e5a0?auto=format&fit=crop&w=840&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
