@@ -6,14 +6,14 @@ const Cafe = lazy(() => import('./cafe/CafeTemplate'));
 const Salon = lazy(() => import('./salon/SalonTemplate'));
 const SweetShop = lazy(() => import('./sweet-shop/SweetShopTemplate'));
 const Cosmetics = lazy(() => import('./cosmetics/CosmeticsTemplate'));
-const Placeholder = lazy(() => import('./TemplatePlaceholder'));
+const Gym = lazy(() => import('./gym/GymTemplate'));
 const templates = {
   cafe: Cafe,
   salon: Salon,
   sweet_shop: SweetShop,
   cosmetics: Cosmetics,
-  gym: Placeholder,
-} satisfies Record<BusinessCategory, typeof Placeholder>;
+  gym: Gym,
+} satisfies Record<BusinessCategory, typeof Cafe>;
 
 function hasTemplate(key: string): key is BusinessCategory {
   return Object.hasOwn(templates, key);

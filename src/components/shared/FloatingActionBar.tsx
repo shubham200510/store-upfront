@@ -10,6 +10,7 @@ interface FloatingActionBarProps {
   business: Pick<Business, 'phone' | 'google_maps_url'>;
   onTrackEvent: TrackEventFn;
   primaryAction?: PrimaryAction;
+  theme?: 'light' | 'dark';
 }
 
 const actionClass = 'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
@@ -26,7 +27,10 @@ function httpsLink(value: string | null): URL | null {
   }
 }
 
-export function FloatingActionBar({ business, onTrackEvent, primaryAction }: FloatingActionBarProps) {
+export function FloatingActionBar({ business, onTrackEvent, primaryAction, theme = 'light' }: FloatingActionBarProps) {
+  const dark = theme === 'dark';
+  const secondaryAction = dark ? `${actionClass} border border-[#646A74] text-[#F5F5F4] hover:bg-white/10` : secondaryClass;
+  const primaryActionStyle = dark ? `${actionClass} border border-[#A3E635] bg-[#A3E635] text-[#0D0E10] hover:bg-[#B5F24E] focus-visible:outline-[#A3E635]` : primaryClass;
   const rawPhone = business.phone?.trim() ?? '';
   const phone = rawPhone.replace(/[^\d]/g, '');
   const tel = phone ? `tel:${rawPhone.startsWith('+') ? '+' : ''}${phone}` : null;
@@ -38,16 +42,16 @@ export function FloatingActionBar({ business, onTrackEvent, primaryAction }: Flo
   return (
     <nav
       aria-label="Contact and ordering"
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-md gap-2 border border-stone-200 bg-stone-50 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-stone-900 sm:rounded-t-xl"
+      className={`fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-md gap-2 border px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:rounded-t-xl ${dark ? 'border-white/10 bg-[#17191D] text-[#F5F5F4]' : 'border-stone-200 bg-stone-50 text-stone-900'}`}
     >
       {tel && (
-        <a className={secondaryClass} href={tel} onClick={() => onTrackEvent('call_click')}>
+        <a className={secondaryAction} href={tel} onClick={() => onTrackEvent('call_click')}>
           <Phone size={16} aria-hidden="true" /> Call
         </a>
       )}
       {maps && (
         <a
-          className={secondaryClass}
+          className={secondaryAction}
           href={maps.href}
           target="_blank"
           rel="noopener noreferrer"
@@ -58,7 +62,7 @@ export function FloatingActionBar({ business, onTrackEvent, primaryAction }: Flo
       )}
       {primaryAction?.type === 'whatsapp' && whatsapp?.hostname === 'wa.me' && (
         <a
-          className={primaryClass}
+          className={primaryActionStyle}
           href={whatsapp.href}
           target="_blank"
           rel="noopener noreferrer"
@@ -68,7 +72,7 @@ export function FloatingActionBar({ business, onTrackEvent, primaryAction }: Flo
         </a>
       )}
       {primaryAction?.type === 'cart' && (
-        <button type="button" className={primaryClass} onClick={primaryAction.onClick}>
+        <button type="button" className={primaryActionStyle} onClick={primaryAction.onClick}>
           <ShoppingBag size={16} aria-hidden="true" /> {primaryAction.label}
         </button>
       )}

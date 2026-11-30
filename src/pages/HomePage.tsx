@@ -6,6 +6,7 @@ const shortcuts = [
   { label: 'Velvet Studio Salon', to: '/velvet-studio-salon' },
   { label: 'Shree Kesar Mithai', to: '/shree-kesar-mithai' },
   { label: 'Noor Beauty Bar', to: '/noor-beauty-bar' },
+  { label: 'Iron Pulse Fitness', to: '/iron-pulse-fitness' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];

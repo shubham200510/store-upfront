@@ -356,4 +356,79 @@ begin
 end;
 $$;
 
+do $$
+declare
+  gym_id constant uuid := '10000000-0000-4000-8000-000000000005';
+  membership_section constant uuid := '20000000-0000-4000-8000-000000000013';
+  coaching_section constant uuid := '20000000-0000-4000-8000-000000000014';
+  classes_section constant uuid := '20000000-0000-4000-8000-000000000015';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, whatsapp_number,
+    cover_image_url, theme_config, timings
+  )
+  values (
+    gym_id, 'iron-pulse-fitness', 'Iron Pulse Fitness', 'gym', 'Strength training. Conditioning. Recovery.',
+    'An Ahmedabad training club with an air-conditioned weights floor, coached programmes and group classes.', 'Near Prahlad Nagar Garden, Satellite', 'Ahmedabad', '+910000000005',
+    'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80', '{"template_key":"gym","text":"#F5F5F4"}',
+    '{"timezone":"Asia/Kolkata","hours":{"monday":{"open":"05:30","close":"22:30"},"tuesday":{"open":"05:30","close":"22:30"},"wednesday":{"open":"05:30","close":"22:30"},"thursday":{"open":"05:30","close":"22:30"},"friday":{"open":"05:30","close":"22:30"},"saturday":{"open":"05:30","close":"22:30"},"sunday":{"open":"07:00","close":"20:00"}}}'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = gym_id and slug = 'iron-pulse-fitness'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (membership_section, gym_id, 'Membership Plans', 'Open-floor access and coached starts', 1),
+    (coaching_section, gym_id, 'Personal Training & Transformation', 'Coach-led sessions and structured progression', 2),
+    (classes_section, gym_id, 'Group Classes & Recovery', 'Small-group conditioning and mobility', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000036', gym_id, membership_section,
+      'Club Access', 'Train on the strength and cardio floor with an introductory equipment walk-through.', 1799, null, true, true,
+      '{"variants":[{"id":"1-month","name":"1 Month","price":1799},{"id":"3-months","name":"3 Months","price":4799},{"id":"12-months","name":"12 Months","price":14999}],"tags":["AC Floor","Strength","Free Trial"]}', 1),
+    ('30000000-0000-4000-8000-000000000037', gym_id, membership_section,
+      'Off-Peak Access', 'Weekday training during the quieter midday window.', 1299, null, false, true,
+      '{"variants":[{"id":"1-month","name":"1 Month","price":1299},{"id":"3-months","name":"3 Months","price":3499}],"tags":["AC Floor","Free Trial"]}', 2),
+    ('30000000-0000-4000-8000-000000000038', gym_id, membership_section,
+      'Club Plus', 'Full floor access with scheduled group classes included.', 2499, null, true, true,
+      '{"variants":[{"id":"1-month","name":"1 Month","price":2499},{"id":"3-months","name":"3 Months","price":6499},{"id":"12-months","name":"12 Months","price":19999}],"tags":["AC Floor","Group Classes"]}', 3),
+    ('30000000-0000-4000-8000-000000000039', gym_id, coaching_section,
+      'Strength Coaching', 'One-to-one technique coaching and a progressive lifting programme.', 7299, null, true, true,
+      '{"variants":[{"id":"12-sessions","name":"12 Sessions","price":7299},{"id":"24-sessions","name":"24 Sessions","price":13499}],"tags":["Strength","Personal Training"]}', 1),
+    ('30000000-0000-4000-8000-000000000040', gym_id, coaching_section,
+      'Foundation Programme', 'An introduction to strength training with a coach and habit check-ins.', 5999, null, false, true,
+      '{"variants":[{"id":"4-weeks","name":"4 Weeks","price":5999},{"id":"8-weeks","name":"8 Weeks","price":10999}],"tags":["Strength","Personal Training"]}', 2),
+    ('30000000-0000-4000-8000-000000000041', gym_id, coaching_section,
+      'Training & Nutrition Check-In', 'A coached plan and a basic meal-planning discussion around training habits.', 6499, null, false, true,
+      '{"variants":[{"id":"4-weeks","name":"4 Weeks","price":6499},{"id":"8-weeks","name":"8 Weeks","price":11999}],"tags":["Personal Training","Diet Plan"]}', 3),
+    ('30000000-0000-4000-8000-000000000042', gym_id, classes_section,
+      'HIIT Circuit', 'Coach-led intervals with options for different training levels.', 1299, null, false, true,
+      '{"variants":[{"id":"4-classes","name":"4 Classes","price":1299},{"id":"8-classes","name":"8 Classes","price":2299}],"tags":["HIIT","Group Classes"]}', 1),
+    ('30000000-0000-4000-8000-000000000043', gym_id, classes_section,
+      'Mobility Lab', 'Guided mobility and low-impact work for recovery days.', 999, null, false, true,
+      '{"variants":[{"id":"4-classes","name":"4 Classes","price":999},{"id":"8-classes","name":"8 Classes","price":1799}],"tags":["Recovery","Group Classes"]}', 2),
+    ('30000000-0000-4000-8000-000000000044', gym_id, classes_section,
+      'Strength Circuit', 'Small-group strength circuits with form coaching.', 1499, null, false, false,
+      '{"variants":[{"id":"4-classes","name":"4 Classes","price":1499},{"id":"8-classes","name":"8 Classes","price":2699}],"tags":["Strength","Group Classes"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000015', gym_id, 'offer_banner', 'Joining offer', 'New members can book a complimentary first-day floor orientation with a coach.', null, 1),
+    ('40000000-0000-4000-8000-000000000016', gym_id, 'gallery_photo', 'The training floor', null, 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80', 1),
+    ('40000000-0000-4000-8000-000000000017', gym_id, 'gallery_photo', 'Strength equipment', null, 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1200&q=80', 2),
+    ('40000000-0000-4000-8000-000000000018', gym_id, 'gallery_photo', 'Conditioning floor', null, 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
