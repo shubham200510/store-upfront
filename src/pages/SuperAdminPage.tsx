@@ -5,16 +5,17 @@ import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards'
 import { BusinessFormModal } from '@/components/admin/BusinessFormModal';
 import { CatalogEditor } from '@/components/admin/CatalogEditor';
 import { QrStandeeModal } from '@/components/admin/QrStandeeModal';
-import { buttonClass, categories, categoryLabels, errorText, fieldClass, primaryClass, saveRow } from '@/components/admin/adminUi';
+import { buttonClass, errorText, fieldClass, primaryClass, saveRow } from '@/components/admin/adminUi';
 import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
 import { fetchAllBusinesses, toggleBusinessActive } from '@/lib/adminApi';
 import { getStorefrontUrl } from '@/lib/qr';
-import type { Business } from '@/types/business';
+import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business';
+import type { Business, BusinessCategory } from '@/types/business';
 
 function AgencyDashboard() {
   const [businesses, setBusinesses] = useState<Business[]>();
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState<BusinessCategory | ''>('');
   const [selected, setSelected] = useState<Business>();
   const [qrBusiness, setQrBusiness] = useState<Business>();
   const [form, setForm] = useState<'new' | Business>();
@@ -88,9 +89,12 @@ function AgencyDashboard() {
             </label>
             <label className="grid gap-1 text-sm font-semibold">
               Category filter
-              <select value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
+              <select value={category} onChange={(event) => {
+                const value = event.target.value;
+                setCategory(BUSINESS_CATEGORIES.find((entry) => entry === value) ?? '');
+              }} className={fieldClass}>
                 <option value="">All categories</option>
-                {categories.map((value) => <option key={value} value={value}>{categoryLabels[value]}</option>)}
+                {BUSINESS_CATEGORIES.map((value) => <option key={value} value={value}>{BUSINESS_CATEGORY_LABELS[value]}</option>)}
               </select>
             </label>
           </div>
@@ -102,7 +106,7 @@ function AgencyDashboard() {
               <li key={business.id} className="grid gap-3 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                 <div className="min-w-0">
                   <h2 className="break-words font-serif text-xl font-semibold">{business.name}</h2>
-                  <p className="break-words text-sm text-stone-700">{categoryLabels[business.category]}{business.city ? ` · ${business.city}` : ''}</p>
+                  <p className="break-words text-sm text-stone-700">{BUSINESS_CATEGORY_LABELS[business.category]}{business.city ? ` · ${business.city}` : ''}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={Boolean(busyId)} className={`${buttonClass} ${business.is_active ? 'text-emerald-900' : 'text-stone-700'}`}

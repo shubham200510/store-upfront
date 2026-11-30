@@ -1,14 +1,3 @@
-import type { BusinessCategory } from '@/types/business';
-
-export const categoryLabels = {
-  cafe: 'Café & Restaurant',
-  salon: 'Salon',
-  sweet_shop: 'Sweet Shop',
-  cosmetics: 'Cosmetics',
-  gym: 'Gym',
-} satisfies Record<BusinessCategory, string>;
-
-export const categories = Object.keys(categoryLabels) as BusinessCategory[];
 export const fieldClass = 'min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base font-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-700';
 export const buttonClass = 'inline-flex min-h-11 items-center justify-center rounded-md border border-stone-300 bg-white px-3 py-2 text-center text-sm font-semibold hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 export const primaryClass = 'inline-flex min-h-11 items-center justify-center rounded-md border border-stone-900 bg-stone-900 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-stone-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 disabled:cursor-not-allowed disabled:opacity-50';

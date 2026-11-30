@@ -4,8 +4,9 @@ import { BottomSheet } from '@/components/animations/BottomSheet';
 import { upsertBusiness } from '@/lib/adminApi';
 import { getGoogleReviewDestination } from '@/lib/qr';
 import { normalizeIndianPhone } from '@/lib/whatsapp';
+import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business';
 import type { Business, BusinessCategory } from '@/types/business';
-import { buttonClass, categories, categoryLabels, errorText, fieldClass, formText, formUrl, primaryClass } from './adminUi';
+import { buttonClass, errorText, fieldClass, formText, formUrl, primaryClass } from './adminUi';
 
 interface BusinessFormModalProps {
   business?: Business;
@@ -111,10 +112,10 @@ export function BusinessFormModal({ business, onClose, onSaved }: BusinessFormMo
           <label className="grid gap-1">
             Category
             <select name="category" value={category} onChange={(event) => {
-              const next = categories.find((value) => value === event.target.value);
+              const next = BUSINESS_CATEGORIES.find((value) => value === event.target.value);
               if (next) setCategory(next);
             }} className={fieldClass}>
-              {categories.map((value) => <option key={value} value={value}>{categoryLabels[value]}</option>)}
+              {BUSINESS_CATEGORIES.map((value) => <option key={value} value={value}>{BUSINESS_CATEGORY_LABELS[value]}</option>)}
             </select>
           </label>
           {profileFields.map(([key, label]) => (

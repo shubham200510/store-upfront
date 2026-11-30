@@ -7,12 +7,20 @@ const Salon = lazy(() => import('./salon/SalonTemplate'));
 const SweetShop = lazy(() => import('./sweet-shop/SweetShopTemplate'));
 const Cosmetics = lazy(() => import('./cosmetics/CosmeticsTemplate'));
 const Gym = lazy(() => import('./gym/GymTemplate'));
+const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
   cafe: Cafe,
   salon: Salon,
   sweet_shop: SweetShop,
   cosmetics: Cosmetics,
   gym: Gym,
+  clothing: Placeholder,
+  grocery: Placeholder,
+  hotel: Placeholder,
+  clinic: Placeholder,
+  electronics: Placeholder,
+  chemist: Placeholder,
+  bar: Placeholder,
 } satisfies Record<BusinessCategory, typeof Cafe>;
 
 function hasTemplate(key: string): key is BusinessCategory {

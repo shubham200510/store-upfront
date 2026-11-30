@@ -1,4 +1,34 @@
-export type BusinessCategory = 'cafe' | 'salon' | 'sweet_shop' | 'cosmetics' | 'gym';
+export const BUSINESS_CATEGORIES = [
+  'cafe',
+  'salon',
+  'sweet_shop',
+  'cosmetics',
+  'gym',
+  'clothing',
+  'grocery',
+  'hotel',
+  'clinic',
+  'electronics',
+  'chemist',
+  'bar',
+] as const;
+
+export type BusinessCategory = (typeof BUSINESS_CATEGORIES)[number];
+
+export const BUSINESS_CATEGORY_LABELS: Record<BusinessCategory, string> = {
+  cafe: 'Café & Restaurant',
+  salon: 'Salon',
+  sweet_shop: 'Sweet Shop',
+  cosmetics: 'Cosmetics',
+  gym: 'Gym',
+  clothing: 'Clothing Store',
+  grocery: 'Grocery & Kirana',
+  hotel: 'Hotel & Stay',
+  clinic: 'Clinic & Healthcare',
+  electronics: 'Electronics Store',
+  chemist: 'Chemist & Pharmacy',
+  bar: 'Bar & Lounge',
+};
 
 export type AnalyticsEventType =
   | 'qr_menu_scan'
