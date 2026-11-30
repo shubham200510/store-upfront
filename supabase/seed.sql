@@ -815,4 +815,95 @@ begin
 end;
 $$;
 
+do $$
+declare
+  volt_id constant uuid := '10000000-0000-4000-8000-000000000010';
+  phones_section constant uuid := '20000000-0000-4000-8000-000000000028';
+  computing_section constant uuid := '20000000-0000-4000-8000-000000000029';
+  home_section constant uuid := '20000000-0000-4000-8000-000000000030';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, phone, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    volt_id, 'volt-hub-electronics', 'Volt Hub Electronics', 'electronics',
+    'Phones, laptops and everyday tech. Compare them in store.',
+    'An electronics showroom in Jayanagar with devices, accessories and in-store demos.',
+    'Near 4th Block Shopping Complex, Jayanagar', 'Bengaluru', '+910000000010', '+910000000010',
+    'https://www.google.com/maps/search/?api=1&query=4th+Block+Shopping+Complex%2C+Jayanagar%2C+Bengaluru',
+    'https://images.unsplash.com/photo-1777073233428-ff338440ccad?auto=format&fit=crop&w=1200&q=80',
+    '{"template_key":"electronics"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"10:30","close":"21:30"},
+        "tuesday": {"open":"10:30","close":"21:30"},
+        "wednesday": {"open":"10:30","close":"21:30"},
+        "thursday": {"open":"10:30","close":"21:30"},
+        "friday": {"open":"10:30","close":"21:30"},
+        "saturday": {"open":"10:30","close":"21:30"},
+        "sunday": {"open":"11:00","close":"20:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = volt_id and slug = 'volt-hub-electronics'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (phones_section, volt_id, 'Smartphones & Tablets', 'Compare storage, displays and connectivity', 1),
+    (computing_section, volt_id, 'Laptops & Audio Gear', 'Everyday computing and personal audio', 2),
+    (home_section, volt_id, 'Smart Home & Fast Charging', 'Travel chargers, smart plugs and power banks', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label, image_url,
+    is_veg, is_bestseller, in_stock, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000082', volt_id, phones_section,
+      'Prism X5 5G Smartphone', '6.6-inch 120 Hz AMOLED display, 8 GB RAM and a 5,000 mAh battery. Dual SIM with 5G support and USB-C charging.', 17999, 'per device', 'https://images.unsplash.com/photo-1640936343842-268f9d87e764?auto=format&fit=crop&w=850&q=80',
+      null, true, true, '{"variants":[{"name":"128 GB","price":17999,"id":"128-gb"},{"name":"256 GB","price":20999,"id":"256-gb"}],"tags":["No-Cost EMI","1 Yr Warranty","5G Ready","Exchange Bonus"]}', 1),
+    ('30000000-0000-4000-8000-000000000083', volt_id, phones_section,
+      'Axis Lite 5G Smartphone', '6.5-inch 90 Hz display, 6 GB RAM and a 50 MP main camera. Dual SIM support and microSD expansion.', 12999, 'per device', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=850&q=80',
+      null, false, true, '{"variants":[{"name":"128 GB","price":12999,"id":"128-gb"},{"name":"256 GB","price":14999,"id":"256-gb"}],"tags":["1 Yr Warranty","GST Invoice","5G Ready"]}', 2),
+    ('30000000-0000-4000-8000-000000000084', volt_id, phones_section,
+      'Slate 11 Wi-Fi Tablet', '11-inch display, 8 GB RAM and stereo speakers. Wi-Fi connectivity and USB-C charging.', 19990, 'per device', 'https://images.unsplash.com/photo-1623126908029-58cb08a2b272?auto=format&fit=crop&w=850&q=80',
+      null, true, true, '{"variants":[{"name":"128 GB","price":19990,"id":"128-gb"},{"name":"256 GB","price":23490,"id":"256-gb"}],"tags":["No-Cost EMI","1 Yr Warranty","GST Invoice"]}', 3),
+    ('30000000-0000-4000-8000-000000000085', volt_id, computing_section,
+      'AtlasBook 14 Laptop', '14-inch Full HD display, 16 GB RAM and an NVMe SSD. USB-C, HDMI and a backlit keyboard.', 52990, 'per device', 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=850&q=80',
+      null, true, true, '{"variants":[{"name":"512 GB","price":52990,"id":"512-gb"},{"name":"1 TB","price":57990,"id":"1-tb"}],"tags":["No-Cost EMI","1 Yr Warranty","GST Invoice"]}', 1),
+    ('30000000-0000-4000-8000-000000000086', volt_id, computing_section,
+      'Drift ANC Earbuds', 'In-ear wireless earbuds with active noise cancellation and a USB-C charging case.', 2999, 'per pair', 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=850&q=80',
+      null, false, true, '{"variants":[{"name":"Obsidian","price":2999,"id":"obsidian"},{"name":"Silver","price":2999,"id":"silver"}],"tags":["1 Yr Warranty","GST Invoice"]}', 2),
+    ('30000000-0000-4000-8000-000000000087', volt_id, computing_section,
+      'Echo Mini Bluetooth Speaker', 'Compact portable speaker with Bluetooth, physical volume buttons and USB-C charging.', 2199, 'per device', 'https://images.unsplash.com/photo-1589003077984-894e133dabab?auto=format&fit=crop&w=850&q=80',
+      null, false, false, '{"variants":[{"name":"Charcoal","price":2199,"id":"charcoal"},{"name":"Sand","price":2199,"id":"sand"}],"tags":["1 Yr Warranty","GST Invoice"]}', 3),
+    ('30000000-0000-4000-8000-000000000088', volt_id, home_section,
+      'Arc USB-C GaN Charger', 'Compact wall charger with USB Power Delivery. Choose the output rating that fits your device.', 1799, 'per unit', 'https://images.unsplash.com/photo-1725304382197-663ae3864750?auto=format&fit=crop&w=850&q=80',
+      null, true, true, '{"variants":[{"name":"45 W","price":1799,"id":"45-w"},{"name":"65 W","price":2399,"id":"65-w"}],"tags":["1 Yr Warranty","GST Invoice","USB-C PD"]}', 1),
+    ('30000000-0000-4000-8000-000000000089', volt_id, home_section,
+      'Link Wi-Fi Smart Plug', 'Wi-Fi plug with app scheduling and a physical on/off button, available in two current ratings.', 999, 'per unit', null,
+      null, false, true, '{"variants":[{"name":"10 A","price":999,"id":"10-a"},{"name":"16 A","price":1399,"id":"16-a"}],"tags":["1 Yr Warranty","GST Invoice"]}', 2),
+    ('30000000-0000-4000-8000-000000000090', volt_id, home_section,
+      'Pocket USB-C Power Bank', 'Portable power bank with a charge-level indicator and USB-C input and output.', 1499, 'per unit', null,
+      null, false, true, '{"variants":[{"name":"10,000 mAh","price":1499,"id":"10000-mah"},{"name":"20,000 mAh","price":2299,"id":"20000-mah"}],"tags":["1 Yr Warranty","GST Invoice","USB-C PD"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000034', volt_id, 'offer_banner', 'Phone exchange offer', 'Bring your old phone for a trade-in quote on eligible smartphones.', null, 1),
+    ('40000000-0000-4000-8000-000000000035', volt_id, 'gallery_photo', 'Phone demo counter', null, 'https://images.unsplash.com/photo-1758467700568-05de57ed46c4?auto=format&fit=crop&w=800&q=80', 1),
+    ('40000000-0000-4000-8000-000000000036', volt_id, 'gallery_photo', 'Laptop display', null, 'https://images.unsplash.com/photo-1571857089849-f6390447191a?auto=format&fit=crop&w=800&q=80', 2),
+    ('40000000-0000-4000-8000-000000000037', volt_id, 'gallery_photo', 'Showroom displays', null, 'https://images.unsplash.com/photo-1761494296583-99b15e9063c5?auto=format&fit=crop&w=800&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;

@@ -11,6 +11,7 @@ const Clothing = lazy(() => import('./clothing/ClothingTemplate'));
 const Grocery = lazy(() => import('./grocery/GroceryTemplate'));
 const Hotel = lazy(() => import('./hotel/HotelTemplate'));
 const Clinic = lazy(() => import('./clinic/ClinicTemplate'));
+const Electronics = lazy(() => import('./electronics/ElectronicsTemplate'));
 const Placeholder = lazy(() => import('./TemplatePlaceholder'));
 const templates = {
   cafe: Cafe,
@@ -22,7 +23,7 @@ const templates = {
   grocery: Grocery,
   hotel: Hotel,
   clinic: Clinic,
-  electronics: Placeholder,
+  electronics: Electronics,
   chemist: Placeholder,
   bar: Placeholder,
 } satisfies Record<BusinessCategory, typeof Cafe>;
