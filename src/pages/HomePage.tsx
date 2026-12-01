@@ -16,6 +16,7 @@ const shortcuts = [
   { label: 'Copper Barrel Lounge', to: '/copper-barrel-lounge' },
   { label: 'Sparkle Press Laundry', to: '/sparkle-press-laundry' },
   { label: 'Apex Scholars Academy', to: '/apex-scholars-academy' },
+  { label: 'Aurelia Estates Advisory', to: '/aurelia-estates-advisory' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];

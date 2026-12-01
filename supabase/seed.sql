@@ -1254,4 +1254,99 @@ begin
 end;
 $$;
 
+do $$
+declare
+  aurelia_id constant uuid := '10000000-0000-4000-8000-000000000015';
+  ready_section constant uuid := '20000000-0000-4000-8000-000000000043';
+  flagship_section constant uuid := '20000000-0000-4000-8000-000000000044';
+  land_section constant uuid := '20000000-0000-4000-8000-000000000045';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, phone, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    aurelia_id, 'aurelia-estates-advisory', 'Aurelia Estates Advisory', 'real_estate',
+    'Residences, villa plots and workspaces in Gurugram. Demo portfolio.',
+    'A fictional Gurugram advisory portfolio for comparing configurations, reviewing floor plans and arranging private site visits. Photos are illustrative.',
+    'Near Golf Course Extension Road, Sector 65', 'Gurugram', '+910000000015', '+910000000015',
+    'https://www.google.com/maps/search/?api=1&query=Golf+Course+Extension+Road%2C+Sector+65%2C+Gurugram',
+    'https://images.unsplash.com/photo-1787303278832-4b952a3c5183?auto=format&fit=crop&w=1080&q=82',
+    '{"template_key":"real_estate"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"09:30","close":"19:30"},
+        "tuesday": {"open":"09:30","close":"19:30"},
+        "wednesday": {"open":"09:30","close":"19:30"},
+        "thursday": {"open":"09:30","close":"19:30"},
+        "friday": {"open":"09:30","close":"19:30"},
+        "saturday": {"open":"09:30","close":"19:30"},
+        "sunday": {"open":"10:00","close":"18:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = aurelia_id and slug = 'aurelia-estates-advisory'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (ready_section, aurelia_id, 'Ready-to-Move Residences', 'Tour completed homes and compare layouts in person.', 1),
+    (flagship_section, aurelia_id, 'Under-Construction Flagships', 'Compare floor plans, payment schedules and indicative possession.', 2),
+    (land_section, aurelia_id, 'Commercial & Villa Plots', 'Explore office suites and plots for independent homes.', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label, image_url, is_veg, is_bestseller, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000126', aurelia_id, ready_section,
+      'Aster Court Residences', 'Sector 92, New Gurugram. East-facing homes with shaded balconies and landscaped courtyards.',
+      6800000, 'onwards', 'https://images.unsplash.com/photo-1794391753288-b16772047c8a?auto=format&fit=crop&w=960&q=82',
+      null, true, '{"variants":[{"id":"2bhk","name":"2 BHK · 1,180 sq.ft","price":6800000},{"id":"3bhk","name":"3 BHK · 1,540 sq.ft","price":9200000}],"tags":["Ready to Move","RERA Registered","Zero Brokerage","East Facing"]}', 1),
+    ('30000000-0000-4000-8000-000000000127', aurelia_id, ready_section,
+      'The Linden Terraces', 'Sector 77, Gurugram. Corner living rooms, deep balconies and walking paths at podium level.',
+      11500000, 'onwards', 'https://images.unsplash.com/photo-1775733924031-521cd86c69cc?auto=format&fit=crop&w=960&q=82',
+      null, true, '{"variants":[{"id":"3bhk","name":"3 BHK · 1,680 sq.ft","price":11500000},{"id":"3bhk-study","name":"3 BHK + Study · 1,940 sq.ft","price":13900000}],"tags":["Ready to Move","RERA Registered","Clubhouse"]}', 2),
+    ('30000000-0000-4000-8000-000000000128', aurelia_id, ready_section,
+      'Verandah House', 'Sector 108, Gurugram. Finished interiors with a separate utility balcony and cross-ventilated bedrooms.',
+      8800000, 'all-inclusive', 'https://images.unsplash.com/photo-1774199679021-db3b421867c3?auto=format&fit=crop&w=960&q=82',
+      null, false, '{"variants":[{"id":"2bhk","name":"2 BHK · 1,320 sq.ft","price":8800000},{"id":"3bhk","name":"3 BHK · 1,760 sq.ft","price":11800000}],"tags":["Ready to Move","Zero Brokerage","Covered Parking"]}', 3),
+    ('30000000-0000-4000-8000-000000000129', aurelia_id, flagship_section,
+      'Juniper Park Towers', 'Sector 79, Gurugram. Apartments arranged around a central green with a pool and indoor fitness room.',
+      14600000, 'onwards', 'https://images.unsplash.com/photo-1780584447961-553d4a066562?auto=format&fit=crop&w=960&q=82',
+      null, true, '{"variants":[{"id":"3bhk","name":"3 BHK · 1,760 sq.ft","price":14600000},{"id":"4bhk","name":"4 BHK · 2,320 sq.ft","price":19800000}],"tags":["RERA Registered","Possession Dec 2028","Clubhouse"]}', 1),
+    ('30000000-0000-4000-8000-000000000130', aurelia_id, flagship_section,
+      'The Copperline', 'Sector 63A, Gurugram. Wide living rooms and recessed balconies near Golf Course Extension Road.',
+      18600000, 'onwards', 'https://images.unsplash.com/photo-1791720022521-5aa64439cebf?auto=format&fit=crop&w=960&q=82',
+      null, false, '{"variants":[{"id":"3bhk","name":"3 BHK · 1,980 sq.ft","price":18600000},{"id":"4bhk","name":"4 BHK · 2,570 sq.ft","price":25100000}],"tags":["RERA Registered","Possession Jun 2029","East Facing"]}', 2),
+    ('30000000-0000-4000-8000-000000000131', aurelia_id, flagship_section,
+      'Meadowline Apartments', 'Sector 95, Gurugram. Two- and three-bedroom layouts with a central courtyard and separate utility space.',
+      7900000, 'onwards', 'https://images.unsplash.com/photo-1787303278832-4b952a3c5183?auto=format&fit=crop&w=960&q=82',
+      null, false, '{"variants":[{"id":"2bhk","name":"2 BHK · 1,225 sq.ft","price":7900000},{"id":"3bhk","name":"3 BHK · 1,585 sq.ft","price":10400000}],"tags":["RERA Registered","Possession Mar 2029","Zero Brokerage"]}', 3),
+    ('30000000-0000-4000-8000-000000000132', aurelia_id, land_section,
+      'Meridian Office Court', 'Sector 66, Gurugram. Office suites with visitor parking, a shared reception and access from the main road.',
+      8600000, 'onwards', 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=960&q=82',
+      null, false, '{"variants":[{"id":"suite","name":"Office Suite · 820 sq.ft","price":8600000},{"id":"corner","name":"Corner Office · 1,210 sq.ft","price":12500000}],"tags":["Ready to Move","Covered Parking","Zero Brokerage"]}', 1),
+    ('30000000-0000-4000-8000-000000000133', aurelia_id, land_section,
+      'Birch Grove Villa Plots', 'Sohna, South Gurugram. Serviced villa plots with planned utility connections and landscaped access roads.',
+      7600000, 'onwards', 'https://images.unsplash.com/photo-1762180075273-0527bdc7fa85?auto=format&fit=crop&w=960&q=82',
+      null, false, '{"variants":[{"id":"garden","name":"Garden Plot · 150 sq.yd","price":7600000},{"id":"corner","name":"Corner Plot · 200 sq.yd","price":10800000}],"tags":["RERA Registered","East Facing","Gated Entry"]}', 2)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000052', aurelia_id, 'offer_banner', 'Zero Brokerage on Select Homes', 'Ask the advisor which homes are eligible when you request a cost sheet.', null, 1),
+    ('40000000-0000-4000-8000-000000000053', aurelia_id, 'gallery_photo', 'Gurugram residential skyline', null, 'https://images.unsplash.com/photo-1787303278832-4b952a3c5183?auto=format&fit=crop&w=840&q=82', 1),
+    ('40000000-0000-4000-8000-000000000054', aurelia_id, 'gallery_photo', 'Living room and garden outlook', null, 'https://images.unsplash.com/photo-1774199679021-db3b421867c3?auto=format&fit=crop&w=840&q=82', 2),
+    ('40000000-0000-4000-8000-000000000055', aurelia_id, 'gallery_photo', 'Contemporary villa exterior', null, 'https://images.unsplash.com/photo-1762180075273-0527bdc7fa85?auto=format&fit=crop&w=840&q=82', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;
