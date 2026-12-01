@@ -16,7 +16,11 @@ create table public.businesses (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   name text not null,
-  category text not null check (category in ('cafe', 'salon', 'sweet_shop', 'cosmetics', 'gym')),
+  category text not null constraint businesses_category_check check (category in (
+    'cafe', 'salon', 'sweet_shop', 'cosmetics', 'gym',
+    'clothing', 'grocery', 'hotel', 'clinic', 'electronics', 'chemist', 'bar',
+    'dry_cleaner', 'education', 'real_estate'
+  )),
   tagline text,
   bio text,
   address text,

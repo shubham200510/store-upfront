@@ -1,3 +1,4 @@
+import { BUSINESS_CATEGORY_LABELS } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 
 export default function TemplatePlaceholder({ data, cart }: TemplateProps) {
@@ -9,7 +10,7 @@ export default function TemplatePlaceholder({ data, cart }: TemplateProps) {
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">{business.name}</h1>
         <p className="mt-2 text-stone-600">
-          <span className="capitalize">{business.category.replaceAll('_', ' ')}</span>
+          <span>{BUSINESS_CATEGORY_LABELS[business.category]}</span>
           {' · '}{sections.length} sections · {itemCount} items
         </p>
       </header>

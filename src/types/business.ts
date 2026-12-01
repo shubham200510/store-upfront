@@ -11,6 +11,9 @@ export const BUSINESS_CATEGORIES = [
   'electronics',
   'chemist',
   'bar',
+  'dry_cleaner',
+  'education',
+  'real_estate',
 ] as const;
 
 export type BusinessCategory = (typeof BUSINESS_CATEGORIES)[number];
@@ -28,6 +31,9 @@ export const BUSINESS_CATEGORY_LABELS: Record<BusinessCategory, string> = {
   electronics: 'Electronics Store',
   chemist: 'Chemist & Pharmacy',
   bar: 'Bar & Lounge',
+  dry_cleaner: 'Dry Cleaner & Laundry',
+  education: 'School & Coaching',
+  real_estate: 'Real Estate & Property',
 };
 
 export type AnalyticsEventType =

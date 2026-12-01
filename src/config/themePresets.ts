@@ -137,6 +137,36 @@ export const THEME_PRESETS: Record<BusinessCategory, CategoryThemePreset> = {
     headingFont: playfair,
     bodyFont: inter,
   },
+  dry_cleaner: {
+    background: '#F8FAFC',
+    surface: '#FFFFFF',
+    border: '#DBE6EF',
+    text: '#0F172A',
+    mutedText: '#475569',
+    accent: '#0284C7',
+    headingFont: jakarta,
+    bodyFont: inter,
+  },
+  education: {
+    background: '#FAF9F5',
+    surface: '#FFFFFF',
+    border: '#E5E0D2',
+    text: '#1E293B',
+    mutedText: '#526079',
+    accent: '#1D4ED8',
+    headingFont: jakarta,
+    bodyFont: inter,
+  },
+  real_estate: {
+    background: '#F7F6F2',
+    surface: '#FFFFFF',
+    border: '#E3DACE',
+    text: '#18181B',
+    mutedText: '#62584D',
+    accent: '#9A6B2F',
+    headingFont: playfair,
+    bodyFont: inter,
+  },
 };
 
 function hexOverride(value: unknown, fallback: string): string {
