@@ -1,53 +1,45 @@
-import { useReducedMotion } from 'framer-motion';
-import { ArrowDown, Mail, MessageCircle, Phone } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown, MessageCircle } from 'lucide-react';
 import { AGENCY_EMAIL, AGENCY_PHONE_DISPLAY, AGENCY_PHONE_HREF, startShopUrl } from '@/config/agencyContact';
 import { pricingPlans } from '@/config/pricing';
 import { formatINR } from '@/lib/format';
 import { PhoneSimulator } from './PhoneSimulator';
-import { EditorialMaskHeadline, MagneticButton } from './motion/MotionPrimitives';
-
-const headline = ['Turn walk-ins into', 'WhatsApp orders.'];
+import { LandingReveal } from './motion/LandingReveal';
+import { landingPress } from './motion/landingMotion';
 
 export function InteractiveHeroSection() {
   const reduceMotion = useReducedMotion();
+  const press = reduceMotion ? undefined : landingPress;
 
   return (
-    <section aria-labelledby="landing-title" className="landing-dark relative isolate overflow-hidden">
-      <div className={`landing-atmosphere ${reduceMotion ? '' : 'landing-atmosphere-moving'}`} aria-hidden="true">
-        <span className="landing-orb landing-orb-emerald" />
-        <span className="landing-orb landing-orb-gold" />
-      </div>
-      <div className="landing-hero-grid absolute inset-0 -z-10" aria-hidden="true" />
-      <div className="landing-container grid items-center gap-9 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-[minmax(0,1.09fr)_minmax(0,0.91fr)] lg:gap-10 lg:pb-20 lg:pt-20">
-        <div className="min-w-0">
-          <p className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#D4AF37]/40 bg-[#161A1B] px-3 py-2 text-[11px] font-semibold leading-snug text-[#E9D7A7] sm:text-xs">
-            <span className={`landing-live-dot size-2 shrink-0 rounded-full bg-[#D4AF37] ${reduceMotion ? '' : 'landing-live-dot-moving'}`} aria-hidden="true" />
-            Starts at {formatINR(pricingPlans[0].prices.monthly.amount)}/mo · 0% Commission · 15 Business Engines
+    <section aria-labelledby="landing-title" className="bg-white">
+      <div className="landing-container grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,1.13fr)_minmax(0,0.87fr)] lg:gap-14 lg:py-28">
+        <LandingReveal>
+          <p className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700">
+            <span className="size-1.5 shrink-0 rounded-full bg-[#059669]" aria-hidden="true" />
+            Starts at {formatINR(pricingPlans[0].prices.monthly.amount)}/mo · 0% Commission
           </p>
-          <EditorialMaskHeadline id="landing-title" lines={headline}
-            className="my-5 [font-family:var(--landing-display)] text-[clamp(2.15rem,5.5vw,4.9rem)] font-bold leading-[1.03] tracking-[-0.04em] sm:my-6" />
-          <p className="max-w-[50ch] text-sm leading-relaxed text-[#D2D0C8] sm:text-base lg:text-lg">
-            Give customers a QR storefront to browse, order or book. Invite Google reviews with a direct link and update your catalog from your phone.
+          <h1 id="landing-title" className="mt-6 max-w-[18ch] text-balance text-[clamp(2.2rem,5.05vw,4.25rem)] font-bold leading-[1.065] tracking-[-0.03em]">
+            Turn Walk-In &amp; Google Maps Visitors Into Direct WhatsApp Orders
+          </h1>
+          <p className="mt-5 max-w-[49ch] text-base leading-relaxed text-zinc-600 lg:text-lg">
+            Launch a QR storefront for your business. Customers browse, order or book on their phones. You manage the catalog from yours.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-2.5">
-            <MagneticButton>
-              <a href={startShopUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#E9CB77] px-3.5 text-sm font-bold text-[#171813] hover:bg-[#F3DE9F] sm:px-4">
-                <MessageCircle size={17} aria-hidden="true" /> Launch Your Shop on WhatsApp
-              </a>
-            </MagneticButton>
-            <a href="#demos" className="inline-flex min-h-12 items-center gap-1.5 rounded-md border border-white/25 bg-white/5 px-3 text-sm font-bold hover:bg-white/10">
-              Explore 15 Live Demos <ArrowDown size={15} aria-hidden="true" />
-            </a>
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            <motion.a href={startShopUrl} target="_blank" rel="noopener noreferrer" whileTap={press}
+              className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#111111] px-4 text-sm font-semibold text-white hover:bg-zinc-800">
+              <MessageCircle size={17} aria-hidden="true" /> Start on WhatsApp
+            </motion.a>
+            <motion.a href="#demos" whileTap={press} className="inline-flex min-h-12 items-center gap-2 rounded-md border border-zinc-200 px-4 text-sm font-semibold hover:bg-[#FAFAFA]">
+              View 15 Live Demos <ArrowDown size={15} aria-hidden="true" />
+            </motion.a>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 pt-2 text-sm text-[#D2D0C8]">
-            <a href={AGENCY_PHONE_HREF} className="inline-flex min-h-11 items-center gap-2 hover:text-white">
-              <Phone size={15} className="text-[var(--landing-gold)]" aria-hidden="true" /> {AGENCY_PHONE_DISPLAY}
-            </a>
-            <a href={`mailto:${AGENCY_EMAIL}`} className="inline-flex min-h-11 items-center gap-2 break-all hover:text-white">
-              <Mail size={15} className="shrink-0 text-[var(--landing-gold)]" aria-hidden="true" /> {AGENCY_EMAIL}
-            </a>
-          </div>
-        </div>
+          <address className="mt-6 flex flex-wrap items-center gap-x-3 text-sm not-italic text-zinc-600">
+            <a href={AGENCY_PHONE_HREF} className="inline-flex min-h-11 items-center whitespace-nowrap hover:text-[#111111] hover:underline">{AGENCY_PHONE_DISPLAY}</a>
+            <span className="hidden sm:inline" aria-hidden="true">·</span>
+            <a href={`mailto:${AGENCY_EMAIL}`} className="inline-flex min-h-11 min-w-0 items-center [overflow-wrap:anywhere] hover:text-[#111111] hover:underline">{AGENCY_EMAIL}</a>
+          </address>
+        </LandingReveal>
         <PhoneSimulator />
       </div>
     </section>

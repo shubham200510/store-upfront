@@ -1,4 +1,3 @@
-import { THEME_PRESETS } from '@/config/themePresets';
 import { DEMO_STOREFRONTS } from '@/lib/demoData';
 import { BUSINESS_CATEGORIES } from '@/types/business';
 import type { BusinessCategory } from '@/types/business';
@@ -36,7 +35,10 @@ export const landingDemos = BUSINESS_CATEGORIES.flatMap(category => {
   return [{
     ...categoryDetails[category], category,
     business: data.business,
-    theme: THEME_PRESETS[category],
-    featuredItem: data.sections.filter(section => section.is_active).flatMap(section => section.items).find(item => item.in_stock),
+    featuredItems: data.sections
+      .filter(section => section.is_active)
+      .flatMap(section => section.items)
+      .filter(item => item.in_stock)
+      .slice(0, 2),
   }];
 });

@@ -1,69 +1,55 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Check, MessageCircle, QrCode, ScanLine } from 'lucide-react';
+import { ArrowUpRight, Check, MessageCircle, Store } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatINR } from '@/lib/format';
 import { landingDemos } from './landingContent';
+import { ActivePill } from './motion/ActivePill';
+import { landingPress, landingTransition } from './motion/landingMotion';
 
 const previewOptions = [
-  { category: 'cafe', label: 'Cafe', action: 'Table order', detail: 'Menu picks, quantity and table number' },
-  { category: 'salon', label: 'Salon', action: 'Appointment', detail: 'Selected service and preferred appointment' },
-  { category: 'clinic', label: 'Clinic', action: 'Consultation', detail: 'Requested consultation and preferred time' },
-  { category: 'real_estate', label: 'Real Estate', action: 'Site visit', detail: 'Selected configuration and visit time' },
-  { category: 'education', label: 'Coaching', action: 'Demo class', detail: 'Selected course, batch and inquiry details' },
+  { category: 'cafe', label: 'Cafe', items: 'From the menu', action: 'order' },
+  { category: 'salon', label: 'Salon', items: 'Services', action: 'booking' },
+  { category: 'clinic', label: 'Clinic', items: 'Consultations', action: 'appointment' },
+  { category: 'education', label: 'Coaching', items: 'Courses', action: 'inquiry' },
+  { category: 'real_estate', label: 'Real Estate', items: 'Listings', action: 'inquiry' },
 ] as const;
 
 type Demo = (typeof landingDemos)[number];
 type PreviewOption = (typeof previewOptions)[number];
 
 function PhoneScreen({ demo, option }: { demo: Demo; option: PreviewOption }) {
-  const [scanned, setScanned] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const { theme, business, featuredItem } = demo;
-  const price = featuredItem?.metadata.variants?.[0]?.price ?? featuredItem?.price;
+  const reduceMotion = useReducedMotion();
+  const { business, featuredItems } = demo;
 
   return (
-    <div className="grid w-full min-w-0 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.77fr)] lg:gap-3.5">
-      <div className="mx-auto w-full max-w-[248px] rounded-[2rem] border border-[#282B28] bg-[#181D19] p-1.5 shadow-[0_14px_28px_rgba(26,36,28,0.18)]">
-        <div className="relative overflow-hidden rounded-[1.65rem]" style={{ background: theme.background, color: theme.text, fontFamily: theme.bodyFont }}>
-          <span aria-hidden="true" className="absolute left-1/2 top-2 z-10 h-3.5 w-16 -translate-x-1/2 rounded-full bg-[#181D19]" />
-          <div className="relative h-[104px] overflow-hidden" style={{ background: theme.accent }}>
-            {business.cover_image_url && !imageFailed && (
-              <img src={business.cover_image_url} alt="" width={236} height={104} onError={() => setImageFailed(true)} className="size-full object-cover" />
-            )}
-            <span className="absolute bottom-2 left-2.5 rounded-full border border-white/50 bg-[#1C2921]/90 px-2 py-0.5 text-[9px] font-semibold text-white">
-              {option.label} storefront
-            </span>
-          </div>
-          <div className="px-3 pb-3 pt-2.5">
-            <p className="text-balance text-[20px] font-bold leading-none" style={{ fontFamily: theme.headingFont }}>{business.name}</p>
-            {business.city && <p className="mt-1 text-[10px]" style={{ color: theme.mutedText }}>{business.city}</p>}
-            {featuredItem && price !== undefined && <div className="mt-2.5 flex min-h-[49px] items-center justify-between gap-2 rounded-lg border px-2.5 py-2" style={{ background: theme.surface, borderColor: theme.border }}>
-              <p className="line-clamp-2 text-[10px] font-semibold leading-tight">{featuredItem.name}</p>
-              <p className="shrink-0 tabular-nums text-[11px] font-bold">{formatINR(price)}</p>
-            </div>}
-            <button type="button" onClick={() => setScanned(true)}
-              className="mt-2.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-md px-1 text-[11px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ background: theme.text, color: theme.background }}>
-              {scanned ? <Check size={14} aria-hidden="true" /> : <ScanLine size={14} aria-hidden="true" />}
-              {scanned ? 'QR scan previewed' : 'Simulate a QR scan'}
-            </button>
-          </div>
-        </div>
+    <div className="relative pb-4 pt-7">
+      <div className="grid h-28 place-items-center overflow-hidden bg-[#FAFAFA] text-zinc-500">
+        {business.cover_image_url && !imageFailed
+          ? <img src={business.cover_image_url} alt="" width={400} height={148} onError={() => setImageFailed(true)} className="size-full object-cover" />
+          : <Store size={26} strokeWidth={1.5} aria-hidden="true" />}
       </div>
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-semibold text-[#E8E5DA]">
-          <QrCode size={18} className="shrink-0 text-[#E9CB77]" aria-hidden="true" />
-          {scanned ? `QR scan previewed for ${option.label}` : 'QR storefront entry'}
+      <div className="px-4">
+        <div className="flex min-h-[4.75rem] flex-col justify-center border-b border-zinc-200 py-2">
+          <h3 className="text-[17px] font-bold leading-tight tracking-[-0.03em]">{business.name}</h3>
+          {business.city && <p className="mt-0.5 text-[11px] text-zinc-600">{business.city}</p>}
         </div>
-        <div role="status" className="rounded-lg border border-[#44745F] bg-[#203B32] p-3 text-[#D5F3E4]">
-          <span className="flex items-center gap-1.5 text-[10px] font-semibold"><MessageCircle size={13} aria-hidden="true" /> WhatsApp simulation</span>
-          <p className="mt-1 text-sm font-bold">{option.action} {scanned ? 'ready' : 'preview'}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-[#BBDECE]">{option.detail}</p>
-        </div>
-        <Link to={`/${business.slug}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-sm text-xs font-bold text-[#E9CB77] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          Open this demo <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
+        <p className="mt-3 text-[11px] font-semibold">{option.items}</p>
+        <ul className="mt-1 min-h-[5.5rem] divide-y divide-zinc-200">
+          {featuredItems.map(item => (
+            <li key={item.id} className="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[11px]">
+              <span className="font-medium leading-snug">{item.name}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{formatINR(item.metadata.variants?.[0]?.price ?? item.price)}</span>
+            </li>
+          ))}
+        </ul>
+        <motion.button type="button" onClick={() => setConfirmed(true)} whileTap={reduceMotion ? undefined : landingPress}
+          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-[#059669] px-2 text-[11px] font-semibold text-[#111111] hover:bg-zinc-50">
+          {confirmed ? <Check size={14} className="text-[#059669]" aria-hidden="true" /> : <MessageCircle size={14} className="text-[#059669]" aria-hidden="true" />}
+          <span aria-live="polite">{confirmed ? 'WhatsApp preview ready' : `Preview WhatsApp ${option.action}`}</span>
+        </motion.button>
       </div>
     </div>
   );
@@ -76,31 +62,33 @@ export function PhoneSimulator() {
   if (!demo) return null;
 
   return (
-    <section aria-labelledby="phone-preview-title" className="relative isolate min-w-0 overflow-hidden rounded-2xl border border-white/15 bg-[#181B20]/95 shadow-[0_20px_64px_rgba(0,0,0,0.28)] p-4 sm:p-6">
-      <div className="film-grain-overlay" aria-hidden="true" />
-      <div className="relative border-b border-white/10 pb-3">
-        <h2 id="phone-preview-title" className="[font-family:var(--landing-sans)] text-sm font-bold tracking-tight sm:text-base">Live storefront simulator</h2>
-      </div>
-      <div role="group" aria-label="Storefront preview categories" className="relative flex flex-wrap gap-1.5 py-3 sm:py-4">
+    <section aria-labelledby="phone-preview-title" className="min-w-0 rounded-2xl border border-zinc-200 bg-[#FAFAFA] px-3 py-5 sm:px-5 sm:py-6">
+      <h2 id="phone-preview-title" className="text-center text-sm font-semibold">Live storefront preview</h2>
+      <div role="group" aria-label="Storefront preview categories" className="mb-5 mt-3 flex flex-wrap justify-center gap-1 sm:gap-1.5">
         {previewOptions.map(option => (
-          <button key={option.category} type="button" aria-pressed={option.category === selected.category} onClick={() => setSelected(option)}
-            className="relative isolate min-h-9 rounded-full border border-white/20 px-2.5 text-[11px] font-semibold text-[#D1D0CA] hover:border-[#D4AF37] aria-pressed:border-[#D4AF37] aria-pressed:text-[#181B20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] sm:px-3 sm:text-xs">
-            {option.category === selected.category && (reduceMotion
-              ? <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-[#E9CB77]" />
-              : <motion.span aria-hidden="true" layoutId="landing-preview-category" className="absolute inset-0 -z-10 rounded-full bg-[#E9CB77]"
-                transition={{ type: 'spring', stiffness: 430, damping: 38 }} />)}
+          <motion.button key={option.category} type="button" aria-pressed={option.category === selected.category} onClick={() => setSelected(option)}
+            whileTap={reduceMotion ? undefined : landingPress} className="relative isolate min-h-10 whitespace-nowrap rounded-full border border-zinc-200 px-2 text-[11px] font-semibold text-zinc-600 hover:border-zinc-400 aria-pressed:border-zinc-400 aria-pressed:font-bold aria-pressed:text-[#111111] sm:px-2.5">
+            {option.category === selected.category && <ActivePill id="landing-phone-category" />}
             {option.label}
-          </button>
+          </motion.button>
         ))}
       </div>
-      <AnimatePresence initial={false} mode="wait">
-        <motion.div key={selected.category} className="relative"
-          initial={reduceMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-          transition={{ duration: reduceMotion ? 0 : 0.16, ease: 'easeOut' }}>
-          <PhoneScreen demo={demo} option={selected} />
-        </motion.div>
-      </AnimatePresence>
+      <div className="relative mx-auto max-w-[260px] overflow-hidden rounded-[36px] border-[6px] border-zinc-900 bg-white shadow-xl">
+        <span className="pointer-events-none absolute left-1/2 top-2 z-10 h-3.5 w-16 -translate-x-1/2 rounded-full bg-zinc-900" aria-hidden="true" />
+        <div className="min-h-[405px]">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.div key={demo.business.slug} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }} transition={reduceMotion ? { duration: 0 } : landingTransition}>
+              <PhoneScreen demo={demo} option={selected} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+      <div className="mt-2 flex justify-center">
+        <Link to={`/${demo.business.slug}`} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold hover:underline" aria-label={`Open full demo for ${demo.business.name}`}>
+          Open full demo <ArrowUpRight size={13} aria-hidden="true" />
+        </Link>
+      </div>
     </section>
   );
 }
