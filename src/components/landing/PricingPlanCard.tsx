@@ -16,8 +16,8 @@ export function BillingToggle({ billing, onChange }: { billing: BillingCycle; on
         {(['monthly', 'annual'] as const).map(cycle => (
           <motion.button key={cycle} type="button" aria-pressed={cycle === billing} aria-describedby={cycle === 'annual' ? 'annual-billing-savings' : undefined}
             onClick={() => onChange(cycle)} whileTap={reduceMotion ? undefined : landingPress}
-            className="relative isolate min-h-11 rounded-full px-4 text-sm font-semibold text-slate-600 aria-pressed:font-bold aria-pressed:text-indigo-950">
-            {cycle === billing && <ActivePill id="landing-billing-cycle" className="bg-indigo-100" />}
+            className="relative isolate min-h-11 rounded-full px-4 text-sm font-semibold text-slate-600 aria-pressed:font-bold aria-pressed:text-blue-950">
+            {cycle === billing && <ActivePill id="landing-billing-cycle" className="bg-blue-100" />}
             {billingCycles[cycle].label}
           </motion.button>
         ))}
@@ -43,9 +43,9 @@ export function PricingPlanCard({ plan, billing, onSelect }: { plan: PricingPlan
   ].join('\n');
 
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-xl shadow-slate-900/5 lg:p-7 ${featured ? 'border-2 border-indigo-500' : 'border border-slate-200'}`}>
+    <article className={`relative flex flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-sm lg:p-7 ${featured ? 'border-2 border-blue-500' : 'border border-slate-200'}`}>
       {featured && (
-        <div className="-mx-5 -mt-5 mb-4 flex min-h-9 items-center justify-center gap-2 bg-gradient-to-r from-indigo-700 to-blue-600 px-3 text-xs font-bold text-white lg:-mx-7 lg:-mt-7">
+        <div className="-mx-5 -mt-5 mb-4 flex min-h-9 items-center justify-center gap-2 bg-blue-700 px-3 text-xs font-bold text-white lg:-mx-7 lg:-mt-7">
           <Sparkles size={15} aria-hidden="true" /> Most Popular
         </div>
       )}
@@ -64,15 +64,15 @@ export function PricingPlanCard({ plan, billing, onSelect }: { plan: PricingPlan
       <ul className="mt-3 flex-1 space-y-2.5 border-t border-slate-200 pt-4 text-sm">
         {features.map(feature => (
           <li key={feature} className="flex items-start gap-2">
-            <Check size={15} className="mt-0.5 shrink-0 text-indigo-700" aria-hidden="true" /> {feature}
+            <Check size={15} className="mt-0.5 shrink-0 text-blue-700" aria-hidden="true" /> {feature}
           </li>
         ))}
         <li className="flex items-start gap-2 font-semibold">
-          <Check size={15} className="mt-0.5 shrink-0 text-indigo-700" aria-hidden="true" /> {standees}
+          <Check size={15} className="mt-0.5 shrink-0 text-blue-700" aria-hidden="true" /> {standees}
         </li>
       </ul>
       <motion.a href={buildWhatsAppUrl(details)} target="_blank" rel="noopener noreferrer" onClick={onSelect} whileTap={reduceMotion ? undefined : landingPress}
-        className={`mt-6 inline-flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 text-sm font-semibold ${featured ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-indigo-200 text-indigo-800 hover:bg-indigo-50'}`}>
+        className={`mt-6 inline-flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 text-sm font-semibold ${featured ? 'border-blue-700 bg-blue-700 text-white hover:bg-blue-800' : 'border-blue-200 text-blue-800 hover:bg-blue-50'}`}>
         Ask about {name} on WhatsApp <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
       </motion.a>
     </article>

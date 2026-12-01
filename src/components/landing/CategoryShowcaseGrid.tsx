@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import type { BusinessCategory } from '@/types/business';
 import { landingDemos, showcaseFilters } from './landingContent';
 import type { ShowcaseFilter } from './landingContent';
+import { CapabilityStrip } from './CapabilityStrip';
 import { ActivePill } from './motion/ActivePill';
 import { LandingReveal } from './motion/LandingReveal';
 import { landingPress } from './motion/landingMotion';
@@ -43,33 +44,26 @@ function ShowcaseCard({ demo }: { demo: Demo }) {
   const { Icon, tone } = categoryArt[demo.category];
 
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-indigo-300/20 bg-[#0F172A]">
-      <div className={`relative isolate overflow-hidden bg-gradient-to-br ${tones[tone]}`}>
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <div className={`relative isolate flex aspect-[16/7] items-start justify-between gap-2 overflow-hidden bg-gradient-to-br p-3.5 ${tones[tone]}`}>
         {business.cover_image_url && !imageFailed && (
-          <img src={business.cover_image_url} alt="" loading="lazy" decoding="async" width={640} height={360}
-            onError={() => setImageFailed(true)} className="absolute inset-0 -z-10 size-full object-cover opacity-75" />
+          <img src={business.cover_image_url} alt="" loading="lazy" decoding="async" width={640} height={350}
+            onError={() => setImageFailed(true)} className="absolute inset-0 -z-10 size-full object-cover" />
         )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090D16] via-[#090D16]/30 to-[#090D16]/15" aria-hidden="true" />
-        <div className="flex aspect-[16/8] flex-col justify-between p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-1.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/30 bg-[#0F172A]/85">
-              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/45 bg-[#062E27]/95 px-2.5 py-1 text-[10px] font-bold text-emerald-100">
-              <span className="size-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> Live demo
-            </span>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-cyan-100">{demo.label}</p>
-            <h3 className="mt-0.5 text-lg font-bold leading-tight tracking-[-0.03em] sm:text-xl">{business.name}</h3>
-          </div>
-        </div>
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/70 bg-white/95 text-blue-800 shadow-sm">
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-emerald-900 shadow-sm">
+          <span className="size-1.5 rounded-full bg-emerald-600" aria-hidden="true" /> Live demo
+        </span>
       </div>
-      <div className="flex flex-1 flex-col items-start border-t border-white/10 p-4 sm:p-5">
-        <p className="mb-3 text-sm leading-relaxed text-slate-300">{demo.feature}</p>
-        <Link to={`/${business.slug}`} aria-label={`Launch live demo for ${business.name}`}
-          className="mt-auto inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-600 sm:text-sm">
-          Launch Live Demo <ArrowRight size={16} aria-hidden="true" />
+      <div className="flex flex-1 flex-col items-start p-4 sm:p-5">
+        <p className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-900">{demo.label}</p>
+        <h3 className="mt-2.5 text-lg font-bold leading-tight tracking-[-0.03em] sm:text-xl">{business.name}</h3>
+        <p className="mb-2 mt-1.5 text-sm leading-relaxed text-slate-600">{demo.feature}</p>
+        <Link to={`/${business.slug}`} aria-label={`Live Demo for ${business.name}`}
+          className="mt-auto inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-bold text-blue-700 hover:underline">
+          Live Demo <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </li>
@@ -82,26 +76,29 @@ export function CategoryShowcaseGrid() {
   const visible = filter === 'All 15' ? landingDemos : landingDemos.filter(demo => demo.filters.some(group => group === filter));
 
   return (
-    <section id="demos" aria-labelledby="demos-title" className="landing-dark scroll-mt-20 border-y border-white/10 bg-[#090D16] py-16 sm:py-20 lg:py-24">
+    <div className="bg-white py-12 sm:py-16 lg:py-20">
       <div className="landing-container">
-        <LandingReveal>
-          <h2 id="demos-title" className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-5xl">Explore 15 live storefront demos</h2>
-          <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-slate-300 sm:text-base">See how customers shop, order or book with a storefront built for your category.</p>
-        </LandingReveal>
-        <div role="group" aria-label="Filter storefront demos" className="mb-6 mt-6 flex flex-wrap gap-2 sm:mt-8">
-          {showcaseFilters.map(option => (
-            <motion.button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} whileTap={reduceMotion ? undefined : landingPress}
-              className="relative isolate min-h-11 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 hover:border-indigo-300/50 aria-pressed:border-indigo-300/60 aria-pressed:text-white sm:px-4 sm:text-sm">
-              {filter === option && <ActivePill id="landing-showcase-filter" className="bg-indigo-600" />}
-              {option}
-            </motion.button>
-          ))}
-        </div>
-        <p role="status" className="sr-only">{visible.length} storefront demos</p>
-        <ul aria-label="Storefront demos" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {visible.map(demo => <ShowcaseCard key={demo.category} demo={demo} />)}
-        </ul>
+        <CapabilityStrip />
+        <section id="demos" aria-labelledby="demos-title" className="mt-10 scroll-mt-20 sm:mt-12 lg:mt-16">
+          <LandingReveal>
+            <h2 id="demos-title" className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-5xl">Explore 15 live storefront demos</h2>
+            <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-slate-600 sm:text-base">See how customers shop, order or book with a storefront built for your category.</p>
+          </LandingReveal>
+          <div role="group" aria-label="Filter storefront demos" className="mb-6 mt-6 flex flex-wrap gap-2 sm:mt-8">
+            {showcaseFilters.map(option => (
+              <motion.button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} whileTap={reduceMotion ? undefined : landingPress}
+                className="relative isolate min-h-11 rounded-full border border-gray-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-blue-300 aria-pressed:border-blue-300 aria-pressed:text-blue-900 sm:px-4 sm:text-sm">
+                {filter === option && <ActivePill id="landing-showcase-filter" className="bg-blue-100" />}
+                {option}
+              </motion.button>
+            ))}
+          </div>
+          <p role="status" className="sr-only">{visible.length} storefront demos</p>
+          <ul aria-label="Storefront demos" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {visible.map(demo => <ShowcaseCard key={demo.category} demo={demo} />)}
+          </ul>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

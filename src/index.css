@@ -35,19 +35,19 @@
 }
 
 .landing-page {
-  background: #090d16;
-  color: #0f172a;
+  background: #fff;
+  color: #111827;
   font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
 }
 
 .landing-page :focus-visible {
-  outline: 2px solid #111111;
+  outline: 2px solid #2563eb;
   outline-offset: 3px;
 }
 
 .landing-page .landing-dark { color: #f8fafc; }
 
-.landing-page .landing-dark :focus-visible { outline-color: #a5f3fc; }
+.landing-page .landing-dark :focus-visible { outline-color: #bfdbfe; }
 
 .landing-container {
   @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10;

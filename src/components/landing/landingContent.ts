@@ -42,3 +42,7 @@ export const landingDemos = BUSINESS_CATEGORIES.flatMap(category => {
       .slice(0, 2),
   }];
 });
+
+export function getPreviewItemPrice(item: (typeof landingDemos)[number]['featuredItems'][number]): number {
+  return item.metadata.variants?.[0]?.price ?? item.price;
+}
