@@ -1,5 +1,6 @@
-import { MessageCircle, Store } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BrandLogoMark } from './BrandLogoMark';
 import { startShopUrl } from './landingContent';
 
 const anchors = [
@@ -12,9 +13,8 @@ export function LandingNavbar({ demoMode }: { demoMode: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5E3DB] bg-[#FAF9F6]/95 backdrop-blur-lg">
       <nav aria-label="Main navigation" className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 py-2 sm:px-7 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-8 lg:px-10 lg:py-3">
-        <Link to="/" className="inline-flex w-fit items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#143C31] text-white sm:size-9"><Store size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-          <span className="[font-family:var(--landing-sans)] text-[15px] font-bold leading-none tracking-tight sm:text-lg">StoreUpfront</span>
+        <Link to="/" className="inline-flex min-h-11 w-fit items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800 max-[379px]:[&_[data-brand-wordmark]]:sr-only">
+          <BrandLogoMark />
         </Link>
         <div className="col-span-2 row-start-2 flex min-w-0 items-center justify-between gap-1 border-t border-[#E5E3DB] pt-0.5 sm:gap-4 lg:col-auto lg:col-start-2 lg:row-start-1 lg:justify-center lg:border-0 lg:pt-0">
           {anchors.map(({ label, href }) => (

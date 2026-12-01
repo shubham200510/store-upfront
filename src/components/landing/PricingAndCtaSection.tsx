@@ -1,4 +1,4 @@
-import { MessageCircle, Store } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { billingCycles, pricingPlans } from '@/config/pricing';
 import type { BillingCycle, PlanName } from '@/config/pricing';
 import { normalizeIndianPhone } from '@/lib/whatsapp';
 import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business';
+import { BrandLogoMark } from './BrandLogoMark';
 import { BillingToggle, PricingPlanCard } from './PricingPlanCard';
 import { agencyWhatsAppUrl } from './landingContent';
 
@@ -105,8 +106,8 @@ export function PricingAndCtaSection() {
 export function LandingFooter() {
   return (
     <footer className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-5 sm:px-7 lg:px-10">
-      <Link to="/" className="inline-flex min-h-10 items-center gap-2 rounded-sm font-bold text-[#143C31] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-        <Store size={18} aria-hidden="true" /> StoreUpfront
+      <Link to="/" className="inline-flex min-h-11 items-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
+        <BrandLogoMark />
       </Link>
       <nav aria-label="Account links" className="flex flex-wrap items-center gap-x-4 text-sm font-semibold text-[#405143]">
         <Link to="/manage" className="inline-flex min-h-10 items-center rounded-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Shop Owner Login</Link>
