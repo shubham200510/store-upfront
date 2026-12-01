@@ -35,8 +35,8 @@
 }
 
 .landing-page {
-  background: #fff;
-  color: #111111;
+  background: #090d16;
+  color: #0f172a;
   font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
 }
 
@@ -45,9 +45,9 @@
   outline-offset: 3px;
 }
 
-.landing-page footer :focus-visible {
-  outline-color: #fff;
-}
+.landing-page .landing-dark { color: #f8fafc; }
+
+.landing-page .landing-dark :focus-visible { outline-color: #a5f3fc; }
 
 .landing-container {
   @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10;

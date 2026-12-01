@@ -5,6 +5,7 @@ import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { PricingAndCtaSection } from '@/components/landing/PricingAndCtaSection';
 import { WhyNotJustMapsSection } from '@/components/landing/WhyNotJustMapsSection';
+import '@/components/landing/landingVisuals.css';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { homeSeo } from '@/lib/pageSeo';
 

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Mail, MessageCircle } from 'lucide-react';
+import { Mail, MessageCircle, QrCode, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { AGENCY_NAME, buildEmailUrl, buildWhatsAppUrl } from '@/config/agencyContact';
@@ -10,7 +10,7 @@ import { BillingToggle, PricingPlanCard } from './PricingPlanCard';
 import { LandingReveal } from './motion/LandingReveal';
 import { landingPress } from './motion/landingMotion';
 
-const fieldClass = 'mt-2 block min-h-11 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-base font-normal';
+const fieldClass = 'mt-2 block min-h-11 w-full rounded-xl border border-slate-200 bg-[#F4F7FB] px-3 py-2 text-base font-normal';
 
 function DemoRequestForm({ plan, billing, selectPlan }: { plan: PlanName | ''; billing: BillingCycle; selectPlan: (name: PlanName | '') => void }) {
   const reduceMotion = useReducedMotion();
@@ -61,14 +61,14 @@ function DemoRequestForm({ plan, billing, selectPlan }: { plan: PlanName | ''; b
           {pricingPlans.map(option => <option key={option.name} value={option.name}>{option.name}</option>)}
         </select>
       </label>
-      <p role="status" className="text-sm text-zinc-600 sm:col-span-2">{billingCycles[billing].label} billing</p>
+      <p role="status" className="text-sm text-slate-600 sm:col-span-2">{billingCycles[billing].label} billing</p>
       <div className="flex flex-wrap gap-2.5 sm:col-span-2">
         <motion.button type="submit" name="channel" value="whatsapp" whileTap={press}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#111111] px-3 text-sm font-semibold text-white hover:bg-zinc-800">
-          <MessageCircle size={17} className="text-[#059669]" aria-hidden="true" /> Request on WhatsApp
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10B981] px-3 text-sm font-bold text-[#05251D] hover:bg-emerald-300">
+          <MessageCircle size={17} aria-hidden="true" /> Request on WhatsApp
         </motion.button>
         <motion.button type="submit" name="channel" value="email" whileTap={press}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-zinc-200 px-3 text-sm font-semibold hover:bg-[#FAFAFA]">
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-indigo-200 px-3 text-sm font-bold text-indigo-800 hover:bg-indigo-50">
           <Mail size={17} aria-hidden="true" /> Send via Email
         </motion.button>
       </div>
@@ -81,21 +81,33 @@ export function PricingAndCtaSection() {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-20 border-y border-zinc-200 bg-[#FAFAFA] py-20 sm:py-24 lg:py-32">
+    <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-20 border-y border-slate-200 bg-[#F4F7FB] py-16 sm:py-20 lg:py-24">
       <div className="landing-container">
         <LandingReveal>
-          <h2 id="pricing-title" className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl lg:text-5xl">Plans for your storefront</h2>
+          <h2 id="pricing-title" className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-5xl">Plans for your storefront</h2>
         </LandingReveal>
         <BillingToggle billing={billing} onChange={setBilling} />
         <div className="mt-7 grid gap-4 md:grid-cols-3 lg:gap-5">
           {pricingPlans.map(option => <PricingPlanCard key={option.name} plan={option} billing={billing} onSelect={() => setPlan(option.name)} />)}
         </div>
-        <div id="request-demo" className="mt-8 grid scroll-mt-20 gap-7 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:mt-12 lg:gap-12 lg:p-10">
-          <div>
+        <div id="request-demo" className="mt-8 grid scroll-mt-20 gap-7 rounded-3xl border border-indigo-100 bg-white p-3 shadow-xl shadow-slate-900/5 sm:p-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:mt-12 lg:gap-10">
+          <div className="landing-dark rounded-2xl bg-gradient-to-br from-[#0F172A] via-indigo-950 to-blue-950 p-5 sm:p-7">
+            <span className="mb-4 grid size-11 place-items-center rounded-xl border border-cyan-200/30 bg-cyan-300/10 text-cyan-200">
+              <QrCode size={22} aria-hidden="true" />
+            </span>
             <h3 id="inquiry-title" className="text-2xl font-bold tracking-[-0.03em] sm:text-3xl">Request a Free Demo</h3>
-            <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-zinc-600">Tell us about your business so we can show you a storefront built for your category.</p>
+            <p className="mt-3 max-w-[36ch] text-sm leading-relaxed text-slate-200">Tell us about your business so we can show you a storefront built for your category.</p>
+            <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-3">
+              <ShoppingBag size={21} className="shrink-0 text-cyan-200" aria-hidden="true" />
+              <div>
+                <p className="text-xs text-indigo-200">Your demo inquiry</p>
+                <p className="mt-0.5 text-sm font-bold">{plan || 'Help me choose'} · {billingCycles[billing].label}</p>
+              </div>
+            </div>
           </div>
-          <DemoRequestForm plan={plan} billing={billing} selectPlan={setPlan} />
+          <div className="px-2 pb-2 sm:p-4 sm:pt-3 lg:py-6">
+            <DemoRequestForm plan={plan} billing={billing} selectPlan={setPlan} />
+          </div>
         </div>
       </div>
     </section>
