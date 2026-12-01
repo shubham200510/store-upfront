@@ -3,4 +3,4 @@ Allow: /
 Disallow: /super-admin
 Disallow: /manage
 
-Sitemap: https://store-upfront.vercel.app/sitemap.xml
+Sitemap: https://store-upfront-mu.vercel.app/sitemap.xml
