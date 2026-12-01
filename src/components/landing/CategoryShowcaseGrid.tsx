@@ -5,26 +5,22 @@ import { Link } from 'react-router-dom';
 import { ScrollReveal } from '@/components/animations/ScrollReveal';
 import { landingDemos, showcaseFilters } from './landingContent';
 import type { ShowcaseFilter } from './landingContent';
+import { SpotlightCard } from './motion/MotionPrimitives';
 
 type Demo = (typeof landingDemos)[number];
 
 function ShowcaseCard({ demo }: { demo: Demo }) {
   const [imageFailed, setImageFailed] = useState(false);
-  const reduceMotion = useReducedMotion();
   const { business, theme } = demo;
 
   return (
-    <motion.li
-      whileHover={reduceMotion ? undefined : { y: -3 }}
-      transition={{ duration: 0.16 }}
-      className="group overflow-hidden rounded-xl border border-[#E5E1D8] bg-white motion-safe:transition-shadow motion-safe:hover:shadow-[0_8px_22px_rgba(36,39,28,0.08)]"
-    >
+    <SpotlightCard as="li" className="group overflow-hidden rounded-xl border border-[var(--landing-hairline)] bg-white">
       <div className="relative isolate grid h-32 place-items-center overflow-hidden border-b border-[#E5E1D8] sm:h-36"
         style={{ background: theme.background, color: theme.text }}>
         <Store size={32} strokeWidth={1.25} aria-hidden="true" />
         {business.cover_image_url && !imageFailed && <img src={business.cover_image_url} alt="" loading="lazy" width={500} height={192}
           onError={() => setImageFailed(true)} className="absolute inset-0 size-full object-cover" />}
-        <div className="absolute bottom-2.5 left-3 rounded-full border border-white/60 bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-bold text-[#303B34]">
+        <div className="absolute bottom-2.5 left-3 rounded-full border border-white/60 bg-[var(--landing-ivory)] px-2.5 py-1 text-[11px] font-bold text-[#303B34]">
           {demo.label}
         </div>
       </div>
@@ -44,7 +40,7 @@ function ShowcaseCard({ demo }: { demo: Demo }) {
           Open Live Demo <ArrowUpRight size={16} className="motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
       </div>
-    </motion.li>
+    </SpotlightCard>
   );
 }
 
@@ -54,7 +50,7 @@ export function CategoryShowcaseGrid() {
   const visible = filter === 'All 15' ? landingDemos : landingDemos.filter(demo => demo.filters.some(group => group === filter));
 
   return (
-    <section id="demos" aria-labelledby="demos-title" className="mx-auto max-w-[1280px] scroll-mt-28 px-4 py-12 sm:px-7 sm:py-16 lg:scroll-mt-24 lg:px-10">
+    <section id="demos" aria-labelledby="demos-title" className="landing-container scroll-mt-28 py-12 sm:py-16 lg:scroll-mt-24">
       <ScrollReveal>
         <h2 id="demos-title" className="[font-family:var(--landing-display)] text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">Explore 15 live storefront demos</h2>
         <p className="mt-2.5 max-w-[57ch] text-sm leading-relaxed text-[#53584F] sm:text-base">Open a storefront to see how customers order, book or enquire in your category.</p>

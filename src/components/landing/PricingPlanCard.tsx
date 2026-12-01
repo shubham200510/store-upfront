@@ -3,7 +3,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { billingCycles } from '@/config/pricing';
 import type { BillingCycle, PricingPlan } from '@/config/pricing';
 import { formatINR } from '@/lib/format';
-import { agencyWhatsAppUrl } from './landingContent';
+import { AGENCY_NAME, buildWhatsAppUrl } from '@/config/agencyContact';
 
 export function BillingToggle({ billing, onChange }: { billing: BillingCycle; onChange: (cycle: BillingCycle) => void }) {
   const reduceMotion = useReducedMotion();
@@ -35,7 +35,7 @@ export function PricingPlanCard({ plan, billing, onSelect }: { plan: PricingPlan
   const annualSavings = name === 'Starter' ? '2 Months Free' : `Save ${formatINR(prices.monthly.amount * 12 - prices.annual.amount)}`;
   const subdued = featured ? 'text-[#DAE9DE]' : 'text-[#53584F]';
   const details = [
-    'Hi StoreUpfront, I’d like to ask about this storefront plan.',
+    `Hi ${AGENCY_NAME}, I’d like to ask about this storefront plan.`,
     `Plan: ${name}`,
     `Billing cycle: ${cycle.label}`,
     `Price: ${formatINR(rate.amount)} / ${cycle.period}`,
@@ -43,10 +43,10 @@ export function PricingPlanCard({ plan, billing, onSelect }: { plan: PricingPlan
   ].join('\n');
 
   return (
-    <article className={`flex flex-col rounded-xl border p-4 sm:p-5 ${featured ? 'border-[#183C2D] bg-[#143C31] text-white' : 'border-[#DFDCD2] bg-white'}`}>
+    <article className={`flex flex-col rounded-xl border p-4 sm:p-5 ${featured ? 'border-[#B48A28]/50 bg-[var(--landing-obsidian)] text-[var(--landing-ivory)]' : 'border-[var(--landing-hairline)] bg-white'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="[font-family:var(--landing-sans)] text-lg font-bold">{name}{subtitle && <span className={`ml-1.5 text-sm font-semibold ${subdued}`}>/ {subtitle}</span>}</h3>
-        {featured && <span className="rounded-full bg-[#F3E4D0] px-2 py-1 text-[10px] font-bold text-[#5A3A20]">Most Popular</span>}
+        {featured && <span className="rounded-full bg-[#F8EED3] px-2 py-1 text-[10px] font-bold text-[#614815]">Most Popular</span>}
       </div>
       <div aria-live="polite">
         <p className="mt-3 flex flex-wrap items-baseline gap-1.5 tabular-nums">
@@ -64,8 +64,8 @@ export function PricingPlanCard({ plan, billing, onSelect }: { plan: PricingPlan
           <Check size={15} className={`mt-0.5 shrink-0 ${featured ? 'text-[#B9E1C2]' : 'text-[#146348]'}`} aria-hidden="true" /> {standees}
         </li>
       </ul>
-      <a href={agencyWhatsAppUrl(details)} target="_blank" rel="noopener noreferrer" onClick={onSelect}
-        className={`mt-5 inline-flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${featured ? 'border-[#E7EEE1] bg-[#E7EEE1] text-[#143C31] hover:bg-white' : 'border-[#D6DECF] bg-[#F3F6EE] text-[#143C31] hover:bg-[#E8F2E9]'}`}>
+      <a href={buildWhatsAppUrl(details)} target="_blank" rel="noopener noreferrer" onClick={onSelect}
+        className={`mt-5 inline-flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${featured ? 'border-[#E9CB77] bg-[#E9CB77] text-[#171813] hover:bg-[#F3DE9F]' : 'border-[#D6DECF] bg-[#F3F6EE] text-[#143C31] hover:bg-[#E8F2E9]'}`}>
         Ask about {name} on WhatsApp <ArrowRight size={16} aria-hidden="true" />
       </a>
     </article>

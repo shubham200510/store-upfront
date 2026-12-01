@@ -1,7 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandLogoMark } from './BrandLogoMark';
-import { startShopUrl } from './landingContent';
+import { startShopUrl } from '@/config/agencyContact';
 
 const anchors = [
   { label: 'Features', href: '#features' },
@@ -11,12 +11,12 @@ const anchors = [
 
 export function LandingNavbar({ demoMode }: { demoMode: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5E3DB] bg-[#FAF9F6]/95 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b border-[var(--landing-hairline)] bg-[var(--landing-ivory)]">
       <nav aria-label="Main navigation" className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 py-2 sm:px-7 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-8 lg:px-10 lg:py-3">
         <Link to="/" className="inline-flex min-h-11 w-fit items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800 max-[379px]:[&_[data-brand-wordmark]]:sr-only">
           <BrandLogoMark />
         </Link>
-        <div className="col-span-2 row-start-2 flex min-w-0 items-center justify-between gap-1 border-t border-[#E5E3DB] pt-0.5 sm:gap-4 lg:col-auto lg:col-start-2 lg:row-start-1 lg:justify-center lg:border-0 lg:pt-0">
+        <div className="col-span-2 row-start-2 flex min-w-0 items-center justify-between gap-1 border-t border-[var(--landing-hairline)] pt-0.5 sm:gap-4 lg:col-auto lg:col-start-2 lg:row-start-1 lg:justify-center lg:border-0 lg:pt-0">
           {anchors.map(({ label, href }) => (
             <a key={href} href={href} className="inline-flex min-h-10 shrink-0 items-center rounded px-1 text-xs font-semibold text-[#464C44] hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800 sm:px-2 sm:text-sm">{label}</a>
           ))}

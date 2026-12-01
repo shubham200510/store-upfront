@@ -1,7 +1,7 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, MessageCircle, QrCode, Settings2, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from '@/components/animations/ScrollReveal';
+import { SpotlightCard } from './motion/MotionPrimitives';
 
 const features = [
   {
@@ -28,20 +28,17 @@ const features = [
 ];
 
 export function WhyNotJustMapsSection() {
-  const reduceMotion = useReducedMotion();
-
   return (
-    <section id="features" aria-labelledby="features-title" className="scroll-mt-28 border-y border-[#E7E2D8] bg-[#F3F1EA] py-12 sm:py-16 lg:scroll-mt-24">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-7 lg:px-10">
+    <section id="features" aria-labelledby="features-title" className="scroll-mt-28 border-b border-[var(--landing-hairline)] bg-[var(--landing-ivory)] py-12 sm:py-16 lg:scroll-mt-24">
+      <div className="landing-container">
         <ScrollReveal>
           <h2 id="features-title" className="max-w-[24ch] [font-family:var(--landing-display)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             Why top local shops upgrade beyond Google Maps
           </h2>
-          <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[#DDD8CD] bg-[#DDD8CD] sm:grid-cols-2 lg:mt-8">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-8">
             {features.map(({ title, description, Icon, href }, index) => (
-              <motion.article key={title} whileHover={reduceMotion ? undefined : { backgroundColor: '#FFFFFF' }}
-                transition={{ duration: 0.18 }} className="bg-[#FAF9F6] p-4 sm:p-6">
-                <span className={`inline-flex size-10 items-center justify-center rounded-md ${index % 2 === 0 ? 'bg-[#E8EEE4] text-[#146348]' : 'bg-[#F7EBDF] text-[#C2410C]'}`}>
+              <SpotlightCard key={title} className="rounded-xl border border-[var(--landing-hairline)] bg-white p-4 sm:p-6">
+                <span className={`inline-flex size-10 items-center justify-center rounded-md ${index % 2 === 0 ? 'bg-[#E8EEE4] text-[#146348]' : 'bg-[#F8EED3] text-[#795D1F]'}`}>
                   <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
                 </span>
                 <h3 className="mt-3 [font-family:var(--landing-sans)] text-base font-bold tracking-tight sm:text-lg">{title}</h3>
@@ -49,7 +46,7 @@ export function WhyNotJustMapsSection() {
                 {href && <Link to={href} className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-[#146348] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                   Open owner panel <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>}
-              </motion.article>
+              </SpotlightCard>
             ))}
           </div>
         </ScrollReveal>

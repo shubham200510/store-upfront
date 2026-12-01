@@ -1,32 +1,32 @@
-import type { CSSProperties } from 'react';
+import { CategoryMarquee } from '@/components/landing/CategoryMarquee';
 import { CategoryShowcaseGrid } from '@/components/landing/CategoryShowcaseGrid';
+import { FloatingContactDock } from '@/components/landing/FloatingContactDock';
 import { InteractiveHeroSection } from '@/components/landing/InteractiveHeroSection';
+import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
-import { LandingFooter, PricingAndCtaSection } from '@/components/landing/PricingAndCtaSection';
+import { PricingAndCtaSection } from '@/components/landing/PricingAndCtaSection';
+import { ScrollStorySection } from '@/components/landing/ScrollStorySection';
 import { WhyNotJustMapsSection } from '@/components/landing/WhyNotJustMapsSection';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { homeSeo } from '@/lib/pageSeo';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
-const landingTypography = {
-  '--landing-sans': '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
-  '--landing-display': '"Playfair Display", Georgia, serif',
-  fontFamily: 'Inter, system-ui, sans-serif',
-} as CSSProperties;
-
 export default function HomePage() {
   usePageSeo(homeSeo);
 
   return (
-    <div className="min-h-dvh bg-[#FAF9F6] text-[#111317]" style={landingTypography}>
+    <div className="landing-page min-h-dvh">
       <LandingNavbar demoMode={!isSupabaseConfigured} />
       <main>
         <InteractiveHeroSection />
+        <CategoryMarquee />
         <WhyNotJustMapsSection />
+        <ScrollStorySection />
         <CategoryShowcaseGrid />
         <PricingAndCtaSection />
       </main>
       <LandingFooter />
+      <FloatingContactDock />
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import { THEME_PRESETS } from '@/config/themePresets';
 import { DEMO_STOREFRONTS } from '@/lib/demoData';
-import { normalizeIndianPhone } from '@/lib/whatsapp';
 import { BUSINESS_CATEGORIES } from '@/types/business';
 import type { BusinessCategory } from '@/types/business';
 
@@ -41,14 +40,3 @@ export const landingDemos = BUSINESS_CATEGORIES.flatMap(category => {
     featuredItem: data.sections.filter(section => section.is_active).flatMap(section => section.items).find(item => item.in_stock),
   }];
 });
-
-const fallbackAgencyPhone = '919999999999';
-
-export function agencyWhatsAppUrl(message: string) {
-  const configuredPhone: unknown = import.meta.env.VITE_AGENCY_WHATSAPP;
-  const digits = typeof configuredPhone === 'string' ? normalizeIndianPhone(configuredPhone) : '';
-  const phone = /^[1-9]\d{7,14}$/.test(digits) ? digits : fallbackAgencyPhone;
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-}
-
-export const startShopUrl = agencyWhatsAppUrl('Hi StoreUpfront, I’d like to launch a storefront for my business.');
