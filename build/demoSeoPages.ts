@@ -4,6 +4,7 @@ import { getSeoMeta, getStorefrontSeo, homeSeo } from '../src/lib/pageSeo.ts';
 import type { PageSeo } from '../src/lib/pageSeo.ts';
 
 const seoBlock = /<!-- page-seo:start -->[\s\S]*?<!-- page-seo:end -->/;
+const homeNoscriptBlock = /[ \t]*<!-- home-noscript:start -->[\s\S]*?<!-- home-noscript:end -->\r?\n?/;
 
 function escapeHtml(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -39,12 +40,13 @@ export function demoSeoPages(): Plugin {
 
       // The same entry is also the fallback for dynamically loaded tenants.
       entry.source = replaceSeo(html, homeSeo, false);
+      const storefrontHtml = html.replace(homeNoscriptBlock, '');
       for (const { business } of Object.values(DEMO_STOREFRONTS)) {
         if (!business.is_active) continue;
         this.emitFile({
           type: 'asset',
           fileName: `${business.slug}.html`,
-          source: replaceSeo(html, getStorefrontSeo(business), true),
+          source: replaceSeo(storefrontHtml, getStorefrontSeo(business), true),
         });
       }
     },

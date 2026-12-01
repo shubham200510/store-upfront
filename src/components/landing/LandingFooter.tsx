@@ -5,7 +5,7 @@ import { BrandLogoMark } from './BrandLogoMark';
 
 export function LandingFooter() {
   return (
-    <footer className="landing-dark border-t border-slate-700 bg-[#0F172A]">
+    <footer className="landing-dark border-t border-slate-700 bg-[#0B1120]">
       <div className="landing-container grid gap-6 pb-24 pt-10 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-8 sm:pt-12">
         <Link to="/" className="inline-flex min-h-11 w-fit items-center rounded-md">
           <BrandLogoMark />

@@ -3,37 +3,38 @@ import { ArrowRight, Check, Coffee, GraduationCap, Scissors, ShoppingBag, Stetho
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { landingDemos } from './landingContent';
 import { ActivePill } from './motion/ActivePill';
 import { LandingReveal } from './motion/LandingReveal';
 import { landingPress, landingTransition } from './motion/landingMotion';
+import { AutoPlayingProductReel } from './reels/AutoPlayingProductReel';
+import { getReelContent } from './reels/reelContent';
 import { OwnerControlWidget } from './widgets/OwnerControlWidget';
 import { ReviewPreviewWidget } from './widgets/ReviewPreviewWidget';
 import { BookingWorkflow, TableOrderWorkflow } from './widgets/WorkflowWidgets';
 
 const workflows = [
   {
-    id: 'food', label: 'Cafes & Sweet Shops', slug: 'roast-house-cafe', Icon: Coffee, preview: TableOrderWorkflow,
+    id: 'food', label: 'Cafes & Sweets', mode: 'cafe', Icon: Coffee, preview: TableOrderWorkflow,
     heading: 'Get the whole order in one message.',
     benefits: ['Let guests order from a QR at the table or counter.', 'Show portion sizes and prices in the catalog.', 'Receive structured orders with 0% platform commission.'],
   },
   {
-    id: 'wellness', label: 'Salons & Gyms', slug: 'velvet-studio-salon', Icon: Scissors, preview: () => <BookingWorkflow kind="appointment" />,
+    id: 'wellness', label: 'Salons & Gyms', mode: 'salon', Icon: Scissors, preview: () => <BookingWorkflow kind="appointment" />,
     heading: 'Give clients an easy way to book.',
     benefits: ['Show services, session lengths and prices up front.', 'Capture a preferred appointment or trial time.', 'Follow up on WhatsApp with the service and time in one message.'],
   },
   {
-    id: 'care', label: 'Clinics & Chemists', slug: 'shanti-dental-care', Icon: Stethoscope, preview: ReviewPreviewWidget,
+    id: 'care', label: 'Clinics & Chemists', mode: 'clinic', Icon: Stethoscope, preview: ReviewPreviewWidget,
     heading: 'Make the next step clear after a visit.',
     benefits: ['List consultation options or pharmacy services in one place.', 'Put the same direct Google review link on your counter.', 'Give customers a separate channel for private feedback.'],
   },
   {
-    id: 'education', label: 'Coaching & Schools', slug: 'apex-scholars-academy', Icon: GraduationCap, preview: () => <BookingWorkflow kind="class" />,
+    id: 'education', label: 'Coaching & Schools', mode: 'coaching', Icon: GraduationCap, preview: () => <BookingWorkflow kind="class" />,
     heading: 'Turn a course inquiry into a demo class.',
     benefits: ['Publish course details and batch fees on one page.', 'Let families choose a preferred demo-class slot.', 'Receive the batch and time in a WhatsApp inquiry.'],
   },
   {
-    id: 'retail', label: 'Real Estate & Retail', slug: 'vastra-loom-studio', Icon: ShoppingBag, preview: OwnerControlWidget,
+    id: 'retail', label: 'Real Estate & Retail', mode: 'realestate', Icon: ShoppingBag, preview: OwnerControlWidget,
     heading: 'Keep your listings and catalog current.',
     benefits: ['Update prices and availability from your owner panel.', 'Show product variants or property details up front.', 'Collect try-on, EMI or site-visit inquiries on WhatsApp.'],
   },
@@ -44,7 +45,7 @@ export function WhyNotJustMapsSection() {
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const reduceMotion = useReducedMotion();
   const workflow = workflows[selection];
-  const demo = landingDemos.find(entry => entry.business.slug === workflow.slug);
+  const { slug } = getReelContent(workflow.mode);
   const Preview = workflow.preview;
 
   function moveTab(event: KeyboardEvent<HTMLDivElement>) {
@@ -67,7 +68,7 @@ export function WhyNotJustMapsSection() {
       <div className="landing-container">
         <LandingReveal>
           <h2 id="features-title" className="text-balance text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-5xl">Built around the way you serve</h2>
-          <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-slate-600 sm:text-base">Choose your business type and try a workflow your customers can use.</p>
+          <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-slate-600 sm:text-base">Choose your business type to watch a sample workflow or try it yourself.</p>
         </LandingReveal>
         <div role="tablist" aria-label="Business workflows" onKeyDown={moveTab} className="mt-6 flex flex-wrap gap-2 sm:mt-7">
           {workflows.map(({ id, label, Icon }, index) => (
@@ -90,13 +91,17 @@ export function WhyNotJustMapsSection() {
                 <ul className="mt-4 grid gap-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
                   {workflow.benefits.map(benefit => <li key={benefit} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" /> {benefit}</li>)}
                 </ul>
-                {demo && <Link to={`/${demo.business.slug}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-bold text-blue-700 hover:underline">
+                <Link to={`/${slug}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-bold text-blue-700 hover:underline">
                   Open Live Demo <ArrowRight size={15} aria-hidden="true" />
-                </Link>}
+                </Link>
               </div>
-              <div className="landing-workflow-stage flex min-w-0 items-center p-3.5 text-white sm:p-6">
-                <div className="w-full min-w-0"><Preview /></div>
+              <div className="landing-workflow-stage flex min-w-0 items-center p-2.5 text-white sm:p-5">
+                <div className="w-full min-w-0"><AutoPlayingProductReel mode={workflow.mode} /></div>
               </div>
+              <details className="col-span-full border-t border-gray-200 bg-[#F6F7F9] px-5 py-2.5 sm:px-7 lg:px-9">
+                <summary className="w-fit cursor-pointer rounded-sm py-2 text-sm font-bold text-indigo-800">Try this workflow</summary>
+                <div className="landing-workflow-stage mb-3 mt-1 rounded-xl p-3"><Preview /></div>
+              </details>
             </motion.div>
           </AnimatePresence>
         </div>
