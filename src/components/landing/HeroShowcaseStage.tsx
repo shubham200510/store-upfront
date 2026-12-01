@@ -2,7 +2,7 @@ import { ArrowUpRight, CircleDollarSign, Layers3, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { pricingPlans } from '@/config/pricing';
 import { formatINR } from '@/lib/format';
-import { LandingReveal } from './motion/LandingReveal';
+import { ScrollReveal } from './MotionPrimitives';
 import { AutoPlayingProductReel } from './reels/AutoPlayingProductReel';
 import { getReelContent } from './reels/reelContent';
 
@@ -16,7 +16,7 @@ export function HeroShowcaseStage() {
   const cafe = getReelContent('cafe');
 
   return (
-    <LandingReveal className="landing-device-stage landing-dark relative min-w-0 overflow-hidden rounded-3xl border border-slate-800 p-3 text-white shadow-2xl shadow-slate-900/25 sm:p-6">
+    <ScrollReveal className="landing-device-stage landing-dark relative min-w-0 overflow-hidden rounded-3xl border border-slate-800 p-3 text-white shadow-2xl shadow-slate-900/25 sm:p-6">
       <div className="mb-3 flex flex-wrap gap-1.5 sm:gap-2">
         {metrics.map(({ label, Icon, tone }) => (
           <span key={label} className={`inline-flex items-center gap-1 rounded-lg border px-1.5 py-1.5 text-[10px] font-bold sm:gap-1.5 sm:px-2.5 sm:text-xs ${tone}`}>
@@ -28,6 +28,6 @@ export function HeroShowcaseStage() {
       <Link to={`/${cafe.slug}`} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-md px-1 text-xs font-bold text-cyan-100 hover:underline">
         Open café demo <ArrowUpRight size={14} aria-hidden="true" />
       </Link>
-    </LandingReveal>
+    </ScrollReveal>
   );
 }

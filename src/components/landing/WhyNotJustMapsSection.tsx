@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ActivePill } from './motion/ActivePill';
-import { LandingReveal } from './motion/LandingReveal';
+import { ScrollReveal, StaggerContainer, StaggerItem } from './MotionPrimitives';
 import { landingPress, landingTransition } from './motion/landingMotion';
 import { AutoPlayingProductReel } from './reels/AutoPlayingProductReel';
 import { getReelContent } from './reels/reelContent';
@@ -66,10 +66,10 @@ export function WhyNotJustMapsSection() {
   return (
     <section id="features" aria-labelledby="features-title" className="scroll-mt-16 border-y border-gray-200 bg-[#F6F7F9] py-12 sm:py-16 lg:py-20">
       <div className="landing-container">
-        <LandingReveal>
+        <ScrollReveal>
           <h2 id="features-title" className="text-balance text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-5xl">Built around the way you serve</h2>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-slate-600 sm:text-base">Choose your business type to watch a sample workflow or try it yourself.</p>
-        </LandingReveal>
+        </ScrollReveal>
         <div role="tablist" aria-label="Business workflows" onKeyDown={moveTab} className="mt-6 flex flex-wrap gap-2 sm:mt-7">
           {workflows.map(({ id, label, Icon }, index) => (
             <motion.button key={id} ref={element => { tabs.current[index] = element; }} type="button" role="tab" id={`workflow-tab-${id}`}
@@ -81,16 +81,20 @@ export function WhyNotJustMapsSection() {
             </motion.button>
           ))}
         </div>
-        <div id="workflow-panel" role="tabpanel" aria-labelledby={`workflow-tab-${workflow.id}`} className="mt-4">
+        <div id="workflow-panel" role="tabpanel" aria-labelledby={`workflow-tab-${workflow.id}`} className="mt-4 overflow-x-clip">
           <AnimatePresence initial={false} mode="wait">
-            <motion.div key={workflow.id} initial={reduceMotion ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0 }} transition={reduceMotion ? { duration: 0 } : { ...landingTransition, duration: 0.2 }}
+            <motion.div key={workflow.id} initial={reduceMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, x: -12 }} transition={reduceMotion ? { duration: 0 } : { ...landingTransition, duration: 0.35 }}
               className="grid overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
               <div className="p-5 sm:p-7 lg:p-9">
                 <h3 className="max-w-[23ch] text-balance text-xl font-bold tracking-[-0.035em] sm:text-3xl">{workflow.heading}</h3>
-                <ul className="mt-4 grid gap-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
-                  {workflow.benefits.map(benefit => <li key={benefit} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" /> {benefit}</li>)}
-                </ul>
+                <StaggerContainer as="ul" className="mt-4 grid gap-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                  {workflow.benefits.map(benefit => (
+                    <StaggerItem as="li" key={benefit} className="flex items-start gap-2">
+                      <Check size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" /> {benefit}
+                    </StaggerItem>
+                  ))}
+                </StaggerContainer>
                 <Link to={`/${slug}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-bold text-blue-700 hover:underline">
                   Open Live Demo <ArrowRight size={15} aria-hidden="true" />
                 </Link>

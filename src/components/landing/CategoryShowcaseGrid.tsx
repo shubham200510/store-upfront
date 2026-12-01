@@ -8,7 +8,7 @@ import { landingDemos, showcaseFilters } from './landingContent';
 import type { ShowcaseFilter } from './landingContent';
 import { CapabilityStrip } from './CapabilityStrip';
 import { ActivePill } from './motion/ActivePill';
-import { LandingReveal } from './motion/LandingReveal';
+import { ScrollReveal, STAGGER_DELAY, StaggerContainer, StaggerItem } from './MotionPrimitives';
 import { landingPress } from './motion/landingMotion';
 
 type Demo = (typeof landingDemos)[number];
@@ -38,13 +38,13 @@ const categoryArt = {
   real_estate: { Icon: Building2, tone: 'cyan' },
 } satisfies Record<BusinessCategory, { Icon: LucideIcon; tone: keyof typeof tones }>;
 
-function ShowcaseCard({ demo }: { demo: Demo }) {
+function ShowcaseCard({ demo, index }: { demo: Demo; index: number }) {
   const [imageFailed, setImageFailed] = useState(false);
   const { business } = demo;
   const { Icon, tone } = categoryArt[demo.category];
 
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <StaggerItem as="li" lift viewportDelay={(index % 3) * STAGGER_DELAY} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       <div className={`relative isolate flex aspect-[16/7] items-start justify-between gap-2 overflow-hidden bg-gradient-to-br p-3.5 ${tones[tone]}`}>
         {business.cover_image_url && !imageFailed && (
           <img src={business.cover_image_url} alt="" loading="lazy" decoding="async" width={640} height={350}
@@ -66,7 +66,7 @@ function ShowcaseCard({ demo }: { demo: Demo }) {
           Live Demo <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
-    </li>
+    </StaggerItem>
   );
 }
 
@@ -78,12 +78,12 @@ export function CategoryShowcaseGrid() {
   return (
     <div className="bg-white py-12 sm:py-16 lg:py-20">
       <div className="landing-container">
-        <CapabilityStrip />
+        <ScrollReveal><CapabilityStrip /></ScrollReveal>
         <section id="demos" aria-labelledby="demos-title" className="mt-10 scroll-mt-20 sm:mt-12 lg:mt-16">
-          <LandingReveal>
+          <ScrollReveal>
             <h2 id="demos-title" className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-5xl">Explore 15 live storefront demos</h2>
             <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-slate-600 sm:text-base">See how customers shop, order or book with a storefront built for your category.</p>
-          </LandingReveal>
+          </ScrollReveal>
           <div role="group" aria-label="Filter storefront demos" className="mb-6 mt-6 flex flex-wrap gap-2 sm:mt-8">
             {showcaseFilters.map(option => (
               <motion.button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} whileTap={reduceMotion ? undefined : landingPress}
@@ -94,9 +94,9 @@ export function CategoryShowcaseGrid() {
             ))}
           </div>
           <p role="status" className="sr-only">{visible.length} storefront demos</p>
-          <ul aria-label="Storefront demos" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {visible.map(demo => <ShowcaseCard key={demo.category} demo={demo} />)}
-          </ul>
+          <StaggerContainer as="ul" label="Storefront demos" trigger="items" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {visible.map((demo, index) => <ShowcaseCard key={demo.category} demo={demo} index={index} />)}
+          </StaggerContainer>
         </section>
       </div>
     </div>
