@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
 import type { AnalyticsEvent, Business, GalleryOffer, Item, Section } from '@/types/business';
 
 type Table<Row, RequiredOnInsert extends keyof Row> = {
@@ -16,9 +17,14 @@ type Database = {
       items: Table<Item, 'business_id' | 'section_id' | 'name' | 'price'>;
       gallery_offers: Table<GalleryOffer, 'business_id' | 'type'>;
       analytics_events: Table<AnalyticsEvent, 'business_id' | 'event_type'>;
+      client_profiles: Table<ClientProfile, 'id'>;
+      business_owner_invitations: Table<BusinessOwnerInvitation, 'business_id' | 'email'>;
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      claim_matching_business: { Args: Record<string, never>; Returns: number };
+      set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
+    };
   };
 };
 
@@ -42,6 +48,7 @@ function initializeSupabase() {
 
   try {
     return createClient<Database>(supabaseUrl, supabaseAnonKey, {
+      auth: { flowType: 'pkce' },
       global: { fetch: fetchWithAnalyticsKeepalive },
     });
   } catch {

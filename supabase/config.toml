@@ -1,0 +1,4 @@
+project_id = "store-upfront"
+
+[functions.phone-login]
+verify_jwt = false

@@ -1,7 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuthAction } from '@/components/auth/useAuthAction';
+import { useAuth } from '@/context/AuthContext';
 import { AGENCY_NAME, buildWhatsAppUrl } from '@/config/agencyContact';
 import { BrandLogoMark } from './BrandLogoMark';
 import { landingPress } from './motion/landingMotion';
@@ -19,6 +21,14 @@ export function LandingNavbar() {
   const toggle = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const { user, signOut } = useAuth();
+  const { pending, error, run } = useAuthAction();
+  const ownerTarget = user ? '/manage' : '/login';
+  const ownerLabel = user ? 'Owner Panel' : 'Owner Login';
+
+  function logout() {
+    void run(signOut, 'Sign-out failed. Try again.');
+  }
 
   useEffect(() => {
     if (open) links.current?.querySelector('a')?.focus({ preventScroll: true });
@@ -40,10 +50,17 @@ export function LandingNavbar() {
           {anchors.map(({ label, href }) => (
             <a key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md px-2 hover:text-blue-700">{label}</a>
           ))}
-          <Link to="/manage" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md px-2 hover:text-blue-700 lg:hidden">Owner Login</Link>
+          <Link to={ownerTarget} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:text-blue-700 lg:hidden">
+            {user && <UserRound size={15} aria-hidden="true" />} {ownerLabel}
+          </Link>
+          {user && <button type="button" onClick={logout} disabled={pending} className="min-h-11 rounded-md px-2 text-left hover:text-blue-700 lg:hidden">Logout</button>}
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 lg:justify-end">
-          <Link to="/manage" className="hidden min-h-11 items-center rounded-md text-sm font-semibold text-slate-600 hover:text-blue-700 lg:inline-flex">Owner Login</Link>
+          <Link to={ownerTarget} className="hidden min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md text-sm font-semibold text-slate-600 hover:text-blue-700 lg:inline-flex">
+            {user && <span className="grid size-6 place-items-center rounded-full bg-blue-100 text-blue-800"><UserRound size={14} aria-hidden="true" /></span>} {ownerLabel}
+          </Link>
+          {user && <button type="button" onClick={logout} disabled={pending}
+            className="hidden min-h-11 shrink-0 rounded-md text-xs font-semibold text-slate-600 hover:text-blue-700 lg:inline-block">Logout</button>}
           <motion.a href={demoUrl} target="_blank" rel="noopener noreferrer" whileTap={reduceMotion ? undefined : landingPress}
             className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111827] px-2.5 text-xs font-bold text-white hover:bg-slate-800 sm:px-3 sm:text-sm">
             <MessageCircle size={15} className="hidden sm:block" aria-hidden="true" /> Request Demo
@@ -54,6 +71,7 @@ export function LandingNavbar() {
           </motion.button>
         </div>
       </nav>
+      {error && <p role="alert" className="absolute inset-x-0 top-full bg-red-50 px-4 py-2 text-center text-sm text-red-900">{error}</p>}
     </header>
   );
 }

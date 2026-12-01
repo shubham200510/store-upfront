@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AdminAuthGate } from '@/components/admin/AdminAuthGate';
+import { AdminShell } from '@/components/admin/AdminShell';
+import { StoreActivationCard } from '@/components/admin/StoreActivationCard';
+import { useAuth } from '@/context/AuthContext';
 import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards';
 import { CatalogEditor } from '@/components/admin/CatalogEditor';
 import { CopyLinkButton, QrStandeeModal } from '@/components/admin/QrStandeeModal';
 import { buttonClass, errorText, fieldClass, primaryClass } from '@/components/admin/adminUi';
 import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
-import { fetchAllBusinesses, fetchOwnerBusiness } from '@/lib/adminApi';
+import { authClient } from '@/lib/clientAuth';
 import { getStorefrontUrl } from '@/lib/qr';
 import type { Business } from '@/types/business';
 
-const demoSlugs = ['roast-house-cafe', 'velvet-studio-salon'];
 const ownerTabs = [
   ['catalog', 'Catalog & Offers'],
   ['stats', '30-Day Stats'],
@@ -63,51 +64,64 @@ function OwnerWorkspace({ business }: { business: Business }) {
   );
 }
 
-function OwnerDashboard({ userId, demo }: { userId?: string; demo: boolean }) {
+function OwnerDashboard({ userId }: { userId: string }) {
+  const { setupError, retryAccount } = useAuth();
   const [businesses, setBusinesses] = useState<Business[]>();
   const [selectedId, setSelectedId] = useState<string>();
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
-    const request = demo
-      ? fetchAllBusinesses().then((rows) => rows.filter((row) => demoSlugs.includes(row.slug)))
-      : userId
-        ? fetchOwnerBusiness(userId).then((business) => business ? [business] : [])
-        : Promise.resolve([]);
 
-    void request.then(
-      (rows) => { if (current) setBusinesses(rows); },
-      (failure: unknown) => { if (current) setError(errorText(failure)); },
-    );
+    async function loadBusinesses() {
+      try {
+        const { data, error } = await authClient().from('businesses').select('*')
+          .eq('owner_user_id', userId).order('name').order('id');
+        if (error) throw error;
+        if (current) setBusinesses(data);
+      } catch (failure) {
+        if (current) setError(errorText(failure));
+      }
+    }
+
+    void loadBusinesses();
     return () => { current = false; };
-  }, [demo, userId]);
+  }, [userId, attempt]);
 
   const business = businesses?.find((row) => row.id === selectedId) ?? businesses?.[0];
 
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-7 sm:px-7 sm:py-10">
       <h1 className="font-serif text-3xl font-semibold tracking-tight">Manage your business</h1>
-      {demo && business && (
+      {businesses && businesses.length > 1 && business && (
         <label className="grid max-w-sm gap-1 text-sm font-semibold">
-          Demo business
+          Storefront
           <select value={business.id} onChange={(event) => setSelectedId(event.target.value)} className={fieldClass}>
-            {businesses?.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+            {businesses.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
           </select>
         </label>
       )}
-      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+      {setupError && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-300 bg-white p-3">
+          <p role="alert" className="text-sm text-stone-700">We couldn’t check your account setup and storefront assignments.</p>
+          <button type="button" className={buttonClass} onClick={retryAccount}>Retry account setup</button>
+        </div>
+      )}
+      {error && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-red-800">{error}</p>
+          <button type="button" className={buttonClass} onClick={() => { setError(''); setAttempt(value => value + 1); }}>Retry</button>
+        </div>
+      )}
       {!businesses && !error && <p role="status">Loading your business…</p>}
-      {businesses?.length === 0 && <p className="text-sm text-stone-700">No storefront is assigned to this account. Contact the agency to link your business.</p>}
+      {businesses?.length === 0 && <StoreActivationCard />}
       {business && <OwnerWorkspace key={business.id} business={business} />}
     </main>
   );
 }
 
 export default function ClientAdminPage() {
-  return (
-    <AdminAuthGate>
-      {({ user, isDemoMode }) => <OwnerDashboard userId={user?.id} demo={isDemoMode} />}
-    </AdminAuthGate>
-  );
+  const { user } = useAuth();
+  return user ? <AdminShell><OwnerDashboard key={user.id} userId={user.id} /></AdminShell> : null;
 }

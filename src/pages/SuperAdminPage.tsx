@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AdminAuthGate } from '@/components/admin/AdminAuthGate';
+import { AdminShell } from '@/components/admin/AdminShell';
+import { OwnerInvitationPanel } from '@/components/admin/OwnerInvitationPanel';
 import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards';
 import { BusinessFormModal } from '@/components/admin/BusinessFormModal';
 import { CatalogEditor } from '@/components/admin/CatalogEditor';
@@ -64,6 +65,7 @@ function AgencyDashboard() {
             <h1 className="break-words font-serif text-3xl font-semibold">{selected.name}</h1>
             <button type="button" className={buttonClass} onClick={() => setQrBusiness(workspace?.business ?? selected)}>QR Standee</button>
           </div>
+          <OwnerInvitationPanel key={selected.id} business={workspace?.business ?? selected} />
           {loading && <p role="status">Loading workspace…</p>}
           {workspaceError && <p role="alert" className="text-red-800">{workspaceError}</p>}
           {workspace && (
@@ -134,5 +136,5 @@ function AgencyDashboard() {
 }
 
 export default function SuperAdminPage() {
-  return <AdminAuthGate requireSuperAdmin>{() => <AgencyDashboard />}</AdminAuthGate>;
+  return <AdminShell><AgencyDashboard /></AdminShell>;
 }
