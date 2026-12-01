@@ -4,6 +4,8 @@ import { InteractiveHeroSection } from '@/components/landing/InteractiveHeroSect
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { LandingFooter, PricingAndCtaSection } from '@/components/landing/PricingAndCtaSection';
 import { WhyNotJustMapsSection } from '@/components/landing/WhyNotJustMapsSection';
+import { usePageSeo } from '@/hooks/usePageSeo';
+import { homeSeo } from '@/lib/pageSeo';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 const landingTypography = {
@@ -13,6 +15,8 @@ const landingTypography = {
 } as CSSProperties;
 
 export default function HomePage() {
+  usePageSeo(homeSeo);
+
   return (
     <div className="min-h-dvh bg-[#FAF9F6] text-[#111317]" style={landingTypography}>
       <LandingNavbar demoMode={!isSupabaseConfigured} />

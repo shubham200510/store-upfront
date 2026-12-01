@@ -1,69 +1,18 @@
-import { ArrowRight, Check, MessageCircle, Store } from 'lucide-react';
+import { MessageCircle, Store } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from '@/components/animations/ScrollReveal';
-import { formatINR } from '@/lib/format';
+import { billingCycles, pricingPlans } from '@/config/pricing';
+import type { BillingCycle, PlanName } from '@/config/pricing';
 import { normalizeIndianPhone } from '@/lib/whatsapp';
 import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business';
+import { BillingToggle, PricingPlanCard } from './PricingPlanCard';
 import { agencyWhatsAppUrl } from './landingContent';
-
-const pricingPlans = [
-  {
-    name: 'Starter', price: 3999, period: 'year', setup: 999,
-    audience: 'Cafes, sweet shops, chemists, grocery and dry cleaners',
-    features: ['Full digital catalog', 'WhatsApp ordering', 'Direct Google review link', 'Printable QR standee'],
-    featured: false,
-  },
-  {
-    name: 'Growth', price: 6999, period: 'year', setup: 1999,
-    audience: 'Salons, clinics, gyms, coaching institutes and electronics stores',
-    features: ['Appointment and demo bookings', 'Variant pricing', 'Offer banners', '30-day analytics'],
-    featured: true,
-  },
-  {
-    name: 'Flagship', price: 1299, period: 'month', setup: null,
-    audience: 'Real estate, hotels and multi-branch brands',
-    features: ['Architectural showcase', 'Custom domain support', 'Priority catalog setup'],
-    featured: false,
-  },
-] as const;
-
-type Plan = (typeof pricingPlans)[number];
-type PlanName = Plan['name'];
 
 const fieldClass = 'mt-1.5 block min-h-11 w-full rounded-md border border-[#D7D9CB] bg-white px-3 py-2 text-base font-normal text-[#111317] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#146348]';
 
-function PricingCard({ plan, onSelect }: { plan: Plan; onSelect: (name: PlanName) => void }) {
-  const { name, price, period, setup, audience, features, featured } = plan;
-  const subdued = featured ? 'text-[#DAE9DE]' : 'text-[#53584F]';
-
-  return (
-    <article className={`flex flex-col rounded-xl border p-4 sm:p-5 ${featured ? 'border-[#183C2D] bg-[#143C31] text-white' : 'border-[#DFDCD2] bg-white'}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="[font-family:var(--landing-sans)] text-lg font-bold">{name}</h3>
-        {featured && <span className="rounded-full bg-[#F3E4D0] px-2 py-1 text-[10px] font-bold text-[#5A3A20]">Most Popular</span>}
-      </div>
-      <p className="mt-3 flex flex-wrap items-baseline gap-1.5 tabular-nums">
-        <strong className="[font-family:var(--landing-sans)] text-3xl font-bold tracking-tight">{formatINR(price)}</strong>
-        <span className={`text-sm ${subdued}`}>/ {period}</span>
-      </p>
-      {setup !== null && <p className={`mt-1 text-xs font-medium ${subdued}`}>+ {formatINR(setup)} setup</p>}
-      <p className={`mt-3 min-h-10 text-sm leading-snug ${subdued}`}>{audience}</p>
-      <ul className={`mt-4 flex-1 space-y-2 border-t pt-4 text-sm ${featured ? 'border-white/20' : 'border-[#E8E6DD]'}`}>
-        {features.map(feature => <li key={feature} className="flex items-start gap-2">
-          <Check size={15} className={`mt-0.5 shrink-0 ${featured ? 'text-[#B9E1C2]' : 'text-[#146348]'}`} aria-hidden="true" /> {feature}
-        </li>)}
-      </ul>
-      <a href="#request-demo" onClick={() => onSelect(name)}
-        className={`mt-5 inline-flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${featured ? 'border-[#E7EEE1] bg-[#E7EEE1] text-[#143C31] hover:bg-white' : 'border-[#D6DECF] bg-[#F3F6EE] text-[#143C31] hover:bg-[#E8F2E9]'}`}>
-        Ask about {name} <ArrowRight size={16} aria-hidden="true" />
-      </a>
-    </article>
-  );
-}
-
-function DemoRequestForm({ plan }: { plan: PlanName | null }) {
+function DemoRequestForm({ plan, billing }: { plan: PlanName | null; billing: BillingCycle }) {
   const [phoneError, setPhoneError] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -90,6 +39,7 @@ function DemoRequestForm({ plan }: { plan: PlanName | null }) {
       `City: ${city}`,
       `WhatsApp: +${phone}`,
       ...(plan ? [`Plan: ${plan}`] : []),
+      `Billing cycle: ${billingCycles[billing].label}`,
     ].join('\n');
     window.open(agencyWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
   }
@@ -117,7 +67,7 @@ function DemoRequestForm({ plan }: { plan: PlanName | null }) {
           Enter a valid WhatsApp number, with country code for international numbers.
         </span>}
       </div>
-      {plan && <p role="status" className="text-sm font-medium text-[#385A45] sm:col-span-2">Plan of interest · {plan}</p>}
+      <p role="status" className="text-sm font-medium text-[#385A45] sm:col-span-2">{plan ? `${plan} · ` : ''}{billingCycles[billing].label} billing</p>
       <button type="submit" className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#146348] px-3 text-sm font-bold text-white hover:bg-[#104935] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146348] sm:col-span-2 sm:justify-self-start">
         <MessageCircle size={17} aria-hidden="true" /> Request demo on WhatsApp
       </button>
@@ -127,14 +77,17 @@ function DemoRequestForm({ plan }: { plan: PlanName | null }) {
 
 export function PricingAndCtaSection() {
   const [plan, setPlan] = useState<PlanName | null>(null);
+  const [billing, setBilling] = useState<BillingCycle>('monthly');
 
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-28 border-y border-[#E7E2D8] bg-[#F3F1EA] py-12 sm:py-16 lg:scroll-mt-24">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-7 lg:px-10">
         <ScrollReveal>
           <h2 id="pricing-title" className="[font-family:var(--landing-display)] text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">Plans for your storefront</h2>
+          <BillingToggle billing={billing} onChange={setBilling} />
+          <p id="starter-daily-rate" className="mt-2 text-xs text-[#53584F]">₹4/day is the approximate daily cost on the annual Starter plan.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3 lg:mt-8 lg:gap-5">
-            {pricingPlans.map(option => <PricingCard key={option.name} plan={option} onSelect={setPlan} />)}
+            {pricingPlans.map(option => <PricingPlanCard key={option.name} plan={option} billing={billing} onSelect={() => setPlan(option.name)} />)}
           </div>
         </ScrollReveal>
         <div id="request-demo" className="mt-8 grid scroll-mt-28 gap-5 rounded-xl border border-[#D7DDCE] bg-[#EEF2E8] p-4 sm:p-6 md:grid-cols-[0.85fr_1.15fr] lg:mt-10 lg:scroll-mt-24 lg:p-8">
@@ -142,7 +95,7 @@ export function PricingAndCtaSection() {
             <h3 className="max-w-[18ch] [font-family:var(--landing-display)] text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Request a free demo for your shop</h3>
             <p className="mt-2 max-w-[34ch] text-sm leading-relaxed text-[#4B594E]">Share a few details so we can show you how a storefront would work for your business.</p>
           </div>
-          <DemoRequestForm plan={plan} />
+          <DemoRequestForm plan={plan} billing={billing} />
         </div>
       </div>
     </section>

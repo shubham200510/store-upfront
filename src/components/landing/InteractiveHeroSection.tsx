@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Check, MessageCircle, QrCode, ScanLine } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { pricingPlans } from '@/config/pricing';
 import { formatINR } from '@/lib/format';
 import { landingDemos, startShopUrl } from './landingContent';
 
@@ -112,8 +113,8 @@ export function InteractiveHeroSection() {
     <section aria-labelledby="landing-title" className="mx-auto grid max-w-[1280px] gap-8 px-4 pb-12 pt-9 sm:px-7 sm:pb-16 sm:pt-12 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:items-center lg:gap-12 lg:px-10 lg:pb-20 lg:pt-16">
       <motion.div initial={reduceMotion ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.42 }}>
-        <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D5E0D3] bg-[#EDF4EB] px-3 py-1.5 text-[10px] font-semibold leading-snug text-[#23533F] sm:text-xs">
-          <span className="size-1.5 shrink-0 rounded-full bg-[#059669]" aria-hidden="true" /> Built for Indian Local Businesses · 0% Commission
+        <p aria-describedby="starter-daily-rate" className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D5E0D3] bg-[#EDF4EB] px-3 py-1.5 text-[10px] font-semibold leading-snug text-[#23533F] sm:text-xs">
+          <span className="size-1.5 shrink-0 rounded-full bg-[#059669]" aria-hidden="true" /> Starts at {formatINR(pricingPlans[0].prices.monthly.amount)}/mo (₹4/day) · 0% Commission
         </p>
         <h1 id="landing-title" className="mt-4 max-w-[17ch] [font-family:var(--landing-sans)] text-[clamp(2.15rem,5.1vw,4.1rem)] font-bold leading-[1.045] tracking-[-0.043em]">
           Turn Walk-In &amp; Google Maps Visitors Into <span className="text-[#146348]">Direct WhatsApp Orders</span>

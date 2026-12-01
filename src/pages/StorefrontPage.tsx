@@ -1,20 +1,29 @@
-import { useEffect } from 'react';
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useCart } from '@/hooks/useCart';
+import { usePageSeo } from '@/hooks/usePageSeo';
+import { getStorefrontSeo } from '@/lib/pageSeo';
+import type { PageSeo } from '@/lib/pageSeo';
 import TemplateRouter from '@/templates/TemplateRouter';
 import type { BusinessStorefrontData } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
+const missingStorefrontSeo: PageSeo = {
+  title: 'Storefront not found | StoreUpfront',
+  description: 'This StoreUpfront storefront could not be found.',
+  robots: 'noindex, follow',
+};
+
+const unavailableStorefrontSeo: PageSeo = {
+  title: 'Storefront unavailable | StoreUpfront',
+  description: 'This StoreUpfront storefront is temporarily unavailable.',
+};
+
 function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
   const cart = useCart();
-  const businessName = data.business.name;
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = `${businessName} | Digital Menu & Info`;
-    return () => { document.title = previousTitle; };
-  }, [businessName]);
+  const seo = useMemo(() => getStorefrontSeo(data.business), [data.business]);
+  usePageSeo(seo);
 
   return <TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} />;
 }
@@ -22,6 +31,7 @@ function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTr
 export default function StorefrontPage() {
   const { slug } = useParams();
   const { data, status, errorMessage, trackEvent } = useBusiness(slug);
+  usePageSeo(status === 'not_found' ? missingStorefrontSeo : status === 'error' ? unavailableStorefrontSeo : undefined);
 
   if (status === 'ready') {
     return <Storefront key={data.business.id} data={data} onTrackEvent={trackEvent} />;
