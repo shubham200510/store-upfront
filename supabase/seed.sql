@@ -1087,4 +1087,84 @@ begin
 end;
 $$;
 
+do $$
+declare
+  sparkle_id constant uuid := '10000000-0000-4000-8000-000000000013';
+  wash_section constant uuid := '20000000-0000-4000-8000-000000000037';
+  dry_clean_section constant uuid := '20000000-0000-4000-8000-000000000038';
+  press_section constant uuid := '20000000-0000-4000-8000-000000000039';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, phone, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    sparkle_id, 'sparkle-press-laundry', 'Sparkle Press Laundry', 'dry_cleaner',
+    'Laundry, dry cleaning and doorstep pickup.',
+    'A neighbourhood garment care studio for laundry by weight, dry cleaning and steam pressing in HSR Layout.',
+    'Near 27th Main, HSR Layout', 'Bengaluru', '+910000000013', '+910000000013',
+    'https://www.google.com/maps/search/?api=1&query=27th+Main%2C+HSR+Layout%2C+Bengaluru',
+    'https://images.unsplash.com/photo-1604335398980-ededcadcc37d?auto=format&fit=crop&w=320&q=80',
+    '{"template_key":"dry_cleaner"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"08:30","close":"21:30"},
+        "tuesday": {"open":"08:30","close":"21:30"},
+        "wednesday": {"open":"08:30","close":"21:30"},
+        "thursday": {"open":"08:30","close":"21:30"},
+        "friday": {"open":"08:30","close":"21:30"},
+        "saturday": {"open":"08:30","close":"21:30"},
+        "sunday": {"open":"09:00","close":"20:30"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = sparkle_id and slug = 'sparkle-press-laundry'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (wash_section, sparkle_id, 'Wash & Fold', 'Laundry rates by weight', 1),
+    (dry_clean_section, sparkle_id, 'Dry Clean', 'Rates per garment', 2),
+    (press_section, sparkle_id, 'Steam Press', 'Pressing and home linen care', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, unit_label, price, is_veg, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000109', sparkle_id, wash_section,
+      'Everyday Wash & Fold', 'Wash, dry and fold for everyday machine-washable clothes.', 'per kg', 89, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":89},{"id":"express","name":"Express (24h)","price":139}],"tags":["Free Pickup"]}', 1),
+    ('30000000-0000-4000-8000-000000000110', sparkle_id, wash_section,
+      'Wash & Iron', 'Wash and press for everyday shirts, trousers and cottons.', 'per kg', 119, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":119},{"id":"express","name":"Express (24h)","price":179}],"tags":["Free Pickup","Steam Finish"]}', 2),
+    ('30000000-0000-4000-8000-000000000111', sparkle_id, wash_section,
+      'Delicate Wash', 'Gentle care for washable knits and other delicate garments.', 'per kg', 149, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":149},{"id":"express","name":"Express (24h)","price":219}],"tags":["Delicate Care"]}', 3),
+    ('30000000-0000-4000-8000-000000000112', sparkle_id, dry_clean_section,
+      'Silk Saree', 'Dry cleaning for silk sarees and delicate borders.', 'per piece', 349, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":349},{"id":"express","name":"Express (24h)","price":499}],"tags":["Delicate Care","Stain Treatment"]}', 1),
+    ('30000000-0000-4000-8000-000000000113', sparkle_id, dry_clean_section,
+      'Blazer', 'Dry cleaning and pressing for lined jackets and blazers.', 'per piece', 329, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":329},{"id":"express","name":"Express (24h)","price":479}],"tags":["Stain Treatment","Steam Finish"]}', 2),
+    ('30000000-0000-4000-8000-000000000114', sparkle_id, dry_clean_section,
+      'Sherwani', 'Dry cleaning for occasionwear with embroidery or embellishments.', 'per piece', 549, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":549},{"id":"express","name":"Express (24h)","price":749}],"tags":["Delicate Care"]}', 3),
+    ('30000000-0000-4000-8000-000000000115', sparkle_id, press_section,
+      'Shirt & Trouser Set', 'Steam pressing for one shirt and one pair of trousers.', 'per pair', 89, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":89},{"id":"express","name":"Express (24h)","price":129}],"tags":["Steam Finish"]}', 1),
+    ('30000000-0000-4000-8000-000000000116', sparkle_id, press_section,
+      'Curtain Panel', 'Steam finish for one standard fabric curtain panel.', 'per piece', 179, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":179},{"id":"express","name":"Express (24h)","price":269}],"tags":["Steam Finish","Home Linen"]}', 2),
+    ('30000000-0000-4000-8000-000000000117', sparkle_id, press_section,
+      'Double Bedsheet', 'Steam pressing for one double bedsheet.', 'per piece', 99, null, '{"variants":[{"id":"standard","name":"Standard (48h)","price":99},{"id":"express","name":"Express (24h)","price":149}],"tags":["Home Linen","Steam Finish"]}', 3)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000045', sparkle_id, 'offer_banner', 'First order offer', 'Save ₹75 on your first dry-cleaning order of ₹499 or more.', null, 1),
+    ('40000000-0000-4000-8000-000000000046', sparkle_id, 'gallery_photo', 'The laundry facility', null, 'https://images.unsplash.com/photo-1604335398980-ededcadcc37d?auto=format&fit=crop&w=840&q=80', 1),
+    ('40000000-0000-4000-8000-000000000047', sparkle_id, 'gallery_photo', 'Folded garments ready to pack', null, 'https://images.unsplash.com/photo-1635274605638-d44babc08a4f?auto=format&fit=crop&w=840&q=80', 2)
+  on conflict do nothing;
+end;
+$$;
+
 commit;

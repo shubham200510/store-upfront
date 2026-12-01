@@ -14,6 +14,7 @@ const shortcuts = [
   { label: 'Volt Hub Electronics', to: '/volt-hub-electronics' },
   { label: 'Jeevan Care Pharmacy', to: '/jeevan-care-pharmacy' },
   { label: 'Copper Barrel Lounge', to: '/copper-barrel-lounge' },
+  { label: 'Sparkle Press Laundry', to: '/sparkle-press-laundry' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];
