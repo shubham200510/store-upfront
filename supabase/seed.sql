@@ -1167,4 +1167,91 @@ begin
 end;
 $$;
 
+do $$
+declare
+  apex_id constant uuid := '10000000-0000-4000-8000-000000000014';
+  foundation_section constant uuid := '20000000-0000-4000-8000-000000000040';
+  entrance_section constant uuid := '20000000-0000-4000-8000-000000000041';
+  skills_section constant uuid := '20000000-0000-4000-8000-000000000042';
+begin
+  insert into public.businesses (
+    id, slug, name, category, tagline, bio, address, city, phone, whatsapp_number,
+    google_maps_url, cover_image_url, theme_config, timings
+  )
+  values (
+    apex_id, 'apex-scholars-academy', 'Apex Scholars Academy', 'education',
+    'School foundations, entrance prep and practical skills.',
+    'An Ahmedabad coaching academy for Class 9–10 board preparation, JEE and NEET, coding and spoken English.',
+    'Near Commerce Six Roads, Navrangpura', 'Ahmedabad', '+910000000014', '+910000000014',
+    'https://www.google.com/maps/search/?api=1&query=Commerce+Six+Roads%2C+Navrangpura%2C+Ahmedabad',
+    'https://images.unsplash.com/photo-1709290749293-c6152a187b14?auto=format&fit=crop&w=960&q=80',
+    '{"template_key":"education"}',
+    '{
+      "timezone": "Asia/Kolkata",
+      "hours": {
+        "monday": {"open":"08:00","close":"20:00"},
+        "tuesday": {"open":"08:00","close":"20:00"},
+        "wednesday": {"open":"08:00","close":"20:00"},
+        "thursday": {"open":"08:00","close":"20:00"},
+        "friday": {"open":"08:00","close":"20:00"},
+        "saturday": {"open":"08:00","close":"20:00"},
+        "sunday": {"open":"10:00","close":"16:00"}
+      }
+    }'
+  )
+  on conflict do nothing;
+
+  if not exists (
+    select 1 from public.businesses where id = apex_id and slug = 'apex-scholars-academy'
+  ) then
+    return;
+  end if;
+
+  insert into public.sections (id, business_id, title, subtitle, sort_order)
+  values
+    (foundation_section, apex_id, 'Class 9–10 Board Foundation', 'CBSE and ICSE foundations, revision and board practice.', 1),
+    (entrance_section, apex_id, 'JEE & NEET Target Batches', 'Exam preparation for Class 11–12 and repeat candidates.', 2),
+    (skills_section, apex_id, 'Coding & Spoken English', 'Small-group practice in computing and communication.', 3)
+  on conflict do nothing;
+
+  insert into public.items (
+    id, business_id, section_id, name, description, price, unit_label, is_veg, is_bestseller, metadata, sort_order
+  )
+  values
+    ('30000000-0000-4000-8000-000000000118', apex_id, foundation_section,
+      'Class 9 Maths & Science Foundation', 'Build an algebra and geometry foundation, then cover motion, matter and basic biology through guided problem sets.' || chr(10) || 'Weekly topic tests and an optional doubt-clearing session help students review each unit.',
+      18000, '/ year', null, true, '{"variants":[{"id":"morning","name":"Morning Batch (7 AM)","price":18000},{"id":"evening","name":"Evening Batch (5 PM)","price":20000}],"tags":["Free Demo Class","CBSE / ICSE","Small Batch (1:20)"]}', 1),
+    ('30000000-0000-4000-8000-000000000119', apex_id, foundation_section,
+      'Class 10 Board Intensive', 'Work through board-style questions in maths, science and English. Topic tests lead into timed sample papers and individual feedback on written answers.' || chr(10) || 'Ask the counseling desk about the CBSE or ICSE track.',
+      6400, '/ plan', null, true, '{"variants":[{"id":"quarterly","name":"Quarterly Plan","price":6400},{"id":"annual","name":"Annual Plan","price":22400}],"tags":["Free Demo Class","CBSE / ICSE","Printed Notes"]}', 2),
+    ('30000000-0000-4000-8000-000000000120', apex_id, foundation_section,
+      'Class 10 Board Revision Camp', 'Review high-weightage chapters in six weeks. Sessions include timed board papers, marking-scheme practice and an individual revision plan.',
+      7600, '/ course', null, false, '{"variants":[{"id":"weekday","name":"Weekday Batch (6 PM)","price":7600},{"id":"weekend","name":"Weekend Batch (10 AM)","price":8000}],"tags":["CBSE / ICSE","Printed Notes"]}', 3),
+    ('30000000-0000-4000-8000-000000000121', apex_id, entrance_section,
+      'JEE Main & Advanced Target', 'Study mechanics, physical chemistry and calculus with graded problem sets. Monthly cumulative mock exams cover the JEE Main and Advanced formats.' || chr(10) || 'Doubt sessions help students revisit difficult questions from each mock.',
+      58000, '/ year', null, true, '{"variants":[{"id":"morning","name":"Morning Batch (7 AM)","price":58000},{"id":"evening","name":"Evening Batch (5 PM)","price":62000}],"tags":["Free Demo Class","Scholarship Test","Small Batch (1:20)"]}', 1),
+    ('30000000-0000-4000-8000-000000000122', apex_id, entrance_section,
+      'NEET UG Target', 'Study NCERT biology, physics and chemistry with chapter question banks and mixed-subject tests. Full-length OMR practice includes a follow-up review of skipped and incorrect questions.',
+      54000, '/ year', null, true, '{"variants":[{"id":"morning","name":"Morning Batch (8 AM)","price":54000},{"id":"evening","name":"Evening Batch (6 PM)","price":58000}],"tags":["Free Demo Class","Scholarship Test","Printed Notes"]}', 2),
+    ('30000000-0000-4000-8000-000000000123', apex_id, entrance_section,
+      'PCB Mock Test Series', 'Sit timed physics, chemistry and biology papers and get topic-level feedback. Review common errors in a guided session after each mock.',
+      4800, '/ quarter', null, false, '{"variants":[{"id":"saturday","name":"Saturday Batch (10 AM)","price":4800},{"id":"sunday","name":"Sunday Batch (11 AM)","price":5200}],"tags":["Printed Notes","Small Batch (1:20)"]}', 3),
+    ('30000000-0000-4000-8000-000000000124', apex_id, skills_section,
+      'Python Coding Lab', 'Learn variables, loops and functions through small Python projects. Build a quiz or budget tracker and explain how it works in the final session.',
+      9200, '/ course', null, false, '{"variants":[{"id":"weekday","name":"Weekday Batch (5 PM)","price":9200},{"id":"weekend","name":"Weekend Batch (11 AM)","price":9800}],"tags":["Free Demo Class","Small Batch (1:20)"]}', 1),
+    ('30000000-0000-4000-8000-000000000125', apex_id, skills_section,
+      'Spoken English & Presentation', 'Practise conversation, pronunciation and short presentations in small groups. Peer feedback and a final speaking exercise help students track their progress.',
+      6600, '/ course', null, false, '{"variants":[{"id":"morning","name":"Morning Batch (9 AM)","price":6600},{"id":"evening","name":"Evening Batch (6 PM)","price":7200}],"tags":["Free Demo Class","Small Batch (1:20)"]}', 2)
+  on conflict do nothing;
+
+  insert into public.gallery_offers (id, business_id, type, title, subtitle, image_url, sort_order)
+  values
+    ('40000000-0000-4000-8000-000000000048', apex_id, 'offer_banner', '2026–27 Admissions Open', 'Ask the counseling desk about the next scholarship test and available batches.', null, 1),
+    ('40000000-0000-4000-8000-000000000049', apex_id, 'gallery_photo', 'Campus architecture', null, 'https://images.unsplash.com/photo-1604032685517-bcde6606ee91?auto=format&fit=crop&w=840&q=80', 1),
+    ('40000000-0000-4000-8000-000000000050', apex_id, 'gallery_photo', 'Classroom', null, 'https://images.unsplash.com/photo-1636772523547-5577d04e8dc1?auto=format&fit=crop&w=840&q=80', 2),
+    ('40000000-0000-4000-8000-000000000051', apex_id, 'gallery_photo', 'Library and study tables', null, 'https://images.unsplash.com/photo-1767102060241-130cb9260718?auto=format&fit=crop&w=840&q=80', 3)
+  on conflict do nothing;
+end;
+$$;
+
 commit;

@@ -15,6 +15,7 @@ const shortcuts = [
   { label: 'Jeevan Care Pharmacy', to: '/jeevan-care-pharmacy' },
   { label: 'Copper Barrel Lounge', to: '/copper-barrel-lounge' },
   { label: 'Sparkle Press Laundry', to: '/sparkle-press-laundry' },
+  { label: 'Apex Scholars Academy', to: '/apex-scholars-academy' },
   { label: 'Super Admin', to: '/super-admin' },
   { label: 'Manage your business', to: '/manage' },
 ];
