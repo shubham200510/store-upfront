@@ -4,7 +4,7 @@ Apply the two client auth migrations after the existing storefront migrations. D
 
 Configure Google as a Supabase Auth provider and use the project’s Supabase Auth callback URL in the Google OAuth client. Set the Supabase Site URL to the production origin and allow the exact callback URLs under that origin for `/manage`, `/super-admin` and `/reset-password`. Register the corresponding local URLs when testing locally. Password reset uses PKCE and the link should be opened in the browser that requested it.
 
-Enable email confirmation for password signups that need email-based storefront assignment. Configure transactional email delivery for confirmations and password resets within your project’s limits.
+The Google sign-in buttons on `/login` and `/signup` are shown only when the Vite build variable `VITE_ENABLE_GOOGLE_AUTH` is exactly `true`. Enable email confirmation for password signups that need email-based storefront assignment. The client signup form requires a real email address so owners can receive confirmation and password-reset links. Configure transactional email delivery for confirmations and password resets within your project’s limits.
 
 ## Storefront assignment
 

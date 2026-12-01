@@ -8,11 +8,10 @@ import { VerificationFailure } from '@/components/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/components/auth/authFields';
 import { useAuthAction } from '@/components/auth/useAuthAction';
 import { useAuth } from '@/context/AuthContext';
-import { authClient, indiaPhone, openGoogleSignIn, safeAuthRedirect, signInByPhone } from '@/lib/clientAuth';
+import { authClient, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect, signInByPhone } from '@/lib/clientAuth';
 import { supabase } from '@/lib/supabase';
 
-const methods = [{ id: 'phone', label: 'Phone Number' }, { id: 'email', label: 'Email' }] as const;
-type LoginMethod = (typeof methods)[number]['id'];
+type LoginMethod = 'phone' | 'email';
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -67,17 +66,17 @@ export default function LoginPage() {
   return (
     <AuthLayout title="Sign in to your store" description="Access your catalog, offers and storefront analytics.">
       {!supabase && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Account sign-in is temporarily unavailable.</p>}
-      <GoogleButton label="Continue with Google" pending={pending || !supabase}
-        onClick={() => void run(() => openGoogleSignIn(redirect), 'Could not start Google sign-in.')} />
-      <div role="group" aria-label="Sign-in method" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
-        {methods.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={method === id} disabled={pending}
-            onClick={() => { setMethod(id); setNotice(''); setError(''); }}
-            className="min-h-10 rounded-md px-2 text-sm font-semibold text-slate-700 aria-pressed:bg-white aria-pressed:text-slate-950 aria-pressed:shadow-sm">{label}</button>
-        ))}
-      </div>
+      {isGoogleAuthEnabled && (
+        <GoogleButton label="Continue with Google" pending={pending || !supabase}
+          onClick={() => void run(() => openGoogleSignIn(redirect), 'Could not start Google sign-in.')} />
+      )}
+      <button type="button" disabled={pending}
+        onClick={() => { setMethod(method === 'phone' ? 'email' : 'phone'); setNotice(''); setError(''); }}
+        className="text-sm text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline">
+        {method === 'phone' ? 'Sign in with Email instead' : 'Sign in with Mobile instead'}
+      </button>
       <form key={method} onSubmit={submit} className="space-y-3">
-        {method === 'phone' ? <PhoneField /> : (
+        {method === 'phone' ? <PhoneField label="Enter 10-digit mobile number" /> : (
           <label className="block text-sm font-semibold text-slate-800">
             Email address
             <input ref={emailField} type="email" name="email" autoComplete="username" className={authField} required />
