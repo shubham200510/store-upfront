@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { GoogleButton } from '@/components/auth/GoogleButton';
 import { AuthLayout, SessionSpinner } from '@/components/auth/AuthLayout';
 import { VerificationFailure } from '@/components/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/components/auth/authFields';
 import { useAuthAction } from '@/components/auth/useAuthAction';
 import { useAuth } from '@/context/AuthContext';
-import { authClient, safeAuthRedirect } from '@/lib/clientAuth';
+import { authClient, safeAuthRedirect, openGoogleSignIn, isGoogleAuthEnabled } from '@/lib/clientAuth';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginPage() {
@@ -55,6 +56,7 @@ export default function LoginPage() {
   return (
     <AuthLayout title="Sign in to your store" description="Access your catalog, offers and storefront analytics.">
       {!supabase && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Account sign-in is temporarily unavailable.</p>}
+      {isGoogleAuthEnabled && <GoogleButton label="Continue with Google" pending={pending || !supabase} onClick={() => { void run(() => openGoogleSignIn(redirect), 'Google sign-in failed. Try again.'); }} />}
       <form onSubmit={submit} className="space-y-3">
         
           <label className="block text-sm font-semibold text-slate-800">
