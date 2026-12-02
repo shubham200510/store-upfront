@@ -17,7 +17,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const [params] = useSearchParams();
   const redirect = safeAuthRedirect(params.get('redirect'));
-  const [method, setMethod] = useState<LoginMethod>('phone');
+  const [method, setMethod] = useState<LoginMethod>('email');
   const [notice, setNotice] = useState('');
   const emailField = useRef<HTMLInputElement>(null);
   const { pending, error, setError, run } = useAuthAction();
