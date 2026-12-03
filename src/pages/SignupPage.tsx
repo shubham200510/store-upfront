@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { AuthLayout, SessionSpinner } from '@/components/auth/AuthLayout';
 import { GoogleButton } from '@/components/auth/GoogleButton';
-import { PhoneField } from '@/components/auth/PhoneField';
+import { AuthLayout, SessionSpinner } from '@/components/auth/AuthLayout';
 import { VerificationFailure } from '@/components/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/components/auth/authFields';
 import { useAuthAction } from '@/components/auth/useAuthAction';
 import { useAuth } from '@/context/AuthContext';
-import { authClient, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect } from '@/lib/clientAuth';
+import { authClient, safeAuthRedirect, openGoogleSignIn, isGoogleAuthEnabled } from '@/lib/clientAuth';
 import { supabase } from '@/lib/supabase';
 
 export default function SignupPage() {
@@ -25,15 +24,13 @@ export default function SignupPage() {
     const fields = new FormData(event.currentTarget);
     const full_name = String(fields.get('full_name') ?? '').trim();
     const email = String(fields.get('email') ?? '').trim();
-    const phone = indiaPhone(String(fields.get('phone') ?? ''));
     const password = String(fields.get('password') ?? '');
 
     void run(async () => {
       if (!full_name) throw new Error('Enter your name.');
-      if (!phone) throw new Error('Enter a 10-digit Indian phone number.');
       const { data, error: signupError } = await authClient().auth.signUp({
         email, password,
-        options: { data: { full_name, phone, email }, emailRedirectTo: window.location.origin + redirect },
+        options: { data: { full_name }, emailRedirectTo: window.location.origin + redirect },
       });
       if (signupError) throw new Error(signupError.status === 429
         ? 'Please wait before requesting another signup email.'
@@ -60,16 +57,12 @@ export default function SignupPage() {
   return (
     <AuthLayout title="Create your store account" description="Create an account to manage your Local Growth Kit storefront.">
       {!supabase && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Account signup is temporarily unavailable.</p>}
-      {isGoogleAuthEnabled && (
-        <GoogleButton label="Sign up with Google" pending={pending || !supabase}
-          onClick={() => void run(() => openGoogleSignIn(redirect), 'Could not start Google signup.')} />
-      )}
+      {isGoogleAuthEnabled && <GoogleButton label="Continue with Google" pending={pending || !supabase} onClick={() => { void run(() => openGoogleSignIn(redirect), 'Google sign-in failed. Try again.'); }} />}
       <form onSubmit={submit} className="space-y-3">
         <label className="block text-sm font-semibold text-slate-800">
           Your Name
           <input name="full_name" autoComplete="name" maxLength={120} className={authField} required />
         </label>
-        <PhoneField label="Mobile Number" />
         <label className="block text-sm font-semibold text-slate-800">
           Email address
           <input type="email" name="email" autoComplete="email" className={authField} required />
