@@ -1,3 +1,4 @@
+import { WhatsAppOrderLink } from '@/components/shared/WhatsAppOrderLink';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -39,10 +40,10 @@ export function ElectronicsInquiryDrawer({ business, cart, onTrackEvent, isOpen,
         <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>Subtotal</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>
-        {orderUrl ? <a href={orderUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')}
+        {orderUrl ? <WhatsAppOrderLink href={orderUrl} cart={cart} onTrackEvent={onTrackEvent}
           className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <MessageCircle size={17} aria-hidden="true" /> Check Deal &amp; Stock on WhatsApp
-        </a> : <p className="text-sm text-slate-600">WhatsApp inquiries are unavailable.</p>}
+        </WhatsAppOrderLink> : <p className="text-sm text-slate-600">WhatsApp inquiries are unavailable.</p>}
       </div>
     ) : undefined}>
       {cart.items.length === 0 ? <p className="text-sm text-slate-600">Your inquiry list is empty.</p> : (

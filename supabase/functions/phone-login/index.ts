@@ -1,5 +1,5 @@
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Vary': 'Origin',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info, x-region, x-relay',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Cache-Control': 'no-store',
@@ -7,10 +7,6 @@ const corsHeaders = {
 
 const invalidCredentials = { message: 'We could not sign in with that number and password.' };
 const unavailable = { message: 'Phone sign-in is temporarily unavailable. Try email sign-in.' };
-
-function reply(payload: object, status: number) {
-  return Response.json(payload, { status, headers: corsHeaders });
-}
 
 function defaultKey(keySet: string, legacy: string): string | undefined {
   const configured = Deno.env.get(keySet);
@@ -60,7 +56,18 @@ async function readCredentials(request: Request) {
 }
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
+  const headers = new Headers(corsHeaders);
+  const origin = request.headers.get('Origin');
+  const allowed = (Deno.env.get('STOREFRONT_ALLOWED_ORIGINS') ?? 'https://www.storeupfront.com,https://storeupfront.com')
+    .split(',').map(value => value.trim());
+  if (origin !== null) {
+    if (origin === 'null' || !allowed.includes(origin)) return new Response(null, { status: 403, headers });
+    headers.set('Access-Control-Allow-Origin', origin);
+  }
+  function reply(payload: object, status: number) {
+    return Response.json(payload, { status, headers });
+  }
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'POST') return reply({ message: 'Method not allowed.' }, 405);
 
   try {

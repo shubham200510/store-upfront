@@ -6,6 +6,7 @@ import type { BusinessWorkspace } from '@/lib/adminApi';
 import type { Item, Section } from '@/types/business';
 import { CatalogMediaEditor } from './CatalogMediaEditor';
 import { CatalogSections } from './CatalogSections';
+import { RecentOrders } from './RecentOrders';
 import { ItemEditorModal } from './ItemEditorModal';
 import { errorText, nextSortOrder, saveRow } from './adminUi';
 
@@ -97,6 +98,7 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
           }, 'Content deleted.');
         }}
       />
+      <RecentOrders key={business.id} businessId={business.id} />
       {editor && (
         <ItemEditorModal
           section={editor.section}

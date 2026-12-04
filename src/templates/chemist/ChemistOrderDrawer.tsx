@@ -1,3 +1,4 @@
+import { WhatsAppOrderLink } from '@/components/shared/WhatsAppOrderLink';
 import { FileText, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -46,9 +47,9 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
         {hasItems && <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>{attachPrescription ? 'OTC subtotal' : 'Subtotal'}</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>}
-        {whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')} className={action}>
+        {whatsappUrl ? <WhatsAppOrderLink href={whatsappUrl} cart={cart} onTrackEvent={onTrackEvent} className={action}>
           <MessageCircle size={17} aria-hidden="true" /> Continue on WhatsApp
-        </a> : phone ? <button type="button" disabled className={action}>Continue on WhatsApp</button>
+        </WhatsAppOrderLink> : phone ? <button type="button" disabled className={action}>Continue on WhatsApp</button>
           : <p className="text-sm text-slate-600">WhatsApp ordering is unavailable.</p>}
       </div>
     }>

@@ -5,6 +5,8 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AuthProvider } from '@/context/AuthContext';
 import RedirectPage from '@/pages/RedirectPage';
 import StorefrontPage from '@/pages/StorefrontPage';
+import { PrivacyLinks } from '@/components/shared/PrivacyLinks';
+import HelpPage from '@/pages/HelpPage';
 
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const ClientAdminPage = lazy(() => import('@/pages/ClientAdminPage'));
@@ -25,7 +27,9 @@ export default function App() {
           <Route path="/super-admin" element={<ProtectedRoute requireSuperAdmin><Suspense fallback={<SessionSpinner />}><SuperAdminPage /></Suspense></ProtectedRoute>} />
           <Route path="/manage" element={<ProtectedRoute><Suspense fallback={<SessionSpinner />}><ClientAdminPage /></Suspense></ProtectedRoute>} />
           <Route path="/r/:slug/:type" element={<RedirectPage />} />
-          <Route path="/:slug" element={<StorefrontPage />} />
+          <Route path="/help/faq" element={<HelpPage page="faq" />} />
+          <Route path="/help/privacy" element={<HelpPage page="privacy" />} />
+          <Route path="/:slug" element={<><StorefrontPage /><footer className="mx-auto max-w-2xl px-6 pb-28 pt-6"><PrivacyLinks /></footer></>} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

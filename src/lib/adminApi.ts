@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase';
+import { isDemoMode, isSupabaseConfigured, supabase } from './supabase';
 import type { AnalyticsEventType, Business, BusinessStorefrontData, GalleryOffer, Item, Section } from '@/types/business';
 
 export type AnalyticsSummary = Record<AnalyticsEventType | 'total', number>;
@@ -70,6 +70,7 @@ interface DemoData {
 let demoData: Promise<DemoData> | undefined;
 
 function demo(): Promise<DemoData> {
+  if (!isDemoMode) throw new Error('The storefront database is not configured.');
   return demoData ??= import('./demoData').then(({ DEMO_STOREFRONTS }) => {
     const store: DemoData = { businesses: new Map(), sections: new Map(), items: new Map(), gallery: new Map(), stats: new Map() };
     Object.values(structuredClone(DEMO_STOREFRONTS)).forEach(({ business, sections, offers, gallery }, index) => {
@@ -247,10 +248,18 @@ export async function deleteSection(id: string): Promise<void> {
   for (const [itemId, item] of store.items) if (item.section_id === id) store.items.delete(itemId);
 }
 
-export async function upsertItem(payload: ItemInput): Promise<Item> {
+export async function upsertItem(payload: ItemInput, previousStock?: number | null): Promise<Item> {
   if (payload.id !== undefined) {
     const { id, ...fields } = payload;
-    if (isSupabaseConfigured) return readResult(await client().from('items').update(fields).eq('id', id).select().single());
+    if (isSupabaseConfigured) {
+      let update = client().from('items').update(fields).eq('id', id);
+      if (fields.stock_quantity !== undefined && previousStock !== undefined) {
+        update = previousStock === null ? update.is('stock_quantity', null) : update.eq('stock_quantity', previousStock);
+      }
+      const result = await update.select().maybeSingle();
+      if (!result.error && !result.data) throw new Error('The item changed or is unavailable. Refresh the catalog and retry.');
+      return readResult(result);
+    }
 
     const store = await demo();
     const item = required(store.items.get(id));

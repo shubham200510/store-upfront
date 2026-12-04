@@ -2,3 +2,18 @@ project_id = "store-upfront"
 
 [functions.phone-login]
 verify_jwt = false
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/manage", "http://localhost:5173/super-admin", "http://localhost:5173/reset-password"]
+jwt_expiry = 900
+enable_refresh_token_rotation = true
+
+[auth.rate_limit]
+sign_in_sign_ups = 30
+token_refresh = 150
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m"
+otp_expiry = 900

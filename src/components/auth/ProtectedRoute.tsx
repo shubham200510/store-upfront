@@ -7,12 +7,12 @@ import { VerificationFailure } from './VerificationFailure';
 
 export function ProtectedRoute({ children, requireSuperAdmin = false }: { children: ReactNode; requireSuperAdmin?: boolean }) {
   const auth = useAuth();
-  const { pathname, search, hash } = useLocation();
+  const { pathname } = useLocation();
 
   if (auth.loading) return <SessionSpinner />;
   if (auth.recovery) return <Navigate to="/reset-password" replace />;
   if (auth.verificationError) return <VerificationFailure />;
-  if (!auth.user) return <Navigate to={`/login?redirect=${encodeURIComponent(pathname + search + hash)}`} replace />;
+  if (!auth.user) return <Navigate to={`/login?redirect=${encodeURIComponent(pathname)}`} replace />;
 
   if (requireSuperAdmin && !auth.isSuperAdmin) {
     return (

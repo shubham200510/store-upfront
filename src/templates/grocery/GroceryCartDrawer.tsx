@@ -1,3 +1,4 @@
+import { WhatsAppOrderLink } from '@/components/shared/WhatsAppOrderLink';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -37,10 +38,10 @@ export function GroceryCartDrawer({ business, cart, onTrackEvent, isOpen, onClos
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Your basket" footer={cart.items.length > 0 ? (
       <div className="space-y-3">
         <div className="flex justify-between gap-3 text-sm font-semibold"><span>Subtotal</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span></div>
-        {orderUrl ? <a href={orderUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')}
+        {orderUrl ? <WhatsAppOrderLink href={orderUrl} cart={cart} onTrackEvent={onTrackEvent}
           className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#166534] px-3 text-sm font-semibold text-white hover:bg-[#14532D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <MessageCircle size={17} aria-hidden="true" /> Send Grocery Order on WhatsApp
-        </a> : <p className="text-sm text-stone-600">WhatsApp ordering is unavailable.</p>}
+        </WhatsAppOrderLink> : <p className="text-sm text-stone-600">WhatsApp ordering is unavailable.</p>}
       </div>
     ) : undefined}>
       {cart.items.length === 0 ? <p className="text-sm text-stone-600">Your basket is empty.</p> : (

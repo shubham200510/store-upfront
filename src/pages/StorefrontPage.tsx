@@ -20,21 +20,33 @@ const unavailableStorefrontSeo: PageSeo = {
   description: 'This StoreUpfront storefront is temporarily unavailable.',
 };
 
-function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
-  const cart = useCart();
+function Storefront({ data, onTrackEvent, refresh, errorMessage }: {
+  data: BusinessStorefrontData;
+  onTrackEvent: TrackEventFn;
+  refresh(): void;
+  errorMessage: string | null;
+}) {
+  const cart = useCart(data);
   const seo = useMemo(() => getStorefrontSeo(data.business), [data.business]);
   usePageSeo(seo);
 
-  return <TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} />;
+  return (
+    <>
+      {errorMessage && <p role="status" className="bg-amber-50 px-4 py-2 text-center text-sm text-stone-900">{errorMessage}{' '}
+        <button type="button" className="underline" onClick={refresh}>Retry</button>
+      </p>}
+      <TemplateRouter data={data} cart={{ ...cart, refreshCatalog: refresh, catalogUnavailable: Boolean(errorMessage) }} onTrackEvent={onTrackEvent} />
+    </>
+  );
 }
 
 export default function StorefrontPage() {
   const { slug } = useParams();
-  const { data, status, errorMessage, trackEvent } = useBusiness(slug);
+  const { data, status, errorMessage, refresh, trackEvent } = useBusiness(slug);
   usePageSeo(status === 'not_found' ? missingStorefrontSeo : status === 'error' ? unavailableStorefrontSeo : undefined);
 
   if (status === 'ready') {
-    return <Storefront key={data.business.id} data={data} onTrackEvent={trackEvent} />;
+    return <Storefront key={data.business.id} data={data} onTrackEvent={trackEvent} refresh={refresh} errorMessage={errorMessage} />;
   }
 
   if (status === 'loading') {
@@ -46,7 +58,7 @@ export default function StorefrontPage() {
       <h1 className="text-2xl font-semibold">
         {status === 'not_found' ? '404 — Storefront not found' : 'Storefront unavailable'}
       </h1>
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      {errorMessage && <><p role="alert">{errorMessage}</p><button type="button" className="underline" onClick={refresh}>Retry</button></>}
       <Link className="inline-block underline underline-offset-4" to="/">Back to home</Link>
     </main>
   );

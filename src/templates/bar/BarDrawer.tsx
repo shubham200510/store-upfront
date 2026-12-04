@@ -1,3 +1,4 @@
+import { WhatsAppOrderLink } from '@/components/shared/WhatsAppOrderLink';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -69,10 +70,10 @@ export function BarDrawer({ business, cart, onTrackEvent, mode, onClose }: BarDr
           {hasItems && <p className="flex justify-between gap-3 text-sm font-semibold">
             <span>Pre-order subtotal</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
           </p>}
-          {whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')}
+          {whatsappUrl ? <WhatsAppOrderLink href={whatsappUrl} cart={cart} onTrackEvent={onTrackEvent}
             className="flex min-h-12 items-center justify-center gap-2 rounded-md bg-[var(--bar-accent)] px-3 text-sm font-semibold text-[#121010] hover:bg-[#E0B875] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--bar-accent)]">
             <MessageCircle size={17} aria-hidden="true" /> {hasItems ? 'Send Pre-Order on WhatsApp' : 'Reserve a Table on WhatsApp'}
-          </a> : <p className="text-sm text-[#BFAFA2]">WhatsApp reservations are unavailable.</p>}
+          </WhatsAppOrderLink> : <p className="text-sm text-[#BFAFA2]">WhatsApp reservations are unavailable.</p>}
         </div>
       }>
         {hasItems && (
