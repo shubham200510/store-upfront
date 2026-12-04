@@ -8,7 +8,7 @@ import { VerificationFailure } from '@/components/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/components/auth/authFields';
 import { useAuthAction } from '@/components/auth/useAuthAction';
 import { useAuth } from '@/context/AuthContext';
-import { authClient, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect } from '@/lib/clientAuth';
+import { authClient, authErrorMessage, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect } from '@/lib/clientAuth';
 import { supabase } from '@/lib/supabase';
 
 export default function SignupPage() {
@@ -17,7 +17,6 @@ export default function SignupPage() {
   const redirect = safeAuthRedirect(params.get('redirect'));
   const login = `/login?redirect=${encodeURIComponent(redirect)}`;
   const [emailSent, setEmailSent] = useState(false);
-  const [signupComplete, setSignupComplete] = useState(false);
   const { pending, error, run } = useAuthAction();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -35,18 +34,15 @@ export default function SignupPage() {
         email, password,
         options: { data: { full_name, phone, email }, emailRedirectTo: window.location.origin + redirect },
       });
-      if (signupError) throw new Error(signupError.status === 429
-        ? 'Please wait before requesting another signup email.'
-        : 'We couldn’t create the account. Check your details or sign in if you already registered.');
-      if (data.session) setSignupComplete(true);
-      else setEmailSent(true);
+      if (signupError) throw new Error(authErrorMessage(signupError));
+      if (!data.user) throw new Error('Signup did not return an account. Please try again.');
+      if (!data.session) setEmailSent(true);
     }, 'Signup failed. Try again.');
   }
 
   if (auth.loading) return <SessionSpinner />;
   if (auth.recovery) return <Navigate to="/reset-password" replace />;
   if (auth.verificationError) return <VerificationFailure />;
-  if (signupComplete) return <Navigate to="/manage" replace />;
   if (auth.user) return <Navigate to={redirect} replace />;
 
   if (emailSent) {

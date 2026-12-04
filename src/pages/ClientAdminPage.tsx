@@ -104,7 +104,7 @@ function OwnerDashboard({ userId }: { userId: string }) {
       )}
       {setupError && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-300 bg-white p-3">
-          <p role="alert" className="text-sm text-stone-700">We couldn’t check your account setup and storefront assignments.</p>
+          <p role="alert" className="text-sm text-stone-700">{setupError}</p>
           <button type="button" className={buttonClass} onClick={retryAccount}>Retry account setup</button>
         </div>
       )}
@@ -115,7 +115,7 @@ function OwnerDashboard({ userId }: { userId: string }) {
         </div>
       )}
       {!businesses && !error && <p role="status">Loading your business…</p>}
-      {businesses?.length === 0 && <StoreActivationCard />}
+      {!setupError && businesses?.length === 0 && <StoreActivationCard />}
       {business && <OwnerWorkspace key={business.id} business={business} />}
     </main>
   );

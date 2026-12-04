@@ -16,7 +16,7 @@ interface Account {
   user: User | null;
   profile: ClientProfile | null;
   verificationError: boolean;
-  setupError: boolean;
+  setupError: string;
 }
 
 interface AuthContextValue {
@@ -27,7 +27,7 @@ interface AuthContextValue {
   recovery: boolean;
   isSuperAdmin: boolean;
   verificationError: boolean;
-  setupError: boolean;
+  setupError: string;
   retryAccount: () => void;
   signOut: () => Promise<void>;
 }
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: verified, error: verifyError } = await client.auth.getUser();
       if (!current) return;
       if (verifyError || !verified.user || verified.user.id !== userId) {
-        setAccount({ key, user: null, profile: null, verificationError: Boolean(verifyError), setupError: false });
+        setAccount({ key, user: null, profile: null, verificationError: true, setupError: '' });
         return;
       }
 
@@ -76,12 +76,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         client.rpc('claim_matching_business'),
       ]);
       if (current) {
-        setAccount({ key, user: verified.user, profile: profile.data, verificationError: false, setupError: Boolean(profile.error || claim.error) });
+        let setupError = '';
+        if (profile.error) setupError = `Could not read your account profile (${profile.error.code || 'connection error'}).`;
+        else if (!profile.data) setupError = 'Your account profile is missing or you do not have access to it.';
+        else if (claim.error) setupError = `Could not check your storefront assignments (${claim.error.code || 'connection error'}).`;
+        setAccount({ key, user: verified.user, profile: profile.data, verificationError: false, setupError });
       }
     }
 
     void loadAccount().catch(() => {
-      if (current) setAccount({ key, user: null, profile: null, verificationError: true, setupError: false });
+      if (current) setAccount({ key, user: null, profile: null, verificationError: true, setupError: '' });
     });
     return () => { current = false; };
   }, [key, userId]);
@@ -96,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     recovery: auth.recovery,
     isSuperAdmin: user?.app_metadata?.role === 'super_admin',
     verificationError: active?.verificationError ?? false,
-    setupError: active?.setupError ?? false,
+    setupError: active?.setupError ?? '',
     retryAccount: () => setRevision(value => value + 1),
     signOut: async () => {
       const { error } = await authClient().auth.signOut({ scope: 'local' });
