@@ -43,11 +43,12 @@ const fetchWithAnalyticsKeepalive: typeof fetch = (input, init) => {
   return fetch(input, init);
 };
 
-function initializeSupabase() {
+function initializeSupabase(publicReads = false) {
   if (!isSupabaseConfigured) return null;
 
   try {
     return createClient<Database>(supabaseUrl, supabaseAnonKey, {
+      ...(publicReads ? { accessToken: async () => null } : {}),
       auth: { flowType: 'pkce' },
       global: { fetch: fetchWithAnalyticsKeepalive },
     });
@@ -57,3 +58,5 @@ function initializeSupabase() {
 }
 
 export const supabase = initializeSupabase();
+// Published catalog queries use the guest role even while an owner session is renewing.
+export const publicCatalog = initializeSupabase(true);

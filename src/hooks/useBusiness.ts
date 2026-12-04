@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, publicCatalog, supabase } from '@/lib/supabase';
 import type { AnalyticsEventType, Business, BusinessStorefrontData, Item } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
@@ -17,8 +17,8 @@ async function getDemoStorefront(slug: string): Promise<BusinessStorefrontData |
 }
 
 function getClient() {
-  if (!supabase) throw new Error('The storefront connection is misconfigured.');
-  return supabase;
+  if (!publicCatalog) throw new Error('The storefront connection is misconfigured.');
+  return publicCatalog;
 }
 
 export async function resolveActiveBusiness(slug: string, signal: AbortSignal): Promise<Business | null> {
@@ -107,6 +107,10 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     if (!slug) return;
 
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setResolved({ slug, state: { status: 'error', data: null, errorMessage: 'The store took too long to respond. Reload to try again.' } });
+    }, 10000);
     void loadStorefront(slug, controller.signal).then(
       (data) => {
         if (controller.signal.aborted) return;
@@ -117,9 +121,12 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
         const errorMessage = error instanceof Error ? error.message : 'Unable to load this storefront.';
         setResolved({ slug, state: { status: 'error', data: null, errorMessage } });
       },
-    );
+    ).finally(() => window.clearTimeout(timeout));
 
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [slug]);
 
   const trackEvent = useCallback<TrackEventFn>((eventType) => {

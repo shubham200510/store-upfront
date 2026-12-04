@@ -46,7 +46,7 @@ export default function StorefrontPage() {
       <h1 className="text-2xl font-semibold">
         {status === 'not_found' ? '404 — Storefront not found' : 'Storefront unavailable'}
       </h1>
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      {errorMessage && <><p role="alert">{errorMessage}</p><button className="underline" onClick={() => window.location.reload()}>Retry</button></>}
       <Link className="inline-block underline underline-offset-4" to="/">Back to home</Link>
     </main>
   );

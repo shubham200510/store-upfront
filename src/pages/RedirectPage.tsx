@@ -36,6 +36,10 @@ function BusinessRedirect({ slug, type }: { slug: string; type: 'menu' | 'review
 
   useEffect(() => {
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setFailure('The store took too long to respond. Reload to try again.');
+    }, 10000);
 
     async function redirect() {
       try {
@@ -60,8 +64,11 @@ function BusinessRedirect({ slug, type }: { slug: string; type: 'menu' | 'review
       }
     }
 
-    void redirect();
-    return () => controller.abort();
+    void redirect().finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [slug, type, navigate]);
 
   if (failure) return <RedirectMessage message={failure} />;

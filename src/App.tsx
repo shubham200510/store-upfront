@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SessionSpinner } from '@/components/auth/AuthLayout';
+import { PageLoadStatus } from '@/components/shared/PageLoadStatus';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AuthProvider } from '@/context/AuthContext';
 import RedirectPage from '@/pages/RedirectPage';
@@ -18,7 +19,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<Suspense fallback={<p role="status">Loading storefronts…</p>}><HomePage /></Suspense>} />
+          <Route path="/" element={<Suspense fallback={<PageLoadStatus><p role="status">Loading storefronts…</p></PageLoadStatus>}><HomePage /></Suspense>} />
           <Route path="/login" element={<Suspense fallback={<SessionSpinner />}><LoginPage /></Suspense>} />
           <Route path="/signup" element={<Suspense fallback={<SessionSpinner />}><SignupPage /></Suspense>} />
           <Route path="/reset-password" element={<Suspense fallback={<SessionSpinner />}><ResetPasswordPage /></Suspense>} />
