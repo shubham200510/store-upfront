@@ -1,3 +1,4 @@
+import { createAuthStorage } from './authStorage';
 import { createClient } from '@supabase/supabase-js';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
 import type { AnalyticsEvent, Business, BusinessStorefrontData, GalleryOffer, Item, Section, StoreOrder } from '@/types/business';
@@ -56,7 +57,12 @@ function initializeSupabase() {
 
   try {
     return createClient<Database>(supabaseUrl, supabaseAnonKey, {
-      auth: { flowType: 'pkce' },
+      auth: {
+        ...createAuthStorage(supabaseUrl),
+        flowType: 'pkce',
+        autoRefreshToken: true,
+        detectSessionInUrl: ['/manage', '/super-admin', '/reset-password'].includes(window.location.pathname),
+      },
       global: { fetch: fetchSupabase },
     });
   } catch {

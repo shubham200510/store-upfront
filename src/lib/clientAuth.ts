@@ -20,7 +20,7 @@ export function safeAuthRedirect(value: string | null): string {
     const destination = new URL(value, origin);
     if (value.startsWith('/') && destination.origin === origin
       && ['/manage', '/super-admin'].includes(destination.pathname)) {
-      return destination.pathname + destination.search + destination.hash;
+      return destination.pathname;
     }
   } catch {
     // Fall through to the owner panel.
@@ -53,7 +53,7 @@ export async function signInByPhone(phone: string, password: string): Promise<vo
 
 export async function openGoogleSignIn(redirect: string): Promise<void> {
   const { error } = await authClient().auth.signInWithOAuth({
-    provider: 'google', options: { redirectTo: window.location.origin + redirect },
+    provider: 'google', options: { redirectTo: window.location.origin + safeAuthRedirect(redirect) },
   });
   if (error) throw error;
 }
