@@ -90,7 +90,6 @@ export async function recordBusinessEvent(businessId: string, eventType: Analyti
     const { error } = await supabase.from('analytics_events').insert({
       business_id: businessId,
       event_type: eventType,
-      referrer: typeof document === 'undefined' ? null : document.referrer || null,
     });
     if (error) console.warn('Could not record the storefront event.', error.message);
   } catch (error) {
