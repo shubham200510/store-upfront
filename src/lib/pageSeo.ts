@@ -1,4 +1,3 @@
-import { pricingPlans } from '../config/pricing.ts';
 import { BUSINESS_CATEGORY_LABELS } from '../types/business.ts';
 import type { Business } from '../types/business.ts';
 import { getStorefrontUrl } from './qr.ts';
@@ -36,12 +35,6 @@ export const homeSeo: PageSeo = {
     url: SITE_ORIGIN + '/',
     description: homeDescription,
     image: shareImage,
-    offers: {
-      '@type': 'Offer',
-      price: pricingPlans[0].prices.monthly.amount,
-      priceCurrency: 'INR',
-      url: SITE_ORIGIN + '/#pricing',
-    },
   },
 };
 
