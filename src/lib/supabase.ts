@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
-import type { AnalyticsEvent, Business, GalleryOffer, Item, Section } from '@/types/business';
+import type { AnalyticsEvent, Business, GalleryOffer, Item, Section, StoreOrder } from '@/types/business';
 
 type Table<Row, RequiredOnInsert extends keyof Row> = {
   Row: { [Column in keyof Row]: Row[Column] };
@@ -12,6 +12,7 @@ type Table<Row, RequiredOnInsert extends keyof Row> = {
 type Database = {
   public: {
     Tables: {
+      orders: Table<StoreOrder, 'business_id'>;
       businesses: Table<Business, 'slug' | 'name' | 'category' | 'whatsapp_number'>;
       sections: Table<Section, 'business_id' | 'title'>;
       items: Table<Item, 'business_id' | 'section_id' | 'name' | 'price'>;
@@ -22,6 +23,7 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      submit_store_order: { Args: { p_business_id: string; p_request_id: string; p_lines: Array<{ item_id: string; variant_id: string | null; quantity: number; expected_price: number }> }; Returns: string };
       claim_matching_business: { Args: Record<string, never>; Returns: number };
       set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
     };
@@ -34,6 +36,8 @@ const supabaseUrl = typeof url === 'string' ? url.trim() : '';
 const supabaseAnonKey = typeof anonKey === 'string' ? anonKey.trim() : '';
 
 export const isSupabaseConfigured: boolean = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const isDemoMode = !isSupabaseConfigured && import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO === 'true';
 
 const fetchWithAnalyticsKeepalive: typeof fetch = (input, init) => {
   const requestUrl = input instanceof Request ? input.url : input;

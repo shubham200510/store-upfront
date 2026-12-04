@@ -126,10 +126,19 @@ export interface Item {
   is_veg: boolean | null;
   is_bestseller: boolean;
   in_stock: boolean;
+  stock_quantity?: number | null;
   metadata: ItemMetadata;
   sort_order: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface StoreOrder {
+  id: string;
+  business_id: string;
+  total: number;
+  currency: 'INR';
+  created_at: string;
 }
 
 export interface GalleryOffer {

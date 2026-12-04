@@ -32,6 +32,12 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
         throw new Error('Enter an item name and a valid price with up to two decimal places.');
       }
 
+      const stockInput = formText(form, 'stock_quantity');
+      const stockQuantity = stockInput ? Number(stockInput) : null;
+      if (stockQuantity !== null && (!Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 2147483647)) {
+        throw new Error('Enter a whole, nonnegative stock quantity.');
+      }
+      const stock = stockQuantity === (item?.stock_quantity ?? null) ? {} : { stock_quantity: stockQuantity };
       const diet = formText(form, 'is_veg');
       const fields = {
         business_id: section.business_id,
@@ -44,9 +50,10 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
         is_veg: diet === 'veg' ? true : diet === 'non_veg' ? false : null,
         is_bestseller: form.has('is_bestseller'),
         in_stock: form.has('in_stock'),
+        ...stock,
         sort_order: item?.sort_order ?? sortOrder,
       };
-      onSaved(await upsertItem(item ? { ...fields, id: item.id } : fields));
+      onSaved(await upsertItem(item ? { ...fields, id: item.id } : fields, item?.stock_quantity ?? null));
     } catch (failure) {
       setError(errorText(failure));
     } finally {
@@ -71,6 +78,11 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
             Price (₹)
             <input name="price" type="number" inputMode="decimal" step="0.01" min="0" max="99999999.99"
               defaultValue={item?.price} required className={fieldClass} />
+          </label>
+          <label className="grid gap-1">
+            Stock quantity (leave blank for uncounted stock)
+            <input name="stock_quantity" type="number" min="0" max="2147483647" step="1"
+              defaultValue={item?.stock_quantity ?? ''} className={fieldClass} />
           </label>
           <label className="grid gap-1">
             Unit label

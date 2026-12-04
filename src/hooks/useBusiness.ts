@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { isDemoMode, supabase } from '@/lib/supabase';
 import type { AnalyticsEventType, Business, BusinessStorefrontData, Item } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
@@ -22,7 +22,7 @@ function getClient() {
 }
 
 export async function resolveActiveBusiness(slug: string, signal: AbortSignal): Promise<Business | null> {
-  if (!isSupabaseConfigured) {
+  if (isDemoMode) {
     const demo = await getDemoStorefront(slug);
     return demo?.business.is_active ? demo.business : null;
   }
@@ -40,7 +40,7 @@ export async function resolveActiveBusiness(slug: string, signal: AbortSignal): 
 }
 
 async function loadStorefront(slug: string, signal: AbortSignal): Promise<BusinessStorefrontData | null> {
-  if (!isSupabaseConfigured) {
+  if (isDemoMode) {
     const demo = await getDemoStorefront(slug);
     return demo?.business.is_active ? demo : null;
   }
@@ -63,7 +63,8 @@ async function loadStorefront(slug: string, signal: AbortSignal): Promise<Busine
   }
 
   const itemsBySection = new Map<string, Item[]>();
-  for (const item of items.data) {
+  for (const row of items.data) {
+    const item = row.stock_quantity === 0 ? { ...row, in_stock: false } : row;
     const sectionItems = itemsBySection.get(item.section_id);
     if (sectionItems) {
       sectionItems.push(item);
