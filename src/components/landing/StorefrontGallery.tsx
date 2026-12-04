@@ -16,6 +16,7 @@ export function StorefrontGallery() {
       name: demo.business.name,
       line: demo.feature,
       href: '/' + demo.business.slug,
+      photo: '/landing/categories/' + demo.business.slug + '.webp',
     }));
   return (
     <>
@@ -40,15 +41,26 @@ export function StorefrontGallery() {
           <div className="sg">
             {shown.map((c) => (
               <div key={c.href} className="cd">
-                <div className="top">
-                  <span className="pill">{c.cat}</span>
-                  <i className="dot"></i>
+                <img
+                  className="category-cover"
+                  src={c.photo}
+                  alt=""
+                  width={720}
+                  height={405}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="category-details">
+                  <div className="top">
+                    <span className="pill">{c.cat}</span>
+                    <i className="dot"></i>
+                  </div>
+                  <h3>{c.name}</h3>
+                  <p>{c.line}</p>
+                  <a className="vs" href={c.href}>
+                    View Store ↗
+                  </a>
                 </div>
-                <h3>{c.name}</h3>
-                <p>{c.line}</p>
-                <a className="vs" href={c.href}>
-                  View Store ↗
-                </a>
               </div>
             ))}
           </div>
