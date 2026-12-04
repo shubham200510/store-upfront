@@ -2,6 +2,7 @@ import { Mail, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AGENCY_EMAIL, AGENCY_PHONE_DISPLAY, AGENCY_PHONE_HREF } from '@/config/agencyContact';
 import { BrandLogoMark } from './BrandLogoMark';
+import { PrivacyLinks } from '@/components/shared/PrivacyLinks';
 
 export function LandingFooter() {
   return (
@@ -18,6 +19,7 @@ export function LandingFooter() {
           <Link to="/manage" className="inline-flex min-h-11 items-center gap-2 rounded-sm hover:text-white hover:underline">Owner Login</Link>
           <Link to="/super-admin" className="inline-flex min-h-11 items-center gap-2 rounded-sm hover:text-white hover:underline">Super Admin</Link>
         </nav>
+        <div className="text-slate-200 sm:col-span-2"><PrivacyLinks /></div>
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pollWhileVisible } from '@/lib/pollWhileVisible';
 import { normalizeCatalogMedia } from '@/lib/catalogMedia';
+import { analyticsChoice } from '@/lib/analyticsConsent';
 import { isDemoMode, supabase } from '@/lib/supabase';
 import type { AnalyticsEventType, Business, BusinessStorefrontData } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
@@ -43,7 +44,7 @@ async function loadStorefront(slug: string, signal: AbortSignal): Promise<Busine
 }
 
 export async function recordBusinessEvent(businessId: string, eventType: AnalyticsEventType): Promise<void> {
-  if (!supabase) return;
+  if (!supabase || analyticsChoice() !== 'accepted') return;
   try {
     const { error } = await supabase.from('analytics_events').insert({ business_id: businessId, event_type: eventType });
     if (error) console.warn('Could not record the storefront event.', error.message);
