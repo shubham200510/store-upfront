@@ -1,7 +1,17 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
 export const isGoogleAuthEnabled = import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'true';
+
+export function authErrorMessage(error: AuthError): string {
+  if (error.code === 'invalid_credentials') return 'The email and password do not match.';
+  if (error.code === 'email_not_confirmed') return 'Confirm your email, then sign in again.';
+  if (error.status === 429) return 'Too many attempts. Please wait before trying again.';
+  if (error.status === 0 || error.name === 'AuthRetryableFetchError') return 'Could not reach the sign-in service. Please try again.';
+  if (error.status && error.status >= 500) return 'The account service could not complete your request. Please try again.';
+  return error.message;
+}
 
 export function authClient() {
   if (!supabase) throw new Error('Account sign-in is temporarily unavailable.');

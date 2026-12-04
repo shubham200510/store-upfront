@@ -8,7 +8,7 @@ import { VerificationFailure } from '@/components/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/components/auth/authFields';
 import { useAuthAction } from '@/components/auth/useAuthAction';
 import { useAuth } from '@/context/AuthContext';
-import { authClient, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect, signInByPhone } from '@/lib/clientAuth';
+import { authClient, authErrorMessage, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect, signInByPhone } from '@/lib/clientAuth';
 import { supabase } from '@/lib/supabase';
 
 type LoginMethod = 'phone' | 'email';
@@ -17,7 +17,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const [params] = useSearchParams();
   const redirect = safeAuthRedirect(params.get('redirect'));
-  const [method, setMethod] = useState<LoginMethod>('phone');
+  const [method, setMethod] = useState<LoginMethod>('email');
   const [notice, setNotice] = useState('');
   const emailField = useRef<HTMLInputElement>(null);
   const { pending, error, setError, run } = useAuthAction();
@@ -38,7 +38,7 @@ export default function LoginPage() {
       const { error: signInError } = await authClient().auth.signInWithPassword({
         email: String(fields.get('email') ?? '').trim(), password,
       });
-      if (signInError) throw new Error('We couldn’t sign in. Check your email and password, and confirm your email if you just signed up.');
+      if (signInError) throw new Error(authErrorMessage(signInError));
     }, 'Sign-in failed. Try again.');
   }
 

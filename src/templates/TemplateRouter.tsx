@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { PageLoadStatus } from '@/components/shared/PageLoadStatus';
 import type { BusinessCategory } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 
@@ -49,7 +50,7 @@ export default function TemplateRouter(props: TemplateProps) {
 
   const Template = templates[key];
   return (
-    <Suspense fallback={<main role="status" className="mx-auto max-w-2xl px-6 py-12">Loading storefront…</main>}>
+    <Suspense fallback={<PageLoadStatus><main role="status" className="mx-auto max-w-2xl px-6 py-12">Loading storefront…</main></PageLoadStatus>}>
       <Template {...props} />
     </Suspense>
   );

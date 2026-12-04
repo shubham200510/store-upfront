@@ -1,33 +1,32 @@
-import { CapabilityMarquee } from '@/components/landing/CapabilityMarquee';
-import { CategoryShowcaseGrid } from '@/components/landing/CategoryShowcaseGrid';
-import { FloatingContactDock } from '@/components/landing/FloatingContactDock';
-import { InteractiveHeroSection } from '@/components/landing/InteractiveHeroSection';
-import { LandingFooter } from '@/components/landing/LandingFooter';
-import { LandingNavbar } from '@/components/landing/LandingNavbar';
-import { ScrollProgressBar } from '@/components/landing/MotionPrimitives';
-import { PricingAndCtaSection } from '@/components/landing/PricingAndCtaSection';
-import { WhyNotJustMapsSection } from '@/components/landing/WhyNotJustMapsSection';
-import '@/components/landing/landingVisuals.css';
+import { LandingHero } from '@/components/landing/LandingHero';
+import { OrderWalkthrough } from '@/components/landing/OrderWalkthrough';
+import { IndustryShowcase } from '@/components/landing/IndustryShowcase';
+import { Features } from '@/components/landing/Features';
+import { StorefrontGallery } from '@/components/landing/StorefrontGallery';
+import { LandingFaq } from '@/components/landing/LandingFaq';
+import { LandingContact } from '@/components/landing/LandingContact';
+import { PremiumFooter } from '@/components/landing/PremiumFooter';
+import '@/components/landing/premium-home.css';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { homeSeo } from '@/lib/pageSeo';
 
 export default function HomePage() {
   usePageSeo(homeSeo);
-
   return (
-    <div className="landing-page min-h-dvh">
-      <ScrollProgressBar />
-      <a href="#main-content" className="sr-only z-50 rounded-md bg-white px-3 py-2 text-sm font-semibold focus:not-sr-only focus:absolute focus:left-4 focus:top-2">Skip to content</a>
-      <LandingNavbar />
-      <main id="main-content">
-        <InteractiveHeroSection />
-        <CapabilityMarquee />
-        <WhyNotJustMapsSection />
-        <CategoryShowcaseGrid />
-        <PricingAndCtaSection />
+    <div className="premium-home">
+      <a href="#top" className="sr-only focus:not-sr-only">
+        Skip to content
+      </a>
+      <LandingHero />
+      <main>
+        <OrderWalkthrough />
+        <IndustryShowcase />
+        <Features />
+        <StorefrontGallery />
+        <LandingFaq />
+        <LandingContact />
       </main>
-      <LandingFooter />
-      <FloatingContactDock />
+      <PremiumFooter />
     </div>
   );
 }

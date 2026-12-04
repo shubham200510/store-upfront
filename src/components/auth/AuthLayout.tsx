@@ -2,6 +2,7 @@ import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandLogoMark } from '@/components/landing/BrandLogoMark';
+import { PageLoadStatus } from '@/components/shared/PageLoadStatus';
 
 export function AuthLayout({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
@@ -23,10 +24,12 @@ export function AuthLayout({ title, description, children }: { title: string; de
 
 export function SessionSpinner() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#F6F7F9] p-5">
-      <p role="status" className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800">
-        <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden="true" /> Checking your session…
-      </p>
-    </main>
+    <PageLoadStatus>
+      <main className="grid min-h-dvh place-items-center bg-[#F6F7F9] p-5">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800">
+          <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden="true" /> Checking your session…
+        </p>
+      </main>
+    </PageLoadStatus>
   );
 }
