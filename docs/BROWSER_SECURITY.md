@@ -1,6 +1,6 @@
 # Storefront browser policy
 
-Vercel applies the headers in `vercel.ts` to all paths. The existing script, framing, form and base restrictions always enforce. The expanded policy defaults to report-only. Set `STOREFRONT_CSP_MODE=enforce` on an isolated preview to exercise enforcement before promotion. Both modes derive the HTTPS API origin from the deployment's `VITE_SUPABASE_URL`. Inspect CSP violations in browser DevTools. Reports stay in the browser.
+Vercel applies the headers in `vercel.json` to all paths. The connection policy names the storefront project's public API origin. For a separate staging project, set its public URL in both the preview policy and `VITE_SUPABASE_URL`. The existing script and navigation restrictions stay active during report-only trials. Inspect CSP violations in browser DevTools. Reports stay in the browser.
 
 | Integration | When and what it receives |
 | --- | --- |
