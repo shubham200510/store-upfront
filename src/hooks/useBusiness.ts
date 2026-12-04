@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pollWhileVisible } from '@/lib/pollWhileVisible';
+import { normalizeCatalogMedia } from '@/lib/catalogMedia';
 import { isDemoMode, supabase } from '@/lib/supabase';
 import type { AnalyticsEventType, Business, BusinessStorefrontData } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
@@ -68,7 +69,7 @@ export function useBusiness(slug: string | undefined) {
       if (signal.aborted) return;
       const snapshot = JSON.stringify(data);
       if (snapshot !== lastSnapshot) {
-        lastData = data;
+        lastData = data && normalizeCatalogMedia(data);
         lastSnapshot = snapshot;
       }
       const currentData = lastData;
