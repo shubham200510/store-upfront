@@ -1,22 +1,23 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { isDemoMode, supabase } from '@/lib/supabase';
-import type { CartItem, TrackEventFn } from '@/types/template';
+import type { StorefrontCart, TrackEventFn } from '@/types/template';
 
 interface Props {
   href: string;
-  items: readonly CartItem[];
+  cart: StorefrontCart;
   className: string;
   onTrackEvent: TrackEventFn;
   children: ReactNode;
 }
 
-export function WhatsAppOrderLink({ href, items, className, onTrackEvent, children }: Props) {
+export function WhatsAppOrderLink({ href, cart, className, onTrackEvent, children }: Props) {
+  const { items, changes, acceptChanges, catalogUnavailable, refreshCatalog } = cart;
   const pending = useRef(false);
   const requestIds = useRef(new Map<string, string>());
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ basket: string; id: string }>();
-  const [failure, setFailure] = useState<{ basket: string; message: string }>();
+  const [failure, setFailure] = useState<{ basket: string; message: string; retry?: boolean }>();
   const businessId = items[0]?.item.business_id;
   const lines = items.map(({ item, selectedVariant, quantity, unitPrice }) => ({
     item_id: item.id,
@@ -27,8 +28,11 @@ export function WhatsAppOrderLink({ href, items, className, onTrackEvent, childr
   const basket = JSON.stringify([businessId, lines]);
   const saved = receipt?.basket === basket ? receipt.id : null;
 
+  const retry = failure?.basket === basket && failure.retry;
+  const needsReview = changes.length > 0;
+
   async function submit() {
-    if (pending.current) return;
+    if (pending.current || catalogUnavailable || (needsReview && !retry)) return;
     if (!supabase || !businessId) {
       setFailure({ basket, message: 'Ordering is temporarily unavailable.' });
       return;
@@ -43,12 +47,14 @@ export function WhatsAppOrderLink({ href, items, className, onTrackEvent, childr
         p_business_id: businessId, p_request_id: id, p_lines: lines,
       });
       if (error || !data) {
-        setFailure({ basket, message: error?.code === 'P0001' ? error.message : 'Could not save your order. Please retry.' });
+        const changed = error?.code === 'P0001';
+        setFailure({ basket, message: changed ? error.message : 'Could not confirm your order was saved. Retry this request.', retry: !changed });
+        if (changed) refreshCatalog();
         return;
       }
       setReceipt({ basket, id: data });
     } catch {
-      setFailure({ basket, message: 'Could not save your order. Please retry.' });
+      setFailure({ basket, message: 'Could not confirm your order was saved. Retry this request.', retry: true });
     } finally {
       pending.current = false;
       setBusy(false);
@@ -69,9 +75,18 @@ export function WhatsAppOrderLink({ href, items, className, onTrackEvent, childr
 
   return (
     <>
-      <button type="button" disabled={busy} onClick={() => void submit()} className={className}>
-        {busy ? 'Saving order…' : 'Save order'}
-      </button>
+      {needsReview && <div role="status" className="space-y-2 text-sm">
+        <p>Review the changes to your cart.</p>
+        <ul className="list-disc pl-5">{changes.map((change, index) => <li key={index}>{change}</li>)}</ul>
+        {!retry && <button type="button" disabled={busy || catalogUnavailable} onClick={acceptChanges} className={className}>Update cart</button>}
+      </div>}
+      {catalogUnavailable && <p role="status" className="text-sm">
+        Ordering will resume when current prices and stock are available.{' '}
+        <button type="button" className="underline" onClick={refreshCatalog}>Retry catalog</button>
+      </p>}
+      {(!needsReview || retry) && <button type="button" disabled={busy || catalogUnavailable} onClick={() => void submit()} className={className}>
+        {busy ? 'Saving order…' : retry ? 'Retry order' : 'Save order'}
+      </button>}
       {failure?.basket === basket && <p role="alert" className="text-sm">{failure.message}</p>}
     </>
   );

@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
-import type { AnalyticsEvent, Business, GalleryOffer, Item, Section, StoreOrder } from '@/types/business';
+import type { AnalyticsEvent, Business, BusinessStorefrontData, GalleryOffer, Item, Section, StoreOrder } from '@/types/business';
 
 type Table<Row, RequiredOnInsert extends keyof Row> = {
   Row: { [Column in keyof Row]: Row[Column] };
@@ -23,6 +23,8 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_recent_store_orders: { Args: { p_business_id: string }; Returns: StoreOrder[] };
+      get_storefront_snapshot: { Args: { p_slug: string }; Returns: BusinessStorefrontData | null };
       submit_store_order: { Args: { p_business_id: string; p_request_id: string; p_lines: Array<{ item_id: string; variant_id: string | null; quantity: number; expected_price: number }> }; Returns: string };
       claim_matching_business: { Args: Record<string, never>; Returns: number };
       set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
@@ -39,11 +41,13 @@ export const isSupabaseConfigured: boolean = Boolean(supabaseUrl && supabaseAnon
 
 export const isDemoMode = !isSupabaseConfigured && import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO === 'true';
 
-const fetchWithAnalyticsKeepalive: typeof fetch = (input, init) => {
+const fetchSupabase: typeof fetch = (input, init) => {
   const requestUrl = input instanceof Request ? input.url : input;
-  if (init?.method === 'POST' && new URL(requestUrl).pathname.endsWith('/rest/v1/analytics_events')) {
+  const pathname = new URL(requestUrl).pathname;
+  if (init?.method === 'POST' && pathname.endsWith('/rest/v1/analytics_events')) {
     return fetch(input, { ...init, keepalive: true });
   }
+  if (pathname.startsWith('/rest/v1/')) return fetch(input, { ...init, cache: 'no-store' });
   return fetch(input, init);
 };
 
@@ -53,7 +57,7 @@ function initializeSupabase() {
   try {
     return createClient<Database>(supabaseUrl, supabaseAnonKey, {
       auth: { flowType: 'pkce' },
-      global: { fetch: fetchWithAnalyticsKeepalive },
+      global: { fetch: fetchSupabase },
     });
   } catch {
     return null;

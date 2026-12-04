@@ -42,7 +42,7 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
             <span className="tabular-nums">{formatINR(cart.subtotal)}</span>
           </div>
           {orderUrl ? (
-            <WhatsAppOrderLink href={orderUrl} items={cart.items} onTrackEvent={onTrackEvent}
+            <WhatsAppOrderLink href={orderUrl} cart={cart} onTrackEvent={onTrackEvent}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#30201B] px-3 text-center text-sm font-semibold text-white hover:bg-[#51352A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#734124]"
             >
               <MessageCircle size={18} aria-hidden="true" /> Send Order on WhatsApp

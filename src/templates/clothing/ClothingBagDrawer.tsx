@@ -38,7 +38,7 @@ export function ClothingBagDrawer({ business, cart, onTrackEvent, isOpen, onClos
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Your bag" footer={cart.items.length > 0 ? (
       <div className="space-y-3">
         <div className="flex justify-between gap-3 text-sm font-semibold"><span>Subtotal</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span></div>
-        {orderUrl ? <WhatsAppOrderLink href={orderUrl} items={cart.items} onTrackEvent={onTrackEvent}
+        {orderUrl ? <WhatsAppOrderLink href={orderUrl} cart={cart} onTrackEvent={onTrackEvent}
           className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#392A21] px-3 text-sm font-semibold text-white hover:bg-[#593D2F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <MessageCircle size={17} aria-hidden="true" /> Send Order / Reserve on WhatsApp
         </WhatsAppOrderLink> : <p className="text-sm text-stone-600">WhatsApp ordering is unavailable.</p>}

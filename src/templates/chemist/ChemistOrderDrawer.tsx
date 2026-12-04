@@ -47,7 +47,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
         {hasItems && <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>{attachPrescription ? 'OTC subtotal' : 'Subtotal'}</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>}
-        {whatsappUrl ? <WhatsAppOrderLink href={whatsappUrl} items={cart.items} onTrackEvent={onTrackEvent} className={action}>
+        {whatsappUrl ? <WhatsAppOrderLink href={whatsappUrl} cart={cart} onTrackEvent={onTrackEvent} className={action}>
           <MessageCircle size={17} aria-hidden="true" /> Continue on WhatsApp
         </WhatsAppOrderLink> : phone ? <button type="button" disabled className={action}>Continue on WhatsApp</button>
           : <p className="text-sm text-slate-600">WhatsApp ordering is unavailable.</p>}

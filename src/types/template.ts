@@ -20,10 +20,17 @@ export interface CartActions {
   clearCart(): void;
 }
 
+export interface StorefrontCart extends CartState, CartActions {
+  changes: string[];
+  acceptChanges(): void;
+  refreshCatalog(): void;
+  catalogUnavailable: boolean;
+}
+
 export type TrackEventFn = (eventType: AnalyticsEventType) => void;
 
 export interface TemplateProps {
   data: BusinessStorefrontData;
-  cart: CartState & CartActions;
+  cart: StorefrontCart;
   onTrackEvent: TrackEventFn;
 }

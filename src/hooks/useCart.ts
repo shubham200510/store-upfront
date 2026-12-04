@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { CartActions, CartItem, CartState } from '@/types/template';
+import { reviewCart } from '@/lib/cartReview';
+import type { BusinessStorefrontData } from '@/types/business';
+import type { CartActions, CartItem } from '@/types/template';
 
 function matchesLine(line: CartItem, itemId: string, variantId?: string): boolean {
   return line.item.id === itemId && line.selectedVariant?.id === variantId;
 }
 
-export function useCart(): CartState & CartActions {
+export function useCart(catalog: BusinessStorefrontData) {
   const [items, setItems] = useState<CartItem[]>([]);
 
   const addItem = useCallback<CartActions['addItem']>((item, selectedVariant, quantity = 1) => {
@@ -51,5 +53,8 @@ export function useCart(): CartState & CartActions {
     return { subtotal: subtotalInPaise / 100, totalItems: count };
   }, [items]);
 
-  return { items, subtotal, totalItems, addItem, removeItem, updateQuantity, clearCart };
+  const { changes } = useMemo(() => reviewCart(items, catalog), [items, catalog]);
+  const acceptChanges = useCallback(() => setItems(current => reviewCart(current, catalog).items), [catalog]);
+
+  return { items, subtotal, totalItems, addItem, removeItem, updateQuantity, clearCart, changes, acceptChanges };
 }

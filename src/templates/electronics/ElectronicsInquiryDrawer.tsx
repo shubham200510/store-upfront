@@ -40,7 +40,7 @@ export function ElectronicsInquiryDrawer({ business, cart, onTrackEvent, isOpen,
         <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>Subtotal</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>
-        {orderUrl ? <WhatsAppOrderLink href={orderUrl} items={cart.items} onTrackEvent={onTrackEvent}
+        {orderUrl ? <WhatsAppOrderLink href={orderUrl} cart={cart} onTrackEvent={onTrackEvent}
           className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <MessageCircle size={17} aria-hidden="true" /> Check Deal &amp; Stock on WhatsApp
         </WhatsAppOrderLink> : <p className="text-sm text-slate-600">WhatsApp inquiries are unavailable.</p>}
