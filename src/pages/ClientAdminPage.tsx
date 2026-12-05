@@ -4,6 +4,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { StoreActivationCard } from '@/components/admin/StoreActivationCard';
 import { useAuth } from '@/context/AuthContext';
 import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards';
+import { BusinessSettingsForm } from '@/components/admin/BusinessSettingsForm';
 import { CatalogEditor } from '@/components/admin/CatalogEditor';
 import { CopyLinkButton, QrStandeeModal } from '@/components/admin/QrStandeeModal';
 import { buttonClass, errorText, fieldClass, primaryClass } from '@/components/admin/adminUi';
@@ -14,6 +15,7 @@ import type { Business } from '@/types/business';
 
 const ownerTabs = [
   ['catalog', 'Catalog & Offers'],
+  ['settings', 'Settings'],
   ['stats', '30-Day Stats'],
   ['share', 'QR & Share'],
 ] as const;
@@ -33,7 +35,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
           {business.city ? ` · ${business.city}` : ''}
         </p>
       </div>
-      <div role="group" aria-label="Owner panel views" className="grid grid-cols-3 gap-1.5">
+      <div role="group" aria-label="Owner panel views" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {ownerTabs.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
             className={`${buttonClass} px-2 aria-pressed:border-stone-900 aria-pressed:bg-stone-900 aria-pressed:text-white`}>{label}</button>
@@ -54,9 +56,12 @@ function OwnerWorkspace({ business }: { business: Business }) {
         <>
           {loading && <p role="status">Loading workspace…</p>}
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-          {workspace && (tab === 'catalog'
-            ? <CatalogEditor workspace={workspace} onChange={updateWorkspace} />
-            : <AnalyticsSummaryCards summary={workspace.analyticsSummary} />)}
+          {workspace && tab === 'catalog' && <CatalogEditor workspace={workspace} onChange={updateWorkspace} />}
+          {workspace && tab === 'settings' && (
+            <BusinessSettingsForm key={workspace.business.id} business={workspace.business}
+              onSaved={(saved) => updateWorkspace((previous) => ({ ...previous, business: saved }))} />
+          )}
+          {workspace && tab === 'stats' && <AnalyticsSummaryCards summary={workspace.analyticsSummary} />}
         </>
       )}
       {showStandee && <QrStandeeModal business={workspace?.business ?? business} isOpen onClose={() => setShowStandee(false)} />}
