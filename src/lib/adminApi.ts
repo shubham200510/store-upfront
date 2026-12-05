@@ -1,5 +1,7 @@
 import { isSupabaseConfigured, supabase } from './supabase';
 import type { AnalyticsEventType, Business, BusinessStorefrontData, GalleryOffer, Item, Section } from '@/types/business';
+import type { OwnerSettings } from './businessSettings';
+import { slugProblem } from './reservedSlugs';
 
 export type AnalyticsSummary = Record<AnalyticsEventType | 'total', number>;
 
@@ -185,7 +187,8 @@ export async function fetchBusinessWorkspace(businessId: string): Promise<Busine
 }
 
 export async function upsertBusiness({ id, ...fields }: BusinessInput): Promise<Business> {
-  if (/^(?:super-admin|manage|r)$/.test(fields.slug)) throw new Error('Choose a slug that does not use a reserved route.');
+  const problem = slugProblem(fields.slug);
+  if (problem) throw new Error(problem);
 
   if (isSupabaseConfigured) {
     const table = client().from('businesses');
@@ -207,6 +210,14 @@ export async function upsertBusiness({ id, ...fields }: BusinessInput): Promise<
   };
   businesses.set(business.id, business);
   return business;
+}
+
+/** Owner-facing profile, hours and colour changes. Slug, category, status and owner are never sent. */
+export async function updateBusinessSettings(id: string, fields: OwnerSettings): Promise<Business> {
+  if (isSupabaseConfigured) {
+    return readResult(await client().from('businesses').update(fields).eq('id', id).select().single());
+  }
+  return demoPatch((await demo()).businesses, id, { ...fields, updated_at: new Date().toISOString() });
 }
 
 export async function toggleBusinessActive(id: string, isActive: boolean): Promise<Business> {

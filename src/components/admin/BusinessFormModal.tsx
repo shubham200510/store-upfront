@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { upsertBusiness } from '@/lib/adminApi';
 import { getGoogleReviewDestination } from '@/lib/qr';
+import { slugProblem } from '@/lib/reservedSlugs';
 import { normalizeIndianPhone } from '@/lib/whatsapp';
 import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business';
 import type { Business, BusinessCategory } from '@/types/business';
@@ -53,9 +54,9 @@ export function BusinessFormModal({ business, onClose, onSaved }: BusinessFormMo
       const businessSlug = formText(form, 'slug');
       const whatsapp = normalizeIndianPhone(formText(form, 'whatsapp_number'));
       const owner = formText(form, 'owner_user_id');
-      if (!businessName || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(businessSlug)) {
-        throw new Error('Enter a business name and a slug using lowercase letters, numbers, or hyphens.');
-      }
+      if (!businessName) throw new Error('Enter a business name.');
+      const slugError = slugProblem(businessSlug);
+      if (slugError) throw new Error(slugError);
       if (!/^\d{10,15}$/.test(whatsapp)) throw new Error('Enter a valid WhatsApp number.');
       if (owner && !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(owner)) {
         throw new Error('Enter the owner’s Supabase Auth user ID as a UUID.');
@@ -131,10 +132,11 @@ export function BusinessFormModal({ business, onClose, onSaved }: BusinessFormMo
               <input name={key} type="url" defaultValue={business?.[key] ?? ''} className={fieldClass} />
             </label>
           ))}
-          <label className="grid gap-1 sm:col-span-2">
-            Owner’s Supabase user ID (optional)
-            <input name="owner_user_id" defaultValue={business?.owner_user_id ?? ''} className={fieldClass} />
-          </label>
+          <details className="sm:col-span-2" open={Boolean(business?.owner_user_id)}>
+            <summary className="min-h-11 cursor-pointer py-2">Advanced: assign owner by Supabase user ID</summary>
+            <p className="pb-2 font-normal text-stone-700">Usually not needed. Invite the owner by email from the storefront page instead.</p>
+            <input name="owner_user_id" defaultValue={business?.owner_user_id ?? ''} aria-label="Owner Supabase user ID" className={fieldClass} />
+          </details>
           <label className="inline-flex min-h-11 items-center gap-2">
             <input name="is_active" type="checkbox" defaultChecked={business?.is_active ?? true} className="size-4 accent-stone-900" />
             Active storefront

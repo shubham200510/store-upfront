@@ -54,7 +54,9 @@ export interface ThemeConfig {
   body_font?: string;
 }
 
-type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+export const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
+export type Weekday = (typeof WEEKDAYS)[number];
 
 export interface DayHours {
   /** Local time in 24-hour HH:mm format. */
