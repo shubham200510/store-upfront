@@ -79,6 +79,7 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
         }}
       />
       <CatalogMediaEditor
+        businessId={business.id}
         entries={galleryOffers}
         busy={busy}
         onAdd={(fields) => mutate(async () => {

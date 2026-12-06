@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { GalleryOffer } from '@/types/business';
+import { ImageUploadField } from './ImageUploadField';
 import { buttonClass, errorText, fieldClass, formText, formUrl } from './adminUi';
 
 export interface NewMedia {
@@ -11,6 +12,7 @@ export interface NewMedia {
 }
 
 interface CatalogMediaEditorProps {
+  businessId: string;
   entries: readonly GalleryOffer[];
   busy: boolean;
   onAdd: (fields: NewMedia) => Promise<boolean>;
@@ -24,9 +26,10 @@ const mediaLabel = {
   before_after: 'Before and after',
 } satisfies Record<GalleryOffer['type'], string>;
 
-export function CatalogMediaEditor({ entries, busy, onAdd, onToggle, onDelete }: CatalogMediaEditorProps) {
+export function CatalogMediaEditor({ businessId, entries, busy, onAdd, onToggle, onDelete }: CatalogMediaEditorProps) {
   const [type, setType] = useState<NewMedia['type']>('offer_banner');
   const [validationError, setValidationError] = useState('');
+  const [formVersion, setFormVersion] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,9 +41,12 @@ export function CatalogMediaEditor({ entries, busy, onAdd, onToggle, onDelete }:
       const title = formText(values, 'title') || null;
       const subtitle = formText(values, 'subtitle') || null;
       const image_url = formUrl(values, 'image_url');
-      if (type === 'gallery_photo' && !image_url) throw new Error('Enter an image URL for the gallery photo.');
+      if (type === 'gallery_photo' && !image_url) throw new Error('Upload a photo or paste an image link for the gallery photo.');
       if (type === 'offer_banner' && !title && !subtitle && !image_url) throw new Error('Add a title, description, or image for the offer.');
-      if (await onAdd({ type, title, subtitle, image_url })) form.reset();
+      if (await onAdd({ type, title, subtitle, image_url })) {
+        form.reset();
+        setFormVersion((version) => version + 1);
+      }
     } catch (failure) {
       setValidationError(errorText(failure));
     }
@@ -59,7 +65,7 @@ export function CatalogMediaEditor({ entries, busy, onAdd, onToggle, onDelete }:
           </label>
           <label className="grid gap-1">Title<input name="title" className={fieldClass} /></label>
           <label className="grid gap-1">Description<input name="subtitle" className={fieldClass} /></label>
-          <label className="grid gap-1">Image URL<input type="url" name="image_url" required={type === 'gallery_photo'} className={fieldClass} /></label>
+          <ImageUploadField key={formVersion} name="image_url" label="Photo" kind="photo" businessId={businessId} required={type === 'gallery_photo'} />
           <button type="submit" className={`${buttonClass} justify-self-start`}>Add {type === 'gallery_photo' ? 'Gallery Photo' : 'Offer'}</button>
         </fieldset>
         {validationError && <p role="alert" className="mt-2 text-sm text-red-800">{validationError}</p>}

@@ -4,6 +4,7 @@ import { updateBusinessSettings } from '@/lib/adminApi';
 import { readOwnerSettings, settingsLimits } from '@/lib/businessSettings';
 import type { Business } from '@/types/business';
 import { HoursEditor } from './HoursEditor';
+import { ImageUploadField } from './ImageUploadField';
 import { ThemeColorFields } from './ThemeColorFields';
 import { errorText, fieldClass, primaryClass } from './adminUi';
 
@@ -25,8 +26,6 @@ const linkFields = [
   ['instagram_url', 'Instagram link'],
   ['google_maps_url', 'Google Maps link'],
   ['google_review_url', 'Google Review link'],
-  ['logo_url', 'Logo image link'],
-  ['cover_image_url', 'Cover image link'],
 ] as const;
 
 export function BusinessSettingsForm({ business, onSaved }: BusinessSettingsFormProps) {
@@ -72,6 +71,8 @@ export function BusinessSettingsForm({ business, onSaved }: BusinessSettingsForm
               <input name={key} type="url" inputMode="url" defaultValue={business[key] ?? ''} placeholder="https://" className={fieldClass} />
             </label>
           ))}
+          <ImageUploadField name="logo_url" label="Logo" kind="logo" businessId={business.id} defaultValue={business.logo_url} />
+          <ImageUploadField name="cover_image_url" label="Cover photo" kind="cover" businessId={business.id} defaultValue={business.cover_image_url} />
         </div>
         <HoursEditor timings={business.timings} />
         <ThemeColorFields business={business} />
