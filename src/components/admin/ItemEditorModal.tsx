@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { upsertItem } from '@/lib/adminApi';
 import type { Item, Section } from '@/types/business';
+import { ImageUploadField } from './ImageUploadField';
 import { buttonClass, errorText, fieldClass, formText, formUrl, primaryClass } from './adminUi';
 
 interface ItemEditorModalProps {
@@ -84,10 +85,7 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
               <option value="non_veg">Non-vegetarian</option>
             </select>
           </label>
-          <label className="grid gap-1">
-            Image URL
-            <input name="image_url" type="url" defaultValue={item?.image_url ?? ''} className={fieldClass} />
-          </label>
+          <ImageUploadField name="image_url" label="Item photo" kind="photo" businessId={section.business_id} defaultValue={item?.image_url} />
           <label className="inline-flex min-h-11 items-center gap-2">
             <input type="checkbox" name="is_bestseller" defaultChecked={item?.is_bestseller} className="size-4 accent-stone-900" />
             Bestseller
