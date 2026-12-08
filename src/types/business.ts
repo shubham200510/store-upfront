@@ -165,3 +165,121 @@ export interface BusinessStorefrontData {
   offers: GalleryOffer[];
   gallery: GalleryOffer[];
 }
+export interface BusinessStorefrontData {
+  business: Business;
+  sections: SectionWithItems[];
+  offers: GalleryOffer[];
+  gallery: GalleryOffer[];
+}
+
+export interface ItemAddon {
+  id: string;
+  business_id: string;
+  item_id: string;
+  name: string;
+  price: number;
+  is_active: boolean;
+  max_quantity: number;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Item {
+  addons?: ItemAddon[];
+}
+
+export type OrderStatus =
+  | 'pending_whatsapp'
+  | 'sent_to_whatsapp'
+  | 'confirmed'
+  | 'preparing'
+  | 'ready'
+  | 'completed'
+  | 'cancelled'
+  | 'expired';
+
+export interface Customer {
+  id: string;
+  business_id: string;
+  auth_user_id: string | null;
+  name: string;
+  phone: string;
+  whatsapp_number: string | null;
+  address: string | null;
+  created_at: string;
+  updated_at: string;
+  last_order_at: string | null;
+}
+
+export interface Order {
+  id: string;
+  business_id: string;
+  customer_id: string | null;
+  order_number: string;
+  request_id: string;
+  status: OrderStatus;
+  channel: string;
+  customer_name: string;
+  customer_phone: string;
+  delivery_address: string | null;
+  customer_note: string | null;
+  subtotal: number;
+  addon_total: number;
+  grand_total: number;
+  currency: string;
+  whatsapp_opened_at: string | null;
+  confirmed_at: string | null;
+  cancelled_at: string | null;
+  expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderLine {
+  id: string;
+  order_id: string;
+  item_id: string | null;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+  created_at: string;
+}
+
+export interface OrderLineAddon {
+  id: string;
+  order_line_id: string;
+  addon_id: string | null;
+  addon_name: string;
+  quantity: number;
+  unit_price: number;
+  total: number;
+  created_at: string;
+}
+
+export interface CreateWhatsappOrderPayload {
+  business_id: string;
+  customer_name: string;
+  customer_phone: string;
+  delivery_address?: string | null;
+  customer_note?: string | null;
+  request_id: string;
+  items: Array<{
+    item_id: string;
+    quantity: number;
+    addons?: Array<{
+      addon_id: string;
+      quantity: number;
+    }>;
+  }>;
+}
+
+export interface CreateWhatsappOrderResult {
+  order_id: string;
+  order_number: string;
+  subtotal: number;
+  addon_total: number;
+  grand_total: number;
+  expires_at: string;
+}
