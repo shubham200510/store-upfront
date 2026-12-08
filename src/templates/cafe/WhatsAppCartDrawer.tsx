@@ -2,13 +2,19 @@ import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { formatINR } from '@/lib/format';
-import { buildWhatsAppOrderUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import {
+  buildWhatsappOrderMessage,
+  buildWhatsappUrl,
+  createRequestId,
+  markWhatsappOpened,
+  submitWhatsappOrder,
+} from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { QuantityStepper } from './MenuItemCard';
 
 interface WhatsAppCartDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'name' | 'whatsapp_number'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number'>;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -17,17 +23,77 @@ const fieldStyle = 'mt-1 w-full rounded-md border border-[#DED0C4] bg-white px-3
 
 export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClose }: WhatsAppCartDrawerProps) {
   const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [tableOrAddress, setTableOrAddress] = useState('');
   const [note, setNote] = useState('');
-  const phone = normalizeIndianPhone(business.whatsapp_number);
-  const orderUrl = isOpen && cart.items.length > 0 && phone ? buildWhatsAppOrderUrl({
-    businessName: business.name,
-    phone,
-    items: cart.items,
-    customerName,
-    tableOrAddress,
-    note,
-  }) : null;
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const shopPhone = business.whatsapp_number?.trim();
+
+  async function handleSendOrder() {
+    if (cart.items.length === 0) return;
+
+    const trimmedName = customerName.trim();
+    const trimmedPhone = customerPhone.trim();
+    const trimmedAddress = tableOrAddress.trim();
+    const trimmedNote = note.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+
+    if (!shopPhone) {
+      setErrorMessage('WhatsApp ordering is unavailable for this store.');
+      return;
+    }
+
+    if (!trimmedName) {
+      setErrorMessage('Please enter your name.');
+      return;
+    }
+
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setErrorMessage('Please enter a valid WhatsApp number.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const order = await submitWhatsappOrder({
+        business_id: business.id,
+        customer_name: trimmedName,
+        customer_phone: trimmedPhone,
+        delivery_address: trimmedAddress || null,
+        customer_note: trimmedNote || null,
+        request_id: createRequestId(),
+        items: cart.items.map(({ item, quantity }) => ({
+          item_id: item.id,
+          quantity,
+        })),
+      });
+
+      const message = buildWhatsappOrderMessage(order, {
+        businessName: business.name,
+        customerName: trimmedName,
+        customerPhone: trimmedPhone,
+        deliveryAddress: trimmedAddress || undefined,
+        note: trimmedNote || undefined,
+        lines: cart.items.map(({ item, selectedVariant, quantity, unitPrice }) => ({
+          name: selectedVariant ? `${item.name} (${selectedVariant.name})` : item.name,
+          quantity,
+          unitPrice,
+        })),
+      });
+
+      await markWhatsappOpened(order.order_id);
+      onTrackEvent('whatsapp_click');
+      setIsSubmitting(false);
+      window.location.href = buildWhatsappUrl(shopPhone, message);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not place the order. Please try again.');
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <BottomSheet
@@ -40,16 +106,16 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
             <span>Subtotal</span>
             <span className="tabular-nums">{formatINR(cart.subtotal)}</span>
           </div>
-          {orderUrl ? (
-            <a
-              href={orderUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => onTrackEvent('whatsapp_click')}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#30201B] px-3 text-center text-sm font-semibold text-white hover:bg-[#51352A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#734124]"
+          {shopPhone ? (
+            <button
+              type="button"
+              onClick={handleSendOrder}
+              disabled={isSubmitting}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#30201B] px-3 text-center text-sm font-semibold text-white hover:bg-[#51352A] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#734124]"
             >
-              <MessageCircle size={18} aria-hidden="true" /> Send Order on WhatsApp
-            </a>
+              <MessageCircle size={18} aria-hidden="true" />
+              {isSubmitting ? 'Creating order...' : 'Send Order on WhatsApp'}
+            </button>
           ) : <p className="text-sm text-stone-600">WhatsApp ordering is unavailable.</p>}
         </div>
       ) : undefined}
@@ -80,19 +146,56 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
               );
             })}
           </ul>
+
           <div className="space-y-3 pt-4 text-sm font-medium">
             <label className="block">
-              Customer name <span className="font-normal text-stone-600">(optional)</span>
-              <input type="text" autoComplete="name" value={customerName} onChange={(event) => setCustomerName(event.target.value)} className={fieldStyle} />
+              Customer name <span className="text-red-700">*</span>
+              <input
+                type="text"
+                autoComplete="name"
+                value={customerName}
+                onChange={(event) => setCustomerName(event.target.value)}
+                className={fieldStyle}
+              />
             </label>
+
+            <label className="block">
+              Your WhatsApp number <span className="text-red-700">*</span>
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={customerPhone}
+                onChange={(event) => setCustomerPhone(event.target.value)}
+                className={fieldStyle}
+              />
+            </label>
+
             <label className="block">
               Table number or takeaway <span className="font-normal text-stone-600">(optional)</span>
-              <input type="text" value={tableOrAddress} onChange={(event) => setTableOrAddress(event.target.value)} className={fieldStyle} />
+              <input
+                type="text"
+                value={tableOrAddress}
+                onChange={(event) => setTableOrAddress(event.target.value)}
+                className={fieldStyle}
+              />
             </label>
+
             <label className="block">
               Special instructions <span className="font-normal text-stone-600">(optional)</span>
-              <textarea rows={2} value={note} onChange={(event) => setNote(event.target.value)} className={fieldStyle} />
+              <textarea
+                rows={2}
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                className={fieldStyle}
+              />
             </label>
+
+            {errorMessage && (
+              <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                {errorMessage}
+              </p>
+            )}
           </div>
         </>
       )}
