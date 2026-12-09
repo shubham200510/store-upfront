@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
-import { getGoogleReviewDestination, getStorefrontUrl, getTrackableMenuUrl, getTrackableReviewUrl } from '@/lib/qr';
+import { getGoogleReviewDestination, getStorefrontUrl, getTrackableMenuUrl } from '@/lib/qr';
 import type { Business } from '@/types/business';
 import { buttonClass, primaryClass } from './adminUi';
 
@@ -38,24 +38,28 @@ export function CopyLinkButton({ value, label }: { value: string; label: string 
   );
 }
 
+// Same link as the QR, tagged so NFC taps can be told apart from QR scans later.
+function getNfcUrl(slug: string): string {
+  const url = new URL(getTrackableMenuUrl(slug), window.location.origin);
+  url.searchParams.set('src', 'nfc');
+  return url.toString();
+}
+
 function StandeeSheet({ business }: { business: StandeeBusiness }) {
-  const cards = [
-    { title: 'Scan for Digital Menu / Catalogue', url: getTrackableMenuUrl(business.slug) },
-    { title: 'Love our service? Rate us on Google', url: getTrackableReviewUrl(business.slug) },
-  ];
+  const url = getTrackableMenuUrl(business.slug);
+  const title = 'Scan to order';
 
   return (
-    <div className="qr-standee-cards grid gap-3 sm:grid-cols-2">
-      {cards.map(({ title, url }) => (
-        <article key={url} className="qr-standee-card flex min-w-0 flex-col items-center justify-between gap-2 rounded-md border border-stone-400 bg-white p-4 text-center text-stone-950">
-          <div>
-            <p className="break-words font-serif text-xl font-bold">{business.name}</p>
-            <h3 className="mt-2 text-sm font-semibold">{title}</h3>
-          </div>
-          <QRCodeSVG title={title} value={url} size={160} level="M" marginSize={4} />
-          <a href={url} className="max-w-full break-all text-[11px] underline underline-offset-2">{url}</a>
-        </article>
-      ))}
+    <div className="qr-standee-cards">
+      <article className="qr-standee-card mx-auto flex min-w-0 max-w-sm flex-col items-center justify-between gap-3 rounded-md border border-stone-400 bg-white p-5 text-center text-stone-950">
+        <div>
+          <p className="break-words font-serif text-2xl font-bold">{business.name}</p>
+          <h3 className="mt-2 text-base font-semibold">{title}</h3>
+          <p className="mt-1 text-xs text-stone-700">View menu, order on WhatsApp, then rate us on Google</p>
+        </div>
+        <QRCodeSVG title={title} value={url} size={220} level="M" marginSize={4} />
+        <a href={url} className="max-w-full break-all text-[11px] underline underline-offset-2">{url}</a>
+      </article>
     </div>
   );
 }
@@ -72,14 +76,14 @@ export function QrStandeeModal({ business, isOpen, onClose }: QrStandeeModalProp
         <div className="space-y-4">
           {!getGoogleReviewDestination(business.google_review_url) && (
             <p className="rounded-md border border-amber-800/35 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-              Add a Google Review URL before printing the review standee. This link currently opens the storefront.
+              Add a Google Review URL so customers can rate you after they order.
             </p>
           )}
           <StandeeSheet business={business} />
           <div className="flex flex-wrap gap-2">
             <CopyLinkButton value={getStorefrontUrl(business.slug)} label="Copy Storefront Link" />
-            <CopyLinkButton value={getTrackableMenuUrl(business.slug)} label="Copy Menu QR Link" />
-            <CopyLinkButton value={getTrackableReviewUrl(business.slug)} label="Copy Review QR Link" />
+            <CopyLinkButton value={getTrackableMenuUrl(business.slug)} label="Copy QR Link" />
+            <CopyLinkButton value={getNfcUrl(business.slug)} label="Copy NFC Chip Link" />
           </div>
         </div>
       </BottomSheet>
