@@ -2,7 +2,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
-export const isGoogleAuthEnabled = import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'true';
+export const isGoogleAuthEnabled = true;;
 
 export function authErrorMessage(error: AuthError): string {
   if (error.code === 'invalid_credentials') return 'The email and password do not match.';
