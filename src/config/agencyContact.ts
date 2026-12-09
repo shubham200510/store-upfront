@@ -1,10 +1,10 @@
 import { normalizeIndianPhone } from '@/lib/whatsapp';
 
 export const AGENCY_NAME = 'Local Growth Kit';
-export const AGENCY_PHONE_RAW = '9122775915';
-export const AGENCY_PHONE_DISPLAY = '+91 91227 75915';
+export const AGENCY_PHONE_RAW = '9122775925';
+export const AGENCY_PHONE_DISPLAY = '+91 91227 75925';
 export const AGENCY_PHONE_HREF = `tel:+91${AGENCY_PHONE_RAW}`;
-export const AGENCY_EMAIL = 'myselfshubham2005@gmail.com';
+export const AGENCY_EMAIL = 'storeupfront01@gmail.com';
 
 const configuredWhatsApp: unknown = import.meta.env.VITE_AGENCY_WHATSAPP;
 const configuredNumber = typeof configuredWhatsApp === 'string' ? normalizeIndianPhone(configuredWhatsApp) : '';
