@@ -38,13 +38,6 @@ export function CopyLinkButton({ value, label }: { value: string; label: string 
   );
 }
 
-// Same link as the QR, tagged so NFC taps can be told apart from QR scans later.
-function getNfcUrl(slug: string): string {
-  const url = new URL(getTrackableMenuUrl(slug), window.location.origin);
-  url.searchParams.set('src', 'nfc');
-  return url.toString();
-}
-
 function StandeeSheet({ business }: { business: StandeeBusiness }) {
   const url = getTrackableMenuUrl(business.slug);
   const title = 'Scan to order';
@@ -82,8 +75,6 @@ export function QrStandeeModal({ business, isOpen, onClose }: QrStandeeModalProp
           <StandeeSheet business={business} />
           <div className="flex flex-wrap gap-2">
             <CopyLinkButton value={getStorefrontUrl(business.slug)} label="Copy Storefront Link" />
-            <CopyLinkButton value={getTrackableMenuUrl(business.slug)} label="Copy QR Link" />
-            <CopyLinkButton value={getNfcUrl(business.slug)} label="Copy NFC Chip Link" />
           </div>
         </div>
       </BottomSheet>
