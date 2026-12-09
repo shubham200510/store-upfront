@@ -267,6 +267,7 @@ export interface CreateWhatsappOrderPayload {
   request_id: string;
   items: Array<{
     item_id: string;
+    variant_id?: string | null;
     quantity: number;
     addons?: Array<{
       addon_id: string;

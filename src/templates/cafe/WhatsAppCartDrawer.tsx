@@ -66,8 +66,9 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
         delivery_address: trimmedAddress || null,
         customer_note: trimmedNote || null,
         request_id: createRequestId(),
-        items: cart.items.map(({ item, quantity }) => ({
+        items: cart.items.map(({ item, selectedVariant, quantity }) => ({
           item_id: item.id,
+          variant_id: selectedVariant?.id ?? null,
           quantity,
         })),
       });
