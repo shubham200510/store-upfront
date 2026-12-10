@@ -26,8 +26,9 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/unit/*.test.ts",
+    "test": "node --import tsx --test tests/unit/*.test.ts",
     "build": "tsc --noEmit && vite build",
+    "check": "npm run typecheck && npm test && npm run build",
     "preview": "vite preview"
   }
 }

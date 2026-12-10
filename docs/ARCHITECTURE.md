@@ -27,4 +27,21 @@ One React application serves every business. The public route resolves the tenan
 
 Scope tenant-owned records to the business. Enforce publication and tenant access in Supabase row-level security. React route guards guide navigation. Supabase policies enforce access to the underlying records. Keep privileged Supabase keys on the server.
 
-This document describes the target architecture for later implementation.
+## Security boundaries
+
+- The browser uses only the Supabase public key. Server/service-role keys are restricted to Edge Functions.
+- Public catalogue reads run through a guest client even when an owner is signed in.
+- The anonymous role cannot select `businesses.owner_user_id`; public code selects an explicit field allowlist.
+- Dashboard route guards are navigation UX only. Database RLS and protected-column triggers are the authorization boundary.
+- Owner assignment requires a verified matching identity or a super-admin action; editable profile metadata cannot grant ownership.
+- Every pull request and `main` push runs type checking, unit tests, and a production build.
+
+## Release workflow
+
+1. Add schema changes as a new forward-only migration; never edit an applied migration.
+2. Run `npm run check` before opening a pull request.
+3. Test auth/RLS changes against a disposable local Supabase instance with `tests/account-flow.mjs`.
+4. Review the migration and deploy it before the frontend that depends on it.
+5. Deploy the frontend only after the quality workflow passes.
+
+This document describes the implemented foundation. Product modules should preserve these boundaries.
