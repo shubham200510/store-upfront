@@ -17,6 +17,10 @@ type BusinessState =
 const loading: BusinessState = { status: 'loading', data: null, errorMessage: null };
 const notFound: BusinessState = { status: 'not_found', data: null, errorMessage: null };
 
+// Keep this list aligned with the anon column grant in the foundation-hardening migration.
+// owner_user_id is deliberately private and must never be shipped in a public storefront response.
+const publicBusinessFields = 'id,slug,name,category,tagline,bio,address,city,phone,whatsapp_number,instagram_url,google_review_url,google_maps_url,logo_url,cover_image_url,theme_config,timings,is_active,created_at,updated_at' as const;
+
 async function getDemoStorefront(slug: string): Promise<BusinessStorefrontData | null> {
   const { getDemoStorefront: readStorefront } = await import('@/lib/adminApi');
   return readStorefront(slug);
@@ -35,14 +39,14 @@ export async function resolveActiveBusiness(slug: string, signal: AbortSignal): 
 
   const { data, error } = await getClient()
     .from('businesses')
-    .select('*')
+    .select(publicBusinessFields)
     .eq('slug', slug)
     .eq('is_active', true)
     .abortSignal(signal)
     .maybeSingle();
 
   if (error) throw new Error('Unable to load business details. Please try again.');
-  return data;
+  return data ? { ...data, owner_user_id: null } : null;
 }
 
 async function loadStorefront(slug: string, signal: AbortSignal): Promise<BusinessStorefrontData | null> {
