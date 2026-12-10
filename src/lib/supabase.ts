@@ -1,6 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
-import type { AnalyticsEvent, Business, GalleryOffer, Item, Section } from '@/types/business';
+import type {   
+  CreateWhatsappOrderPayload,
+  AnalyticsEvent,
+  Business,
+  CreateWhatsappOrderResult,
+  Customer,
+  GalleryOffer,
+  Item,
+  ItemAddon,
+  Order,
+  OrderLine,
+  OrderLineAddon,
+  OrderStatus,
+  Section,
+} from '@/types/business';
 
 type Table<Row, RequiredOnInsert extends keyof Row> = {
   Row: { [Column in keyof Row]: Row[Column] };
@@ -19,14 +33,23 @@ type Database = {
       analytics_events: Table<AnalyticsEvent, 'business_id' | 'event_type'>;
       client_profiles: Table<ClientProfile, 'id'>;
       business_owner_invitations: Table<BusinessOwnerInvitation, 'business_id' | 'email'>;
+      item_addons: Table<ItemAddon, 'business_id' | 'item_id' | 'name'>;
+      customers: Table<Customer, 'business_id' | 'name' | 'phone'>;
+      orders: Table<Order, 'business_id' | 'order_number' | 'request_id' | 'customer_name' | 'customer_phone'>;
+      order_lines: Table<OrderLine, 'order_id' | 'item_name' | 'quantity' | 'unit_price' | 'line_total'>;
+      order_line_addons: Table<OrderLineAddon, 'order_line_id' | 'addon_name' | 'quantity' | 'unit_price' | 'total'>;
     };
     Views: Record<string, never>;
     Functions: {
       claim_matching_business: { Args: Record<string, never>; Returns: number };
       set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
+      create_whatsapp_order: { Args: { payload: CreateWhatsappOrderPayload }; Returns: CreateWhatsappOrderResult };
+      mark_order_whatsapp_opened: { Args: { target_order_id: string }; Returns: undefined };
+      update_order_status: { Args: { target_order_id: string; target_status: OrderStatus }; Returns: undefined };
     };
   };
 };
+  
 
 const url: unknown = import.meta.env.VITE_SUPABASE_URL;
 const anonKey: unknown = import.meta.env.VITE_SUPABASE_ANON_KEY;

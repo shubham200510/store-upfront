@@ -2,13 +2,20 @@ import { FileText, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { formatINR } from '@/lib/format';
-import { buildWhatsAppBookingUrl, buildWhatsAppOrderUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import {
+  buildWhatsappOrderMessage,
+  buildWhatsappUrl,
+  createRequestId,
+  markWhatsappOpened,
+  submitWhatsappOrder,
+} from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { PharmacyQuantity } from './PharmacyItemRow';
 
 interface ChemistOrderDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'name' | 'whatsapp_number'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number'>;
   isOpen: boolean;
   attachPrescription: boolean;
   onPrescriptionChange: (attach: boolean) => void;
@@ -23,33 +30,113 @@ const action = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-m
 export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attachPrescription, onPrescriptionChange, onClose }: ChemistOrderDrawerProps) {
   const [mode, setMode] = useState<keyof typeof fulfillment>('delivery');
   const [name, setName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [details, setDetails] = useState({ delivery: '', pickup: '' });
   const [note, setNote] = useState('');
-  const phone = normalizeIndianPhone(business.whatsapp_number);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const shopPhone = normalizeIndianPhone(business.whatsapp_number);
   const hasItems = cart.items.length > 0;
   const detailLabel = mode === 'delivery' ? 'Delivery Address / Landmark' : 'Pickup Time';
   const detail = details[mode].trim();
-  const message = [
+  const fulfillmentAddress = detail ? `${fulfillment[mode]} - ${detailLabel}: ${detail}` : fulfillment[mode];
+
+  const prescriptionNote = [
     `Fulfillment: ${fulfillment[mode]}`,
     detail && `${detailLabel}: ${detail}`,
-    attachPrescription && "I'll attach my doctor's prescription in this chat for the pharmacist to verify.",
+    "I'll attach my doctor's prescription in this chat for the pharmacist to verify.",
     note.trim() && `Pharmacist Note: ${note.trim()}`,
   ].filter(Boolean).join('\n');
-  const request = { businessName: business.name, phone, customerName: name, note: message };
-  const whatsappUrl = !phone ? null : hasItems
-    ? buildWhatsAppOrderUrl({ ...request, items: cart.items })
-    : attachPrescription ? buildWhatsAppBookingUrl({ ...request, serviceNames: ['Prescription Medicine Order'] }) : null;
+
+  const prescriptionUrl = shopPhone && !hasItems && attachPrescription
+    ? buildWhatsAppBookingUrl({ businessName: business.name, phone: shopPhone, customerName: name, note: prescriptionNote, serviceNames: ['Prescription Medicine Order'] })
+    : null;
+
+  async function handleCartOrder() {
+    if (!hasItems || isSubmitting) return;
+    const trimmedName = name.trim();
+    const trimmedPhone = customerPhone.trim();
+    const trimmedNote = note.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+
+    if (!shopPhone) return setErrorMessage('WhatsApp ordering is unavailable for this store.');
+    if (!trimmedName) return setErrorMessage('Please enter your name.');
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) return setErrorMessage('Please enter a valid WhatsApp number.');
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    const rxNote = attachPrescription ? "I'll attach my doctor's prescription in this chat." : undefined;
+    const combinedNote = [rxNote, trimmedNote || undefined].filter(Boolean).join('\n') || null;
+
+    try {
+      const order = await submitWhatsappOrder({
+        business_id: business.id,
+        customer_name: trimmedName,
+        customer_phone: trimmedPhone,
+        delivery_address: fulfillmentAddress,
+        customer_note: combinedNote,
+        request_id: createRequestId(),
+        items: cart.items.map(({ item, selectedVariant, quantity }) => ({
+          item_id: item.id,
+          variant_id: selectedVariant?.id ?? null,
+          quantity,
+        })),
+      });
+
+      const message = buildWhatsappOrderMessage(order, {
+        businessName: business.name,
+        customerName: trimmedName,
+        customerPhone: trimmedPhone,
+        deliveryAddress: fulfillmentAddress,
+        note: combinedNote || undefined,
+        lines: cart.items.map(({ item, selectedVariant, quantity, unitPrice }) => ({
+          name: selectedVariant ? `${item.name} (${selectedVariant.name})` : item.name,
+          quantity,
+          unitPrice,
+        })),
+      });
+
+      await markWhatsappOpened(order.order_id);
+      onTrackEvent('whatsapp_click');
+      setIsSubmitting(false);
+      window.location.href = buildWhatsappUrl(shopPhone, message);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not place the order. Please try again.');
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Pharmacy order" footer={
       <div className="space-y-2">
-        {hasItems && <p className="flex justify-between gap-3 text-sm font-semibold">
-          <span>{attachPrescription ? 'OTC subtotal' : 'Subtotal'}</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
-        </p>}
-        {whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')} className={action}>
-          <MessageCircle size={17} aria-hidden="true" /> Continue on WhatsApp
-        </a> : phone ? <button type="button" disabled className={action}>Continue on WhatsApp</button>
-          : <p className="text-sm text-slate-600">WhatsApp ordering is unavailable.</p>}
+        {hasItems && (
+          <p className="flex justify-between gap-3 text-sm font-semibold">
+            <span>{attachPrescription ? 'OTC subtotal' : 'Subtotal'}</span>
+            <span className="tabular-nums">{formatINR(cart.subtotal)}</span>
+          </p>
+        )}
+        {errorMessage && (
+          <p role="alert" className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+            {errorMessage}
+          </p>
+        )}
+        {!shopPhone ? (
+          <p className="text-sm text-slate-600">WhatsApp ordering is unavailable.</p>
+        ) : hasItems ? (
+          <button type="button" onClick={() => void handleCartOrder()} disabled={isSubmitting} className={action}>
+            <MessageCircle size={17} aria-hidden="true" />
+            {isSubmitting ? 'Creating order...' : 'Continue on WhatsApp'}
+          </button>
+        ) : prescriptionUrl ? (
+          <a href={prescriptionUrl} target="_blank" rel="noopener noreferrer"
+            onClick={() => onTrackEvent('whatsapp_click')} className={action}>
+            <MessageCircle size={17} aria-hidden="true" /> Continue on WhatsApp
+          </a>
+        ) : (
+          <button type="button" disabled className={action}>Continue on WhatsApp</button>
+        )}
       </div>
     }>
       {hasItems && (
@@ -83,21 +170,33 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
         <fieldset>
           <legend>Fulfillment</legend>
           <div className="mt-1 flex flex-wrap gap-1.5">
-            {(['delivery', 'pickup'] as const).map((option) => <button type="button" key={option} aria-pressed={mode === option}
-              onClick={() => setMode(option)} className={choice}>{fulfillment[option]}</button>)}
+            {(['delivery', 'pickup'] as const).map((option) => (
+              <button type="button" key={option} aria-pressed={mode === option}
+                onClick={() => setMode(option)} className={choice}>{fulfillment[option]}</button>
+            ))}
           </div>
         </fieldset>
         <label className="block">Customer Name
-          <input type="text" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={field} />
+          <input type="text" autoComplete="name" value={name}
+            onChange={(event) => setName(event.target.value)} className={field} />
         </label>
+        {hasItems && (
+          <label className="block">
+            Your WhatsApp number <span className="text-red-700">*</span>
+            <input type="tel" inputMode="tel" autoComplete="tel" value={customerPhone}
+              onChange={(event) => setCustomerPhone(event.target.value)} className={field} />
+          </label>
+        )}
         <label className="block">{detailLabel}
-          <input type="text" autoComplete={mode === 'delivery' ? 'street-address' : 'off'} value={details[mode]} onChange={(event) => {
-            const value = event.target.value;
-            setDetails((previous) => ({ ...previous, [mode]: value }));
-          }} className={field} />
+          <input type="text" autoComplete={mode === 'delivery' ? 'street-address' : 'off'} value={details[mode]}
+            onChange={(event) => {
+              const value = event.target.value;
+              setDetails((previous) => ({ ...previous, [mode]: value }));
+            }} className={field} />
         </label>
         <label className="block">Pharmacist Note
-          <textarea rows={2} placeholder="Optional" value={note} onChange={(event) => setNote(event.target.value)} className={field} />
+          <textarea rows={2} placeholder="Optional" value={note}
+            onChange={(event) => setNote(event.target.value)} className={field} />
         </label>
       </div>
     </BottomSheet>

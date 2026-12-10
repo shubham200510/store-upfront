@@ -9,11 +9,13 @@ import { CatalogEditor } from '@/components/admin/CatalogEditor';
 import { CopyLinkButton, QrStandeeModal } from '@/components/admin/QrStandeeModal';
 import { buttonClass, errorText, fieldClass, primaryClass } from '@/components/admin/adminUi';
 import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
+import { OrdersPanel } from '@/components/client/OrdersPanel';
 import { authClient } from '@/lib/clientAuth';
 import { getStorefrontUrl } from '@/lib/qr';
 import type { Business } from '@/types/business';
 
 const ownerTabs = [
+  ['orders', 'Orders'],
   ['catalog', 'Catalog & Offers'],
   ['settings', 'Settings'],
   ['stats', '30-Day Stats'],
@@ -21,7 +23,7 @@ const ownerTabs = [
 ] as const;
 
 function OwnerWorkspace({ business }: { business: Business }) {
-  const [tab, setTab] = useState<(typeof ownerTabs)[number][0]>('catalog');
+  const [tab, setTab] = useState<(typeof ownerTabs)[number][0]>('orders');
   const [showStandee, setShowStandee] = useState(false);
   const { workspace, error, loading, updateWorkspace } = useAdminWorkspace(business.id);
   const storefront = getStorefrontUrl(business.slug);
@@ -35,7 +37,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
           {business.city ? ` · ${business.city}` : ''}
         </p>
       </div>
-      <div role="group" aria-label="Owner panel views" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <div role="group" aria-label="Owner panel views" className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
         {ownerTabs.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
             className={`${buttonClass} px-2 aria-pressed:border-stone-900 aria-pressed:bg-stone-900 aria-pressed:text-white`}>{label}</button>
@@ -56,6 +58,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
         <>
           {loading && <p role="status">Loading workspace…</p>}
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+          {tab === 'orders' && <OrdersPanel businessId={business.id} />}
           {workspace && tab === 'catalog' && <CatalogEditor workspace={workspace} onChange={updateWorkspace} />}
           {workspace && tab === 'settings' && (
             <BusinessSettingsForm key={workspace.business.id} business={workspace.business}

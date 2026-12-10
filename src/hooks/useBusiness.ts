@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isSupabaseConfigured, publicCatalog, supabase } from '@/lib/supabase';
-import type { AnalyticsEventType, Business, BusinessStorefrontData, Item } from '@/types/business';
+import type {
+  AnalyticsEventType,
+  Business,
+  BusinessStorefrontData,
+  Item,
+  ItemAddon,
+} from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
 type BusinessState =
@@ -49,26 +55,39 @@ async function loadStorefront(slug: string, signal: AbortSignal): Promise<Busine
   if (!business || signal.aborted) return null;
 
   const client = getClient();
-  const [sections, items, media] = await Promise.all([
+  const [sections, items, addons, media] = await Promise.all([
     client.from('sections').select('*').eq('business_id', business.id).eq('is_active', true)
       .order('sort_order').order('id').abortSignal(signal),
     client.from('items').select('*').eq('business_id', business.id)
+      .order('sort_order').order('id').abortSignal(signal),
+    client.from('item_addons').select('*').eq('business_id', business.id).eq('is_active', true)
       .order('sort_order').order('id').abortSignal(signal),
     client.from('gallery_offers').select('*').eq('business_id', business.id).eq('is_active', true)
       .order('sort_order').order('id').abortSignal(signal),
   ]);
 
-  if (sections.error || items.error || media.error) {
-    throw new Error('Unable to load this storefront’s content. Please try again.');
+  if (sections.error || items.error || addons.error || media.error) {
+    throw new Error('Unable to load this storefront\u2019s content. Please try again.');
+  }
+
+  const addonsByItem = new Map<string, ItemAddon[]>();
+  for (const addon of addons.data) {
+    const itemAddons = addonsByItem.get(addon.item_id);
+    if (itemAddons) {
+      itemAddons.push(addon);
+    } else {
+      addonsByItem.set(addon.item_id, [addon]);
+    }
   }
 
   const itemsBySection = new Map<string, Item[]>();
   for (const item of items.data) {
+    const itemWithAddons: Item = { ...item, addons: addonsByItem.get(item.id) ?? [] };
     const sectionItems = itemsBySection.get(item.section_id);
     if (sectionItems) {
-      sectionItems.push(item);
+      sectionItems.push(itemWithAddons);
     } else {
-      itemsBySection.set(item.section_id, [item]);
+      itemsBySection.set(item.section_id, [itemWithAddons]);
     }
   }
 
@@ -128,6 +147,57 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
       controller.abort();
     };
   }, [slug]);
+
+  // Live catalogue: refetch quietly when the owner changes anything, plus a 30-second safety refresh.
+  useEffect(() => {
+    if (!slug || !businessId || !publicCatalog) return;
+
+    const client = publicCatalog;
+    let disposed = false;
+    let activeRefresh: AbortController | null = null;
+    let debounce: number | undefined;
+
+    const refresh = () => {
+      activeRefresh?.abort();
+      const current = new AbortController();
+      activeRefresh = current;
+
+      void loadStorefront(slug, current.signal).then(
+        (data) => {
+          if (disposed || current.signal.aborted) return;
+          setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
+        },
+        (error: unknown) => {
+          // A failed background refresh keeps the last good catalogue on screen.
+          if (!current.signal.aborted) console.warn('Could not refresh the storefront.', error);
+        },
+      );
+    };
+
+    const scheduleRefresh = () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(refresh, 400);
+    };
+
+    const filter = `business_id=eq.${businessId}`;
+    const channel = client
+      .channel(`storefront:${businessId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sections', filter }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'item_addons', filter }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_offers', filter }, scheduleRefresh)
+      .subscribe();
+
+    const fallback = window.setInterval(refresh, 30000);
+
+    return () => {
+      disposed = true;
+      window.clearTimeout(debounce);
+      window.clearInterval(fallback);
+      activeRefresh?.abort();
+      void client.removeChannel(channel);
+    };
+  }, [slug, businessId]);
 
   const trackEvent = useCallback<TrackEventFn>((eventType) => {
     if (businessId) void recordBusinessEvent(businessId, eventType);

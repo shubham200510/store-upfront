@@ -5,6 +5,7 @@ import {
 import type { BusinessWorkspace } from '@/lib/adminApi';
 import type { Item, Section } from '@/types/business';
 import { CatalogMediaEditor } from './CatalogMediaEditor';
+import { CatalogBulkImport } from './CatalogBulkImport';
 import { CatalogSections } from './CatalogSections';
 import { ItemEditorModal } from './ItemEditorModal';
 import { errorText, nextSortOrder, saveRow } from './adminUi';
@@ -46,6 +47,7 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
     <section className="space-y-5" aria-label="Catalog and offers">
       <h2 className="font-serif text-2xl font-semibold">Catalog &amp; Offers</h2>
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className={`text-sm ${feedback.error ? 'text-red-800' : 'text-stone-700'}`}>{feedback.message}</p>}
+      <CatalogBulkImport workspace={workspace} disabled={busy} onChange={onChange} />
       <CatalogSections
         sections={sections}
         items={items}
