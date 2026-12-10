@@ -44,6 +44,7 @@ type Database = {
       claim_matching_business: { Args: Record<string, never>; Returns: number };
       set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
       create_whatsapp_order: { Args: { payload: CreateWhatsappOrderPayload }; Returns: CreateWhatsappOrderResult };
+      record_analytics_event: { Args: { p_business_id: string; p_event_type: string; p_referrer: string | null }; Returns: undefined };
       mark_order_whatsapp_opened: { Args: { target_order_id: string }; Returns: undefined };
       update_order_status: { Args: { target_order_id: string; target_status: OrderStatus }; Returns: undefined };
     };
@@ -60,7 +61,7 @@ export const isSupabaseConfigured: boolean = Boolean(supabaseUrl && supabaseAnon
 
 const fetchWithAnalyticsKeepalive: typeof fetch = (input, init) => {
   const requestUrl = input instanceof Request ? input.url : input;
-  if (init?.method === 'POST' && new URL(requestUrl).pathname.endsWith('/rest/v1/analytics_events')) {
+  if (init?.method === 'POST' && new URL(requestUrl).pathname.endsWith('/rest/v1/rpc/record_analytics_event')) {
     return fetch(input, { ...init, keepalive: true });
   }
   return fetch(input, init);
