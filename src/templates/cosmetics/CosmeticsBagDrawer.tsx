@@ -1,13 +1,12 @@
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
+import { useVerifiedCheckout } from '@/components/shared/useVerifiedCheckout';
 import { formatINR } from '@/lib/format';
 import {
   buildWhatsappOrderMessage,
   buildWhatsappUrl,
-  createRequestId,
   markWhatsappOpened,
-  submitWhatsappOrder,
 } from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
@@ -32,6 +31,7 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const shopPhone = business.whatsapp_number?.trim();
+  const checkout = useVerifiedCheckout(isOpen && Boolean(shopPhone) && cart.items.length > 0);
   const detailLabel = mode === 'pickup' ? 'Pickup Time' : 'Delivery Area';
   const detail = details[mode].trim();
   const fulfillmentAddress = [modes[mode], detail && `${detailLabel}: ${detail}`].filter(Boolean).join(' — ');
@@ -63,13 +63,12 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
     setErrorMessage(null);
 
     try {
-      const order = await submitWhatsappOrder({
+      const order = await checkout.submit({
         business_id: business.id,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: fulfillmentAddress || null,
         customer_note: trimmedNote || null,
-        request_id: createRequestId(),
         items: cart.items.map(({ item, selectedVariant, quantity }) => ({
           item_id: item.id,
           variant_id: selectedVariant?.id ?? null,
@@ -103,6 +102,7 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Your shopping bag" footer={cart.items.length > 0 ? (
       <div className="space-y-3">
+        {checkout.verification}
         <div className="flex justify-between gap-3 text-sm font-semibold">
           <span>Subtotal</span>
           <span className="tabular-nums">{formatINR(cart.subtotal)}</span>
@@ -112,7 +112,7 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
           <button
             type="button"
             onClick={handleSendOrder}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !checkout.ready}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-[#111111] px-3 text-sm font-semibold text-white hover:bg-[#4F303A] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <MessageCircle size={17} aria-hidden="true" />

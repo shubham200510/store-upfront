@@ -1,4 +1,5 @@
 import { publicCatalog } from '@/lib/supabase';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import type {
   CreateWhatsappOrderPayload,
   CreateWhatsappOrderResult,
@@ -26,18 +27,33 @@ export function createRequestId(): string {
 
 export async function submitWhatsappOrder(
   payload: CreateWhatsappOrderPayload,
+  turnstileToken: string,
 ): Promise<CreateWhatsappOrderResult> {
   if (!publicCatalog) throw new Error('The storefront connection is misconfigured.');
 
-  const { data, error } = await publicCatalog.rpc('create_whatsapp_order', { payload });
+  const { data, error } = await publicCatalog.functions.invoke<CreateWhatsappOrderResult>('create-whatsapp-order', {
+    body: { payload, turnstileToken },
+  });
 
   if (error || !data) {
-    const message = error?.message ?? '';
-    if (message.includes('too many pending orders')) {
-      throw new Error('Too many orders from this number. Please try again in an hour.');
-    }
-    if (message.includes('item not available')) {
-      throw new Error('An item in your cart is no longer available. Please review your cart.');
+    const detail: unknown = error instanceof FunctionsHttpError
+      ? await error.context.json().catch(() => null) : null;
+    const code = detail && typeof detail === 'object' && 'code' in detail ? detail.code : undefined;
+    switch (code) {
+      case 'store_order_limit':
+        throw new Error('This store is receiving too many orders right now. Please try again later.');
+      case 'phone_order_limit':
+        throw new Error('Too many orders from this number. Please try again later.');
+      case 'item_unavailable':
+        throw new Error('An item in your cart is no longer available. Please review your cart.');
+      case 'store_unavailable':
+        throw new Error('Online ordering is unavailable for this store.');
+      case 'verification_required':
+      case 'verification_failed':
+        throw new Error('Checkout verification expired or failed. Please try again.');
+      case 'checkout_unavailable':
+      case 'verification_unavailable':
+        throw new Error('Checkout verification is temporarily unavailable. Please try again later.');
     }
     throw new Error('Could not place the order. Please try again.');
   }

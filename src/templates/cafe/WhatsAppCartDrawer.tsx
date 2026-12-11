@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
+import { useVerifiedCheckout } from '@/components/shared/useVerifiedCheckout';
 import { formatINR } from '@/lib/format';
 import {
   buildWhatsappOrderMessage,
   buildWhatsappUrl,
-  createRequestId,
   markWhatsappOpened,
-  submitWhatsappOrder,
 } from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
@@ -30,9 +29,10 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const shopPhone = business.whatsapp_number?.trim();
+  const checkout = useVerifiedCheckout(isOpen && Boolean(shopPhone) && cart.items.length > 0);
 
   async function handleSendOrder() {
-    if (cart.items.length === 0) return;
+    if (cart.items.length === 0 || isSubmitting) return;
 
     const trimmedName = customerName.trim();
     const trimmedPhone = customerPhone.trim();
@@ -59,13 +59,12 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
     setErrorMessage(null);
 
     try {
-      const order = await submitWhatsappOrder({
+      const order = await checkout.submit({
         business_id: business.id,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: trimmedAddress || null,
         customer_note: trimmedNote || null,
-        request_id: createRequestId(),
         items: cart.items.map(({ item, selectedVariant, quantity }) => ({
           item_id: item.id,
           variant_id: selectedVariant?.id ?? null,
@@ -103,6 +102,7 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
       title="Your order"
       footer={cart.items.length > 0 ? (
         <div className="space-y-3">
+          {checkout.verification}
           <div className="flex justify-between gap-4 text-sm font-semibold">
             <span>Subtotal</span>
             <span className="tabular-nums">{formatINR(cart.subtotal)}</span>
@@ -111,7 +111,7 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
             <button
               type="button"
               onClick={handleSendOrder}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !checkout.ready}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#30201B] px-3 text-center text-sm font-semibold text-white hover:bg-[#51352A] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#734124]"
             >
               <MessageCircle size={18} aria-hidden="true" />

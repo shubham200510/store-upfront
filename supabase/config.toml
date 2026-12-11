@@ -2,3 +2,6 @@ project_id = "store-upfront"
 
 [functions.phone-login]
 verify_jwt = false
+
+[functions.create-whatsapp-order]
+verify_jwt = false

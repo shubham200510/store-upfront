@@ -1,10 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
 import type {   
-  CreateWhatsappOrderPayload,
   AnalyticsEvent,
   Business,
-  CreateWhatsappOrderResult,
   Customer,
   GalleryOffer,
   Item,
@@ -43,7 +41,6 @@ type Database = {
     Functions: {
       claim_matching_business: { Args: Record<string, never>; Returns: number };
       set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
-      create_whatsapp_order: { Args: { payload: CreateWhatsappOrderPayload }; Returns: CreateWhatsappOrderResult };
       record_analytics_event: { Args: { p_business_id: string; p_event_type: string; p_referrer: string | null }; Returns: undefined };
       mark_order_whatsapp_opened: { Args: { target_order_id: string }; Returns: undefined };
       update_order_status: { Args: { target_order_id: string; target_status: OrderStatus }; Returns: undefined };
