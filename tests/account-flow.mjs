@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
 
@@ -14,6 +15,9 @@ function sql(query) {
   { encoding: 'utf8' }).trim();
 }
 
+execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
+  '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
+  { input: readFileSync(new URL('./shop-foundation.sql', import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
