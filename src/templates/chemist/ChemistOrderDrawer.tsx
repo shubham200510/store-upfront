@@ -1,14 +1,13 @@
 import { FileText, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
+import { useVerifiedCheckout } from '@/components/shared/useVerifiedCheckout';
 import { formatINR } from '@/lib/format';
 import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
 import {
   buildWhatsappOrderMessage,
   buildWhatsappUrl,
-  createRequestId,
   markWhatsappOpened,
-  submitWhatsappOrder,
 } from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
@@ -38,6 +37,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
 
   const shopPhone = normalizeIndianPhone(business.whatsapp_number);
   const hasItems = cart.items.length > 0;
+  const checkout = useVerifiedCheckout(isOpen && Boolean(shopPhone) && hasItems);
   const detailLabel = mode === 'delivery' ? 'Delivery Address / Landmark' : 'Pickup Time';
   const detail = details[mode].trim();
   const fulfillmentAddress = detail ? `${fulfillment[mode]} - ${detailLabel}: ${detail}` : fulfillment[mode];
@@ -71,13 +71,12 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
     const combinedNote = [rxNote, trimmedNote || undefined].filter(Boolean).join('\n') || null;
 
     try {
-      const order = await submitWhatsappOrder({
+      const order = await checkout.submit({
         business_id: business.id,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: fulfillmentAddress,
         customer_note: combinedNote,
-        request_id: createRequestId(),
         items: cart.items.map(({ item, selectedVariant, quantity }) => ({
           item_id: item.id,
           variant_id: selectedVariant?.id ?? null,
@@ -111,6 +110,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Pharmacy order" footer={
       <div className="space-y-2">
+        {checkout.verification}
         {hasItems && (
           <p className="flex justify-between gap-3 text-sm font-semibold">
             <span>{attachPrescription ? 'OTC subtotal' : 'Subtotal'}</span>
@@ -125,7 +125,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
         {!shopPhone ? (
           <p className="text-sm text-slate-600">WhatsApp ordering is unavailable.</p>
         ) : hasItems ? (
-          <button type="button" onClick={() => void handleCartOrder()} disabled={isSubmitting} className={action}>
+          <button type="button" onClick={() => void handleCartOrder()} disabled={isSubmitting || !checkout.ready} className={action}>
             <MessageCircle size={17} aria-hidden="true" />
             {isSubmitting ? 'Creating order...' : 'Continue on WhatsApp'}
           </button>
