@@ -269,7 +269,7 @@ export function AgencyOperations({
             </section>
           )}
           </div>
-          {['setup', 'dispatch', 'billing'].includes(tab) && (
+          {['setup', 'dispatch'].includes(tab) && (
             <label className="block mb-4">
               Shop operations
               <select className={fieldClass} value={editing ?? ''} onChange={(e) => edit(e.target.value)}>
@@ -342,6 +342,41 @@ export function AgencyOperations({
           )}
           {tab === 'billing' && (
             <>
+              <div className="su-billing-actions">                <button
+                  className={buttonClass}
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const history = await allPages((a, b) =>
+                        supabase!
+                          .from('subscription_collections')
+                          .select('*')
+                          .order('recorded_at', { ascending: false })
+                          .order('id')
+                          .range(a, b),
+                      );
+                      csv(history, shops);
+                    } catch {
+                      setMessage('Could not export collections. Retry.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Export collections CSV
+                </button><button
+                  disabled={busy}
+                  className={primaryClass}
+                  onClick={() =>
+                    void save(
+                      () => supabase!.rpc('publish_plan_prices'),
+                      'Current prices published to homepage.',
+                    )
+                  }
+                >
+                  Publish prices to website
+                </button></div>
               <div className="su-plans">
                 {plans.map((p) => (
                   <section key={p.name} className={'su-panel su-plan '+(p.name==='Growth'?'su-plan-featured':'')}>
@@ -394,20 +429,7 @@ export function AgencyOperations({
                   </section>
                 ))}
               </div>
-              <div className="su-panel">
-                <button
-                  disabled={busy}
-                  className={primaryClass}
-                  onClick={() =>
-                    void save(
-                      () => supabase!.rpc('publish_plan_prices'),
-                      'Current prices published to homepage.',
-                    )
-                  }
-                >
-                  Publish prices to website
-                </button>
-              </div>
+
               <div className="su-billing-grid"><div>
               <section className="su-panel">
                 <h3>Renewals in the next 30 days</h3>
@@ -495,30 +517,7 @@ export function AgencyOperations({
               </form>
               <section className="su-panel">
                 <h3>Collection history</h3>
-                <button
-                  className={buttonClass}
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      const history = await allPages((a, b) =>
-                        supabase!
-                          .from('subscription_collections')
-                          .select('*')
-                          .order('recorded_at', { ascending: false })
-                          .order('id')
-                          .range(a, b),
-                      );
-                      csv(history, shops);
-                    } catch {
-                      setMessage('Could not export collections. Retry.');
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  Export collections CSV
-                </button>
+
                 {ledger.slice(0, 25).map((c) => (
                   <div key={c.id} className="su-row">
                     {shops.find((s) => s.id === c.business_id)?.name} · {formatINR(c.amount)} · {c.reference}

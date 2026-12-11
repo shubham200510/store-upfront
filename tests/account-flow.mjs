@@ -170,6 +170,7 @@ try {
   await page.getByRole('button',{name:'Live orders',exact:true}).click();
   await page.getByRole('heading',{name:'Live orders queue'}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.getByRole('button',{name:'Start preparing'}).waitFor();
   await capture('owner-mobile');
   await page.setViewportSize({width:1440,height:960});
   console.log('Eight concurrent 80-item imports persisted 80 rows. An owner downloaded the saved order as a PDF.');
@@ -195,7 +196,9 @@ try {
   const shopRow=page.getByRole('row').filter({hasText:'Roast House Cafe'});
   await shopRow.getByRole('cell',{name:/Growth/}).waitFor();
   await shopRow.getByRole('cell',{name:'Print ready',exact:true}).waitFor();
-  await page.evaluate(()=>window.scrollTo(0,0)); await capture('super-admin-overview');
+  await page.reload();
+  await page.getByRole('row').filter({hasText:'Roast House Cafe'}).getByRole('cell',{name:'Print ready',exact:true}).waitFor();
+  await capture('super-admin-overview');
   await page.getByRole('button',{name:'Plans & billing',exact:true}).click();
   await page.getByRole('heading',{name:'Website callback requests'}).waitFor();
   await page.getByRole('button',{name:'Edit Starter',exact:true}).waitFor();

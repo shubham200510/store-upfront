@@ -675,3 +675,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.su-billing-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:8px;
+  margin-bottom:14px;
+}
+.su-billing-actions button:last-child { background:#147848;color:white;border-color:#147848; }
