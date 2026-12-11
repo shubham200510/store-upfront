@@ -33,3 +33,18 @@ test('menu reads reject remote image URLs, oversize input and partial model resp
   assert.equal(calls,0);
   assert.equal((await call(request({ text: 'Dal 80' }))).status,422);
 });
+
+test('Gemini menu requests keep the shop identity local and never fall through to a paid provider', async () => {
+  const urls: string[] = [];
+  const call = catalogDraft({...settings, provider:'gemini'}, async (url, init) => {
+    urls.push(String(url));
+    if (String(url).startsWith(settings.url)) return Response.json(true);
+    const body = JSON.parse(String(init?.body));
+    assert.ok(!String(init?.body).includes(id));
+    assert.equal(body.messages[1].content[0].image_url.url, 'data:image/jpeg;base64,/9j/4AA=');
+    assert.ok(!('store' in body));
+    return new Response('',{status:429});
+  });
+  assert.equal((await call(request({ photo:'data:image/jpeg;base64,/9j/4AA=' }))).status,429);
+  assert.deepEqual(urls,[settings.url+'/rest/v1/rpc/reserve_shop_ai_draft','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions']);
+});

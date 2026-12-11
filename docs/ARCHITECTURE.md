@@ -50,11 +50,16 @@ An empty shop catalog can apply its category starter once from Catalog & Offers.
 The operation creates shop-owned section rows in one transaction. Owners can
 rename them and supply their own prices and items.
 
-For optional AI drafts, configure `OPENAI_API_KEY` and `CATALOG_AI_MODEL` as
+For a Gemini free-tier pilot, use an eligible Google AI Studio project with billing disabled. Set
+`CATALOG_AI_PROVIDER=gemini` and `GEMINI_API_KEY` in Supabase Edge Function secrets. The default is
+`gemini-3.5-flash-lite`; an explicit `CATALOG_AI_MODEL` overrides it. Set the model when switching providers.
+Quota or provider failures leave manual entry and simple price-list paste available. The function calls only
+the configured provider. Only public catalog sources should be submitted to a free-tier model.
+
+For existing OpenAI deployments, configure `OPENAI_API_KEY` and `CATALOG_AI_MODEL` as
 Supabase Edge Function secrets. Choose a model available to that account that
 supports Chat Completions and max_completion_tokens. Deploy `catalog-draft`,
-then build the frontend with `VITE_CATALOG_AI_ENABLED=true`. Only the item name
-is sent to the provider. Each shop gets 20 attempts per UTC day, including
+then build the frontend with `VITE_CATALOG_AI_ENABLED=true`. Item descriptions use only the item name. Bulk imports use the submitted public source. Each shop gets 20 attempts per UTC day, including
 provider failures. The owner previews the suggestion, chooses Use this draft,
 then saves the item. Disable the UI flag and remove the function secret to
 turn off both the UI and server-side generation.
@@ -70,8 +75,7 @@ only the target shop and commit as a batch. A repeat import skips existing
 names within the same section, including entries with a different price.
 Edit those prices in the catalog editor.
 
-Orders → Prepare PDF receipt loads one authorized order with its saved line
+Orders → Download bill PDF or Order receipt → Prepare PDF receipt loads one authorized order with its saved line
 prices, add-ons and totals. PDF generation runs on the owner's device.
 Download works independently of file sharing. On supported devices the owner
-can select WhatsApp and the recipient in the native share sheet. The receipt
-shows the order total and status; the app has no payment settlement signal.
+can select WhatsApp and the recipient in the native share sheet. Both documents use the saved order number and totals and include a bank reference after shop confirmation. These order bills do not calculate GST.

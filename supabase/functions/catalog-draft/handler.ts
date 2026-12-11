@@ -1,5 +1,5 @@
 import { menuInstructions, menuSource, parseMenu } from './menu.ts';
-interface Settings { url: string; anonKey: string; apiKey: string; model: string }
+interface Settings { provider?: string; url: string; anonKey: string; apiKey: string; model: string }
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -34,6 +34,8 @@ export function catalogDraft(settings: Settings, send: typeof fetch = fetch) {
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
     const authorization = request.headers.get('Authorization') || '';
     if (!/^Bearer \S+$/i.test(authorization)) return json(401, { error: 'Sign in to continue.' });
+    const provider = settings.provider ?? 'openai';
+    if (!['openai', 'gemini'].includes(provider)) return json(503, { error: 'Unknown catalog provider.' });
     if (!settings.apiKey || !settings.model || !settings.url || !settings.anonKey)
       return json(503, { error: 'Drafting is unavailable.' });
     const input = await readInput(request).catch(() => null);
@@ -47,9 +49,13 @@ export function catalogDraft(settings: Settings, send: typeof fetch = fetch) {
       const reserved: unknown = await quota.json();
       if (reserved === false) return json(429, { error: 'Daily draft limit reached.' });
       if (reserved !== true) return json(503, { error: 'Unable to authorize draft.' });
-      const response = await send('https://api.openai.com/v1/chat/completions', {
+      const endpoint = provider === 'gemini'
+        ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+        : 'https://api.openai.com/v1/chat/completions';
+      const limit = input.source ? 8000 : 180;
+      const response = await send(endpoint, {
         method: 'POST', headers: { Authorization: 'Bearer ' + settings.apiKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: settings.model, max_completion_tokens: input.source ? 8000 : 180, store: false,
+        body: JSON.stringify({ model: settings.model, ...(provider === 'gemini' ? { max_tokens: limit } : { max_completion_tokens: limit, store: false }),
           ...(input.source ? { response_format: { type: 'json_object' } } : {}), messages: input.source ? [
           { role: 'system', content: menuInstructions }, { role: 'user', content: input.source },
         ] : [
@@ -57,6 +63,7 @@ export function catalogDraft(settings: Settings, send: typeof fetch = fetch) {
           { role: 'user', content: JSON.stringify({ item: input.name }) },
         ] }), signal: AbortSignal.timeout(input.source ? 60000 : 12000),
       });
+      if (response.status === 429) return json(429, { error: 'Provider quota reached.' });
       if (!response.ok) return json(503, { error: 'Drafting is unavailable.' });
       const choice = (await response.json())?.choices?.[0];
       const draft = choice?.message?.content;

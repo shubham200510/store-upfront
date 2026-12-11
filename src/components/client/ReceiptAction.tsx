@@ -6,33 +6,40 @@ export function ReceiptAction({ shop, order }: { shop: string; order: string }) 
   const [file, setFile] = useState<File>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function prepare() {
+  const [bill, setBill] = useState<File>();
+  async function prepare(kind: 'receipt' | 'bill') {
     if (!supabase || busy) return;
     setBusy(true); setError('');
     try {
-      const [{ data, error }, { buildReceipt }] = await Promise.all([
+      const [{ data, error }, { buildReceipt, downloadPdf }] = await Promise.all([
         supabase.rpc('order_receipt', { p_shop: shop, p_order: order }), import('@/lib/receiptPdf'),
       ]);
       if (error || !data || !data.lines.length) throw new Error('Receipt unavailable. Refresh the order and retry.');
-      setFile(buildReceipt(data));
+      const pdf = buildReceipt(data, kind);
+      if (kind === 'bill') { setBill(pdf); downloadPdf(pdf); }
+      else setFile(pdf);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not prepare receipt.'); }
     finally { setBusy(false); }
   }
-  function download(pdf: File) {
-    const url = URL.createObjectURL(pdf);
-    const a = document.createElement('a'); a.href = url; a.download = pdf.name; a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  async function share(pdf: File) {
+    try { await navigator.share({ files: [pdf], title: pdf.name }); }
+    catch (e) { if (!(e instanceof DOMException && e.name === 'AbortError')) setError('Sharing unavailable. Download and attach the PDF.'); }
+  }
+  async function download(pdf: File) {
+    const { downloadPdf } = await import('@/lib/receiptPdf');
+    downloadPdf(pdf);
   }
   return <div className="mt-2 space-x-2">
-    {!file ? <button type="button" className={buttonClass} disabled={busy} onClick={() => void prepare()}>
+    <button type="button" className={buttonClass} disabled={busy} onClick={() => bill ? download(bill) : void prepare('bill')}>Download bill PDF</button>
+    {bill && navigator.canShare?.({ files: [bill] }) && <button type="button" className={buttonClass}
+      onClick={() => void share(bill)}>Share bill</button>}
+    <details><summary className="cursor-pointer text-sm">Order receipt</summary>
+    {!file ? <button type="button" className={buttonClass} disabled={busy} onClick={() => void prepare('receipt')}>
       {busy ? 'Preparing…' : 'Prepare PDF receipt'}</button> : <>
       <button type="button" className={buttonClass} onClick={() => download(file)}>Download PDF</button>
-      {navigator.canShare?.({ files: [file] }) && <button type="button" className={buttonClass} onClick={async () => {
-        try { await navigator.share({ files: [file], title: file.name }); }
-        catch (e) { if (!(e instanceof DOMException && e.name === 'AbortError')) setError('Sharing unavailable. Download and attach the PDF.'); }
-      }}>Share PDF</button>}
+      {navigator.canShare?.({ files: [file] }) && <button type="button" className={buttonClass} onClick={() => void share(file)}>Share PDF</button>}
       <p className="text-xs">Choose your customer in the share sheet, or attach the downloaded PDF in WhatsApp.</p>
-    </>}
+    </>}</details>
     {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
   </div>;
 }
