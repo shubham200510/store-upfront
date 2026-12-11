@@ -58,3 +58,20 @@ is sent to the provider. Each shop gets 20 attempts per UTC day, including
 provider failures. The owner previews the suggestion, chooses Use this draft,
 then saves the item. Disable the UI flag and remove the function secret to
 turn off both the UI and server-side generation.
+
+### Bulk menus and order receipts
+
+Apply `20261211140000_menu_import_receipt.sql` after the shop foundation
+migration. Redeploy the updated `catalog-draft` function with a model that
+supports images and JSON responses for menu extraction. Menu previews share
+the existing per-shop daily quota. The owner chooses a photo or pastes text,
+checks up to 80 rows and supplies missing prices before saving. Imports lock
+only the target shop and commit as a batch. A repeat import skips existing
+names within the same section, including entries with a different price.
+Edit those prices in the catalog editor.
+
+Orders → Prepare PDF receipt loads one authorized order with its saved line
+prices, add-ons and totals. PDF generation runs on the owner's device.
+Download works independently of file sharing. On supported devices the owner
+can select WhatsApp and the recipient in the native share sheet. The receipt
+shows the order total and status; the app has no payment settlement signal.
