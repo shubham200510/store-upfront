@@ -47,23 +47,15 @@ export function OwnerDesk({
         <Metric
           name="Today’s order value"
           value={stats ? formatINR(stats.orderValue) : '—'}
-          detail="Active orders · India time"
+          detail={stats ? formatINR(stats.received)+' UPI confirmed today' : 'India time'}
         />
         <Metric name="Live orders" value={stats?.openOrders ?? '—'} detail="Awaiting completion" />
-        <Metric
-          name="UPI received today"
-          value={stats ? formatINR(stats.received) : '—'}
-          detail="Confirmed by shop"
-        />
-        <Metric
-          name="QR scans today"
-          value={stats?.scans ?? '—'}
-          detail={stats ? stats.contacts + ' calls & map clicks today' : ''}
-        />
+        <Metric name="QR scans today" value={stats?.scans ?? '—'} detail="Menu & review QR codes"/>
+        <Metric name="Calls & maps clicks" value={stats?.contacts ?? '—'} detail="Today · India time"/>
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="su-split">
-        <div className="su-panel">
+        <div className="su-panel su-queue-panel">
           <OrdersPanel businessId={business.id} />
         </div>
         <div>
@@ -84,7 +76,7 @@ export function OwnerDesk({
                 <div className="su-row" key={item.id}>
                   <span>{item.name}</span>
                   <button
-                    className={buttonClass}
+                    className="su-switch" aria-label={'Availability for '+item.name}
                     disabled={busy}
                     aria-pressed={item.in_stock}
                     onClick={async () => {
@@ -100,10 +92,11 @@ export function OwnerDesk({
                       }
                     }}
                   >
-                    {item.in_stock ? 'In stock' : 'Sold out'}
+                    <span aria-hidden="true" />
                   </button>
                 </div>
               ))}
+            {items.length>0 && !items.some(i=>i.name.toLowerCase().includes(stockQuery.toLowerCase())) && <p>No matching items.</p>}
             {!items.length && <p>Add items from Photo menu.</p>}
           </section>
           <section className="su-panel">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { StoreActivationCard } from '@/components/admin/StoreActivationCard';
@@ -39,7 +39,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
   return (
     <ConsoleLayout label={workspace?.business.name??business.name} subtitle="Shop owner" tabs={ownerTabs} active={tab} onSelect={setTab}>
       <header className="su-header"><h2>{ownerTabs.find(t=>t[0]===tab)?.[1]}</h2><div className="flex flex-wrap gap-2">
-        <button className={buttonClass} disabled={!workspace||switching} onClick={async()=>{
+        <button className="su-open" aria-pressed={workspace?.business.accepting_orders!==false} disabled={!workspace||switching} onClick={async()=>{
           if(!workspace)return;setSwitching(true);setNotice('');
           const {data,error}=await authClient().from('businesses').update({accepting_orders:workspace.business.accepting_orders===false})
             .eq('id',business.id).select().single();if(error)setNotice('Could not update order availability.');
@@ -106,8 +106,9 @@ function OwnerDashboard({ userId }: { userId: string }) {
 
   const business = businesses?.find((row) => row.id === selectedId) ?? businesses?.[0];
 
+  const Wrapper=business?Fragment:AdminShell;
   return (
-    <main className="mx-auto max-w-screen-2xl">
+    <Wrapper><main>
       <h1 className={business?'sr-only':'px-6 py-6 text-3xl font-semibold'}>Manage your business</h1>
       {businesses && businesses.length > 1 && business && (
         <label className="grid max-w-sm gap-1 text-sm font-semibold">
@@ -132,11 +133,11 @@ function OwnerDashboard({ userId }: { userId: string }) {
       {!businesses && !error && <p role="status">Loading your business…</p>}
       {!setupError && businesses?.length === 0 && <StoreActivationCard />}
       {business && <OwnerWorkspace key={business.id} business={business} />}
-    </main>
+    </main></Wrapper>
   );
 }
 
 export default function ClientAdminPage() {
   const { user } = useAuth();
-  return user ? <AdminShell><OwnerDashboard key={user.id} userId={user.id} /></AdminShell> : null;
+  return user ? <OwnerDashboard key={user.id} userId={user.id} /> : null;
 }

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { ShopOps, ConsolePlan, Collection, PlatformPreferences } from '@/types/console';
 import type { Business } from '@/types/business';
+import { ShopDirectory } from './ShopDirectory';
 import { Metric } from './ConsoleLayout';
 import { buttonClass, fieldClass, primaryClass } from './adminUi';
 import { formatINR } from '@/lib/format';
@@ -65,9 +66,11 @@ export function AgencyOperations({
   shops,
   tab,
   onManage,
+  search,
 }: {
   shops: Business[];
   tab: AgencyTab;
+  search: string;
   onManage: (shop: Business) => void;
 }) {
   const [ops, setOps] = useState<ShopOps[]>([]),
@@ -80,6 +83,7 @@ export function AgencyOperations({
   const [prefs, setPrefs] = useState<PlatformPreferences>(),
     [ready, setReady] = useState(false),
     [revision, reload] = useState(0);
+  const editorRef=useRef<HTMLFormElement>(null);
   const [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
     [editing, edit] = useState<string>(),
@@ -132,6 +136,7 @@ export function AgencyOperations({
       live = false;
     };
   }, [revision, tab]);
+  useEffect(()=>{if(editing)editorRef.current?.scrollIntoView({block:'nearest'});},[editing]);
   async function save(action: () => PromiseLike<{ error: unknown }>, success: string) {
     if (busy) return;
     setBusy(true);
@@ -151,7 +156,7 @@ export function AgencyOperations({
   }
   const real = shops.filter((b) => !demoShop(b.id)),
     map = new Map(ops.map((o) => [o.business_id, o]));
-  const pending = real.filter((b) => map.get(b.id)?.setup !== 'Ready'),
+  const pending = real.filter((b) => map.get(b.id)?.setup !== 'Ready').sort((a,b)=>a.created_at.localeCompare(b.created_at)),
     dispatch = real.filter((b) =>
       ['Design', 'Print ready', 'Shipped'].includes(map.get(b.id)?.dispatch ?? ''),
     );
@@ -167,6 +172,49 @@ export function AgencyOperations({
         Date.parse(o.renewal) - Date.parse(today()) <= 30 * 86400000,
     )
     .sort((a, b) => a.renewal!.localeCompare(b.renewal!));
+  const websiteControls=prefs && (
+            <form
+              className="su-panel grid gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void save(
+                  () =>
+                    supabase!
+                      .from('platform_preferences')
+                      .update({
+                        yearly_default: f.has('annual'),
+                        show_demos: f.has('demos'),
+                        support_email: String(f.get('email')).trim() || null,
+                      })
+                      .eq('id', true),
+                  'Website preferences saved.',
+                );
+              }}
+            >
+              <h3>Website controls</h3>
+              <label>
+                <input type="checkbox" name="annual" defaultChecked={prefs.yearly_default} /> Show yearly
+                pricing first
+              </label>
+              <label>
+                <input type="checkbox" name="demos" defaultChecked={prefs.show_demos} /> Show homepage demo
+                gallery
+              </label>
+              <label>
+                Public support email
+                <input
+                  type="email"
+                  name="email"
+                  className={fieldClass}
+                  defaultValue={prefs.support_email ?? ''}
+                />
+              </label>
+              <button className={primaryClass} disabled={busy}>
+                Save website controls
+              </button>
+            </form>
+  );
   return (
     <div>
       {message && (
@@ -196,15 +244,20 @@ export function AgencyOperations({
               <Metric name="Standees in progress" value={dispatch.length} />
             </div>
           )}
+          <div className={tab==='overview'?'su-agency-grid':undefined}>
+          {['overview','shops','demos'].includes(tab) && <ShopDirectory key={tab} shops={tab==='demos' ? shops.filter(shop=>demoShop(shop.id)) : real}
+            demos={tab==='demos'} workflows={map} search={search} onManage={onManage} onWorkflow={edit}/>}
           {['overview', 'setup', 'dispatch'].includes(tab) && (
             <section className="su-panel">
-              <h3>{tab === 'dispatch' ? 'Standee fulfilment' : 'Setup queue'}</h3>
+              <h3>{tab === 'dispatch' ? 'Standee fulfilment' : '24-hour setup queue'}</h3>
+              {tab!=='dispatch' && <p className="su-caption">Target: 24 hours from onboarding</p>}
               {!list.length && <p>No shops waiting here.</p>}
               {list.slice(0, tab === 'overview' ? 5 : list.length).map((s) => (
                 <div key={s.id} className="su-row">
                   <span>
                     <strong>{s.name}</strong>
                     <br />
+                    {tab!=='dispatch' && <small className="su-due">Due {new Date(Date.parse(s.created_at)+86400000).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})} IST</small>}
                     {s.city} · {map.get(s.id)?.plan ?? 'Plan unassigned'} ·{' '}
                     {tab === 'dispatch' ? map.get(s.id)?.dispatch : (map.get(s.id)?.setup ?? 'Pending')}
                   </span>
@@ -215,7 +268,8 @@ export function AgencyOperations({
               ))}
             </section>
           )}
-          {['setup', 'dispatch', 'billing', 'shops'].includes(tab) && (
+          </div>
+          {['setup', 'dispatch'].includes(tab) && (
             <label className="block mb-4">
               Shop operations
               <select className={fieldClass} value={editing ?? ''} onChange={(e) => edit(e.target.value)}>
@@ -229,7 +283,7 @@ export function AgencyOperations({
             </label>
           )}
           {edited && record && (
-            <form
+            <form ref={editorRef}
               key={edited.id}
               className="su-panel grid gap-3"
               onSubmit={(e) => {
@@ -283,19 +337,55 @@ export function AgencyOperations({
               </button>
               <button type="button" className={buttonClass} onClick={() => onManage(edited)}>
                 Manage storefront
-              </button>
+              </button><button type="button" className="su-text" onClick={()=>edit(undefined)}>Close workflow</button>
             </form>
           )}
           {tab === 'billing' && (
             <>
-              <div className="su-metrics">
+              <div className="su-billing-actions">                <button
+                  className={buttonClass}
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const history = await allPages((a, b) =>
+                        supabase!
+                          .from('subscription_collections')
+                          .select('*')
+                          .order('recorded_at', { ascending: false })
+                          .order('id')
+                          .range(a, b),
+                      );
+                      csv(history, shops);
+                    } catch {
+                      setMessage('Could not export collections. Retry.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Export collections CSV
+                </button><button
+                  disabled={busy}
+                  className={primaryClass}
+                  onClick={() =>
+                    void save(
+                      () => supabase!.rpc('publish_plan_prices'),
+                      'Current prices published to homepage.',
+                    )
+                  }
+                >
+                  Publish prices to website
+                </button></div>
+              <div className="su-plans">
                 {plans.map((p) => (
-                  <section key={p.name} className="su-panel">
+                  <section key={p.name} className={'su-panel su-plan '+(p.name==='Growth'?'su-plan-featured':'')}>
                     <h3>{p.name}</h3>
                     <strong>{formatINR(p.annual)} / year</strong>
                     <p>
                       {formatINR(p.monthly)} / month · {p.standees} standees
                     </p>
+                    <p className="su-plan-count">{real.filter(shop=>map.get(shop.id)?.plan===p.name && shop.is_active).length} live shops on this plan</p>
                     <button className={buttonClass} onClick={() => editPlan(p.name)}>
                       Edit {p.name}
                     </button>
@@ -339,20 +429,8 @@ export function AgencyOperations({
                   </section>
                 ))}
               </div>
-              <div className="su-panel">
-                <button
-                  disabled={busy}
-                  className={primaryClass}
-                  onClick={() =>
-                    void save(
-                      () => supabase!.rpc('publish_plan_prices'),
-                      'Current prices published to homepage.',
-                    )
-                  }
-                >
-                  Publish prices to website
-                </button>
-              </div>
+
+              <div className="su-billing-grid"><div>
               <section className="su-panel">
                 <h3>Renewals in the next 30 days</h3>
                 {!renewals.length
@@ -394,6 +472,7 @@ export function AgencyOperations({
                   </div>
                 ))}
               </section>
+              </div><aside>{websiteControls}</aside></div>
               <form
                 className="su-panel grid gap-2"
                 onSubmit={(e) => {
@@ -438,30 +517,7 @@ export function AgencyOperations({
               </form>
               <section className="su-panel">
                 <h3>Collection history</h3>
-                <button
-                  className={buttonClass}
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      const history = await allPages((a, b) =>
-                        supabase!
-                          .from('subscription_collections')
-                          .select('*')
-                          .order('recorded_at', { ascending: false })
-                          .order('id')
-                          .range(a, b),
-                      );
-                      csv(history, shops);
-                    } catch {
-                      setMessage('Could not export collections. Retry.');
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  Export collections CSV
-                </button>
+
                 {ledger.slice(0, 25).map((c) => (
                   <div key={c.id} className="su-row">
                     {shops.find((s) => s.id === c.business_id)?.name} · {formatINR(c.amount)} · {c.reference}
@@ -470,49 +526,8 @@ export function AgencyOperations({
               </section>
             </>
           )}
-          {tab === 'settings' && prefs && (
-            <form
-              className="su-panel grid gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                void save(
-                  () =>
-                    supabase!
-                      .from('platform_preferences')
-                      .update({
-                        yearly_default: f.has('annual'),
-                        show_demos: f.has('demos'),
-                        support_email: String(f.get('email')).trim() || null,
-                      })
-                      .eq('id', true),
-                  'Website preferences saved.',
-                );
-              }}
-            >
-              <h3>Website controls</h3>
-              <label>
-                <input type="checkbox" name="annual" defaultChecked={prefs.yearly_default} /> Show yearly
-                pricing first
-              </label>
-              <label>
-                <input type="checkbox" name="demos" defaultChecked={prefs.show_demos} /> Show homepage demo
-                gallery
-              </label>
-              <label>
-                Public support email
-                <input
-                  type="email"
-                  name="email"
-                  className={fieldClass}
-                  defaultValue={prefs.support_email ?? ''}
-                />
-              </label>
-              <button className={primaryClass} disabled={busy}>
-                Save website controls
-              </button>
-            </form>
-          )}
+
+          {tab==='settings' && websiteControls}
         </>
       )}
     </div>

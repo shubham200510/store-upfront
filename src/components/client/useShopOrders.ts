@@ -10,8 +10,13 @@ export interface OrderWithLines extends Order {
   lines: OrderLineWithAddons[];
 }
 
-export function useShopOrders(businessId: string) {
-  const [orders, setOrders] = useState<OrderWithLines[]>([]);
+export type OrderView = 'active' | 'payment' | 'history';
+const pageSize=12;
+const closedStatuses: OrderStatus[]=['completed','cancelled','expired'];
+export function useShopOrders(businessId: string, view: OrderView, page: number) {
+  const key = businessId+'/'+view+'/'+page;
+  const [result,setResult] = useState<{key:string;orders:OrderWithLines[];hasMore:boolean}>();
+  const visible = result?.key === key ? result : undefined;
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
@@ -36,16 +41,20 @@ export function useShopOrders(businessId: string) {
     }
 
     try {
-      const { data, error } = await supabase.from('orders')
+      let query = supabase.from('orders')
         .select('*,lines:order_lines(*,addons:order_line_addons(*))')
-        .eq('business_id', businessId)
+        .eq('business_id', businessId);
+      if(view==='payment') query=query.eq('payment_method','upi').is('received_at',null).not('status','in','(cancelled,expired)');
+      else if(view==='history') query=query.in('status',closedStatuses);
+      else query=query.not('status','in','(completed,cancelled,expired)');
+      const { data,error } = await query
         .order('created_at', { ascending: false }).order('id')
         .order('created_at', { referencedTable: 'lines' })
-        .limit(100).abortSignal(controller.signal)
+        .range(page*pageSize,(page+1)*pageSize).abortSignal(controller.signal)
         .overrideTypes<OrderWithLines[], { merge: false }>();
       if (controller.signal.aborted) return;
       if (error) throw error;
-      setOrders(data);
+      setResult({key,orders:data.slice(0,pageSize),hasMore:data.length>pageSize});
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
@@ -60,7 +69,7 @@ export function useShopOrders(businessId: string) {
         setRefreshing(false);
       }
     }
-  }, [businessId]);
+  }, [businessId,view,page,key]);
 
   useEffect(() => {
     void loadOrders();
@@ -130,5 +139,5 @@ export function useShopOrders(businessId: string) {
     }
   }
 
-  return { orders, isLoading, refreshing, updatingOrderId, errorMessage, loadOrders, updateStatus };
+  return { orders: visible?.orders ?? [], hasMore: visible?.hasMore ?? false, isLoading: isLoading || (!visible && !errorMessage), refreshing, updatingOrderId, errorMessage, loadOrders, updateStatus };
 }

@@ -33,3 +33,9 @@ jobs:
           npm run build
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
           node tests/account-flow.mjs
+      - name: Save dashboard screenshots from the disposable test shop
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-previews
+          path: dashboard-previews/*.png
+          retention-days: 7
