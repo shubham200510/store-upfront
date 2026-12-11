@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import {
-  deleteGalleryOffer, deleteItem, deleteSection, toggleItemStock, upsertGalleryOffer, upsertSection,
+  applyCatalogStarter, deleteGalleryOffer, deleteItem, deleteSection, toggleItemStock, upsertGalleryOffer, upsertSection,
 } from '@/lib/adminApi';
 import type { BusinessWorkspace } from '@/lib/adminApi';
 import type { Item, Section } from '@/types/business';
 import { CatalogMediaEditor } from './CatalogMediaEditor';
 import { CatalogBulkImport } from './CatalogBulkImport';
 import { CatalogSections } from './CatalogSections';
+import { catalogStarters } from '@/config/catalogStarters';
 import { ItemEditorModal } from './ItemEditorModal';
 import { errorText, nextSortOrder, saveRow } from './adminUi';
 
@@ -48,18 +49,25 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
       <h2 className="font-serif text-2xl font-semibold">Catalog &amp; Offers</h2>
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className={`text-sm ${feedback.error ? 'text-red-800' : 'text-stone-700'}`}>{feedback.message}</p>}
       <CatalogBulkImport workspace={workspace} disabled={busy} onChange={onChange} />
+      {!sections.length && <button type="button" disabled={busy} className="rounded-lg border px-4 py-2"
+        onClick={() => void mutate(async () => {
+          const added = await applyCatalogStarter(business.id, catalogStarters[business.category]);
+          return (previous) => ({ ...previous, sections: added.reduce((rows, section) => saveRow(rows, section), previous.sections) });
+        }, 'Starter sections added. You can rename them and add your own items.')}>
+        Start with {catalogStarters[business.category].join(' · ')}
+      </button>}
       <CatalogSections
         sections={sections}
         items={items}
         busy={busy}
         onSaveSection={(title, id) => mutate(async () => {
-          const saved = await upsertSection(id ? { id, title } : { business_id: business.id, title, sort_order: nextSortOrder(sections) });
+          const saved = await upsertSection(id ? { id, business_id: business.id, title } : { business_id: business.id, title, sort_order: nextSortOrder(sections) });
           return (previous) => ({ ...previous, sections: saveRow(previous.sections, saved) });
         }, 'Section saved.')}
         onDeleteSection={(section) => {
           if (!window.confirm(`Delete "${section.title}" and all its items?`)) return;
           void mutate(async () => {
-            await deleteSection(section.id);
+            await deleteSection(business.id, section.id);
             return (previous) => ({
               ...previous,
               sections: previous.sections.filter((row) => row.id !== section.id),
@@ -69,13 +77,13 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
         }}
         onEditItem={(section, item) => setEditor({ section, item })}
         onToggleStock={(item) => void mutate(async () => {
-          const saved = await toggleItemStock(item.id, !item.in_stock);
+          const saved = await toggleItemStock(business.id, item.id, !item.in_stock);
           return (previous) => ({ ...previous, items: saveRow(previous.items, saved) });
         }, 'Stock status updated.')}
         onDeleteItem={(item) => {
           if (!window.confirm(`Delete "${item.name}"?`)) return;
           void mutate(async () => {
-            await deleteItem(item.id);
+            await deleteItem(business.id, item.id);
             return (previous) => ({ ...previous, items: previous.items.filter((row) => row.id !== item.id) });
           }, 'Item deleted.');
         }}
@@ -89,13 +97,13 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
           return (previous) => ({ ...previous, galleryOffers: saveRow(previous.galleryOffers, saved) });
         }, 'Content added.')}
         onToggle={(entry) => void mutate(async () => {
-          const saved = await upsertGalleryOffer({ id: entry.id, is_active: !entry.is_active });
+          const saved = await upsertGalleryOffer({ id: entry.id, business_id: business.id, is_active: !entry.is_active });
           return (previous) => ({ ...previous, galleryOffers: saveRow(previous.galleryOffers, saved) });
         }, 'Visibility updated.')}
         onDelete={(entry) => {
           if (!window.confirm(`Delete "${entry.title || 'this entry'}"?`)) return;
           void mutate(async () => {
-            await deleteGalleryOffer(entry.id);
+            await deleteGalleryOffer(business.id, entry.id);
             return (previous) => ({ ...previous, galleryOffers: previous.galleryOffers.filter((row) => row.id !== entry.id) });
           }, 'Content deleted.');
         }}

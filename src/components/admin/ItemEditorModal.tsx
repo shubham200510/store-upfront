@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { upsertItem } from '@/lib/adminApi';
+import { supabase } from '@/lib/supabase';
 import type { Item, Section } from '@/types/business';
 import { ImageUploadField } from './ImageUploadField';
 import { buttonClass, errorText, fieldClass, formText, formUrl, primaryClass } from './adminUi';
@@ -17,6 +18,25 @@ interface ItemEditorModalProps {
 export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: ItemEditorModalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [description, setDescription] = useState(item?.description ?? '');
+  const [draft, setDraft] = useState('');
+  const [drafting, setDrafting] = useState(false);
+
+  async function suggest(name: string) {
+    if (!supabase || drafting) return;
+    setDraft('');
+    setError('');
+    if (!name || name.length > 120) { setError('Enter an item name of up to 120 characters first.'); return; }
+    setDrafting(true);
+    try {
+      const result = await supabase.functions.invoke<{ draft: string }>('catalog-draft', { body: { businessId: section.business_id, name } });
+      if (result.error || !result.data?.draft) {
+        throw new Error(result.error?.context?.status === 429 ? 'Daily AI draft limit reached.' : 'AI drafting is unavailable. You can enter a description and save.');
+      }
+      setDraft(result.data.draft);
+    } catch (failure) { setError(errorText(failure)); }
+    finally { setDrafting(false); }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,8 +86,16 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
           </label>
           <label className="grid gap-1 sm:col-span-2">
             Description
-            <textarea name="description" rows={2} defaultValue={item?.description ?? ''} className={fieldClass} />
+            <textarea name="description" rows={2} value={description} onChange={(event) => setDescription(event.target.value)} className={fieldClass} />
           </label>
+          {supabase && import.meta.env.VITE_CATALOG_AI_ENABLED === 'true' && <div className="sm:col-span-2">
+            <button type="button" className={buttonClass} disabled={drafting} onClick={(event) => {
+              const form = event.currentTarget.form;
+              if (form) void suggest(formText(new FormData(form), 'name'));
+            }}>{drafting ? 'Drafting…' : 'Draft from item name with AI'}</button>
+            {draft && <div role="status"><p>{draft}</p><button type="button" className={buttonClass}
+              onClick={() => { setDescription(draft); setDraft(''); }}>Use this draft</button></div>}
+          </div>}
           <label className="grid gap-1">
             Price (₹)
             <input name="price" type="number" inputMode="decimal" step="0.01" min="0" max="99999999.99"

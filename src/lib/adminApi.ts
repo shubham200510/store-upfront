@@ -20,9 +20,9 @@ type BusinessFields = Pick<Business,
 
 export type BusinessInput = BusinessFields & { id?: string; theme_config?: Business['theme_config'] };
 
-type Upsert<Row, Required extends keyof Row> =
+type Upsert<Row extends { business_id: string }, Required extends keyof Row> =
   | (Pick<Row, Required> & Partial<Omit<Row, Required | 'id'>> & { id?: never })
-  | (Partial<Omit<Row, 'id'>> & { id: string });
+  | (Partial<Omit<Row, 'id' | 'business_id'>> & { id: string; business_id: string });
 
 type SectionInput = Upsert<Omit<Section, 'created_at'>, 'business_id' | 'title'>;
 export type ItemInput = Upsert<Omit<Item, 'created_at' | 'updated_at'>, 'business_id' | 'section_id' | 'name' | 'price'>;
@@ -96,6 +96,10 @@ function required<T>(row: T | undefined): T {
   return row;
 }
 
+function tenantRecord<T extends { business_id: string }>(row: T | undefined, businessId: string): T {
+  return required(row?.business_id === businessId ? row : undefined);
+}
+
 function demoPatch<T extends { id: string }>(rows: Map<string, T>, id: string, changes: Partial<Omit<T, 'id'>>): T {
   const row = { ...required(rows.get(id)), ...changes };
   rows.set(id, row);
@@ -144,6 +148,21 @@ export async function fetchAllBusinesses(): Promise<Business[]> {
   return [...(await demo()).businesses.values()].sort((left, right) => left.name.localeCompare(right.name));
 }
 
+export async function applyCatalogStarter(businessId: string, titles: string[]): Promise<Section[]> {
+  if (isSupabaseConfigured) return readResult(await client().rpc('apply_catalog_starter', {
+    p_business_id: businessId, p_titles: titles,
+  }));
+  const store = await demo();
+  required(store.businesses.get(businessId));
+  if (tenantRows(store.sections, businessId).length) throw new Error('This catalog already has sections.');
+  return titles.map((title, sort_order) => {
+    const section = { id: crypto.randomUUID(), business_id: businessId, title, sort_order,
+      subtitle: null, is_active: true, created_at: new Date().toISOString() };
+    store.sections.set(section.id, section);
+    return section;
+  });
+}
+
 export async function fetchOwnerBusiness(userId: string): Promise<Business | null> {
   if (!isSupabaseConfigured) {
     return (await fetchAllBusinesses()).find((business) => business.owner_user_id === userId) ?? null;
@@ -155,15 +174,7 @@ export async function fetchOwnerBusiness(userId: string): Promise<Business | nul
 }
 
 async function fetchAnalytics(businessId: string): Promise<AnalyticsSummary> {
-  const db = client();
-  const end = new Date();
-  const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const counts = await Promise.all(events.map(async (event) => {
-    const { count, error } = await db.from('analytics_events').select('id', { count: 'exact', head: true })
-      .eq('business_id', businessId).eq('event_type', event).gte('created_at', start).lte('created_at', end.toISOString());
-    if (error) throw new Error(error.message);
-    return { event, count: count ?? 0 };
-  }));
+  const counts = readResult(await client().rpc('shop_event_counts', { p_business_id: businessId }));
 
   const summary = emptySummary();
   counts.forEach(({ event, count }) => {
@@ -229,11 +240,13 @@ export async function toggleBusinessActive(id: string, isActive: boolean): Promi
 
 export async function upsertSection(payload: SectionInput): Promise<Section> {
   if (payload.id !== undefined) {
-    const { id, ...fields } = payload;
+    const { id, business_id, ...fields } = payload;
     if (isSupabaseConfigured) {
-      return readResult(await client().from('sections').update(fields).eq('id', id).select().single());
+      return readResult(await client().from('sections').update(fields).eq('business_id', business_id).eq('id', id).select().single());
     }
-    return demoPatch((await demo()).sections, id, fields);
+    const { sections } = await demo();
+    tenantRecord(sections.get(id), business_id);
+    return demoPatch(sections, id, fields);
   }
   if (isSupabaseConfigured) return readResult(await client().from('sections').insert(payload).select().single());
 
@@ -247,26 +260,26 @@ export async function upsertSection(payload: SectionInput): Promise<Section> {
   return section;
 }
 
-export async function deleteSection(id: string): Promise<void> {
+export async function deleteSection(businessId: string, id: string): Promise<void> {
   if (isSupabaseConfigured) {
-    readResult(await client().from('sections').delete().eq('id', id).select('id').single());
+    readResult(await client().from('sections').delete().eq('business_id', businessId).eq('id', id).select('id').single());
     return;
   }
   const store = await demo();
-  required(store.sections.get(id));
+  tenantRecord(store.sections.get(id), businessId);
   store.sections.delete(id);
   for (const [itemId, item] of store.items) if (item.section_id === id) store.items.delete(itemId);
 }
 
 export async function upsertItem(payload: ItemInput): Promise<Item> {
   if (payload.id !== undefined) {
-    const { id, ...fields } = payload;
-    if (isSupabaseConfigured) return readResult(await client().from('items').update(fields).eq('id', id).select().single());
+    const { id, business_id, ...fields } = payload;
+    if (isSupabaseConfigured) return readResult(await client().from('items').update(fields).eq('business_id', business_id).eq('id', id).select().single());
 
     const store = await demo();
-    const item = required(store.items.get(id));
+    const item = tenantRecord(store.items.get(id), business_id);
     const section = required(store.sections.get(fields.section_id ?? item.section_id));
-    if (section.business_id !== (fields.business_id ?? item.business_id)) throw new Error('Choose a section for this business.');
+    if (section.business_id !== business_id) throw new Error('Choose a section for this business.');
     return demoPatch(store.items, id, { ...fields, updated_at: new Date().toISOString() });
   }
   if (isSupabaseConfigured) return readResult(await client().from('items').insert(payload).select().single());
@@ -284,27 +297,29 @@ export async function upsertItem(payload: ItemInput): Promise<Item> {
   return item;
 }
 
-export function toggleItemStock(id: string, inStock: boolean): Promise<Item> {
-  return upsertItem({ id, in_stock: inStock });
+export function toggleItemStock(businessId: string, id: string, inStock: boolean): Promise<Item> {
+  return upsertItem({ id, business_id: businessId, in_stock: inStock });
 }
 
-export async function deleteItem(id: string): Promise<void> {
+export async function deleteItem(businessId: string, id: string): Promise<void> {
   if (isSupabaseConfigured) {
-    readResult(await client().from('items').delete().eq('id', id).select('id').single());
+    readResult(await client().from('items').delete().eq('business_id', businessId).eq('id', id).select('id').single());
     return;
   }
   const { items } = await demo();
-  required(items.get(id));
+  tenantRecord(items.get(id), businessId);
   items.delete(id);
 }
 
 export async function upsertGalleryOffer(payload: GalleryOfferInput): Promise<GalleryOffer> {
   if (payload.id !== undefined) {
-    const { id, ...fields } = payload;
+    const { id, business_id, ...fields } = payload;
     if (isSupabaseConfigured) {
-      return readResult(await client().from('gallery_offers').update(fields).eq('id', id).select().single());
+      return readResult(await client().from('gallery_offers').update(fields).eq('business_id', business_id).eq('id', id).select().single());
     }
-    return demoPatch((await demo()).gallery, id, fields);
+    const { gallery } = await demo();
+    tenantRecord(gallery.get(id), business_id);
+    return demoPatch(gallery, id, fields);
   }
   if (isSupabaseConfigured) return readResult(await client().from('gallery_offers').insert(payload).select().single());
 
@@ -318,12 +333,12 @@ export async function upsertGalleryOffer(payload: GalleryOfferInput): Promise<Ga
   return entry;
 }
 
-export async function deleteGalleryOffer(id: string): Promise<void> {
+export async function deleteGalleryOffer(businessId: string, id: string): Promise<void> {
   if (isSupabaseConfigured) {
-    readResult(await client().from('gallery_offers').delete().eq('id', id).select('id').single());
+    readResult(await client().from('gallery_offers').delete().eq('business_id', businessId).eq('id', id).select('id').single());
     return;
   }
   const { gallery } = await demo();
-  required(gallery.get(id));
+  tenantRecord(gallery.get(id), businessId);
   gallery.delete(id);
 }

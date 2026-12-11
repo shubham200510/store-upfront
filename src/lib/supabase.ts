@@ -41,6 +41,8 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      apply_catalog_starter: { Args: { p_business_id: string; p_titles: string[] }; Returns: Section[] };
+      shop_event_counts: { Args: { p_business_id: string }; Returns: { event: AnalyticsEvent['event_type']; count: number }[] };
       claim_matching_business: { Args: Record<string, never>; Returns: number };
       set_business_owner_invitation: { Args: { p_business_id: string; p_email: string | null }; Returns: undefined };
       create_whatsapp_order: { Args: { payload: CreateWhatsappOrderPayload }; Returns: CreateWhatsappOrderResult };
