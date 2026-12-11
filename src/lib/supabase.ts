@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { MenuEntry, Receipt } from '@/types/shopTools';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
 import type {   
   CreateWhatsappOrderPayload,
@@ -41,6 +42,8 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      import_reviewed_menu: { Args: { p_shop: string; p_rows: MenuEntry[] }; Returns: { sections: Section[]; items: Item[]; skipped: number } };
+      order_receipt: { Args: { p_shop: string; p_order: string }; Returns: Receipt | null };
       apply_catalog_starter: { Args: { p_business_id: string; p_titles: string[] }; Returns: Section[] };
       shop_event_counts: { Args: { p_business_id: string }; Returns: { event: AnalyticsEvent['event_type']; count: number }[] };
       claim_matching_business: { Args: Record<string, never>; Returns: number };

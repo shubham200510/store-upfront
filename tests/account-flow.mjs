@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
@@ -78,6 +79,30 @@ try {
   await dashboard();
   await page.reload();
   await dashboard();
+  // Exercise parallel saves and the actual owner receipt workflow on the disposable DB.
+  const shopId = randomUUID();
+  const orderId = randomUUID();
+  sql(`insert into public.businesses(id,slug,name,category,whatsapp_number,owner_user_id)
+    values ('${shopId}','fixture-${shopId}','Receipt test shop','cafe','9999999999','${id}');
+    insert into public.orders(id,business_id,order_number,request_id,customer_name,customer_phone,subtotal,grand_total)
+    values ('${orderId}','${shopId}','T-${orderId}','test-request','Buyer','9999999999',45,45);
+    insert into public.order_lines(order_id,item_name,quantity,unit_price,line_total)
+    values ('${orderId}','Chai',1,45,45)`);
+  const menu = JSON.stringify(Array.from({length:80}, (_, n) => ({section:'Menu', name:'Item '+n, price:n+1})));
+  const save = `begin; set local role authenticated; set local request.jwt.claims='{"sub":"${id}","role":"authenticated"}';
+    select public.import_reviewed_menu('${shopId}','${menu}')->>'skipped'; commit;`;
+  await Promise.all(Array.from({length:8}, () => promisify(execFile)('docker',['exec','supabase_db_store-upfront',
+    'psql','-XAt','-v','ON_ERROR_STOP=1','-U','postgres','-d','postgres','-c',save])));
+  assert.equal(sql(`select count(*) from public.items where business_id='${shopId}'`),'80');
+  assert.equal(sql(`select count(*) from public.sections where business_id='${shopId}'`),'1');
+  await page.reload();
+  await page.getByRole('button',{name:'Prepare PDF receipt'}).click();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download PDF'}).click();
+  const downloaded = await downloading;
+  assert.equal(downloaded.suggestedFilename(), 'Receipt-T-'+orderId+'.pdf');
+  assert.equal(readFileSync(await downloaded.path()).subarray(0,5).toString(), '%PDF-');
+  console.log('Eight concurrent 80-item imports persisted 80 rows. An owner downloaded the saved order as a PDF.');
   await logout();
   await page.goto(origin + '/manage');
   await page.getByRole('heading', { name: 'Sign in to your store' }).waitFor();

@@ -6,6 +6,8 @@ import type { BusinessWorkspace } from '@/lib/adminApi';
 import type { Item, Section } from '@/types/business';
 import { CatalogMediaEditor } from './CatalogMediaEditor';
 import { CatalogBulkImport } from './CatalogBulkImport';
+import { MenuImport } from './MenuImport';
+import { supabase } from '@/lib/supabase';
 import { CatalogSections } from './CatalogSections';
 import { catalogStarters } from '@/config/catalogStarters';
 import { ItemEditorModal } from './ItemEditorModal';
@@ -49,6 +51,7 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
       <h2 className="font-serif text-2xl font-semibold">Catalog &amp; Offers</h2>
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className={`text-sm ${feedback.error ? 'text-red-800' : 'text-stone-700'}`}>{feedback.message}</p>}
       <CatalogBulkImport workspace={workspace} disabled={busy} onChange={onChange} />
+      {supabase && import.meta.env.VITE_CATALOG_AI_ENABLED === 'true' && <MenuImport key={business.id} shop={business.id} onChange={onChange} />}
       {!sections.length && <button type="button" disabled={busy} className="rounded-lg border px-4 py-2"
         onClick={() => void mutate(async () => {
           const added = await applyCatalogStarter(business.id, catalogStarters[business.category]);
