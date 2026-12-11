@@ -28,3 +28,33 @@ One React application serves every business. The public route resolves the tenan
 Scope tenant-owned records to the business. Enforce publication and tenant access in Supabase row-level security. React route guards guide navigation. Supabase policies enforce access to the underlying records. Keep privileged Supabase keys on the server.
 
 This document describes the target architecture for later implementation.
+
+## Shop foundation rollout
+
+Apply `20261211120000_shop_foundation.sql` before releasing this frontend. On a
+staging copy, check existing add-ons with the following read-only query. Any
+result needs owner attribution before applying the migration; the migration
+aborts on inconsistent data and never rewrites it.
+
+```sql
+select a.id, a.business_id as addon_shop, i.business_id as item_shop
+from public.item_addons a join public.items i on i.id = a.item_id
+where a.business_id <> i.business_id;
+```
+
+Run `tests/shop-foundation.sql` on the migrated test database. It uses two
+synthetic shops in a rolled-back transaction and exercises owner permissions,
+starter retries, the draft quota and the add-on foreign key.
+
+An empty shop catalog can apply its category starter once from Catalog & Offers.
+The operation creates shop-owned section rows in one transaction. Owners can
+rename them and supply their own prices and items.
+
+For optional AI drafts, configure `OPENAI_API_KEY` and `CATALOG_AI_MODEL` as
+Supabase Edge Function secrets. Choose a model available to that account that
+supports Chat Completions and max_completion_tokens. Deploy `catalog-draft`,
+then build the frontend with `VITE_CATALOG_AI_ENABLED=true`. Only the item name
+is sent to the provider. Each shop gets 20 attempts per UTC day, including
+provider failures. The owner previews the suggestion, chooses Use this draft,
+then saves the item. Disable the UI flag and remove the function secret to
+turn off both the UI and server-side generation.

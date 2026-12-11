@@ -158,10 +158,12 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     let debounce: number | undefined;
 
     const refresh = () => {
-      activeRefresh?.abort();
+      if (document.hidden || disposed) return;
+      if (activeRefresh) { pending = true; return; }
       const current = new AbortController();
       activeRefresh = current;
 
+      const deadline = window.setTimeout(() => current.abort(), 10000);
       void loadStorefront(slug, current.signal).then(
         (data) => {
           if (disposed || current.signal.aborted) return;
@@ -171,9 +173,14 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
           // A failed background refresh keeps the last good catalogue on screen.
           if (!current.signal.aborted) console.warn('Could not refresh the storefront.', error);
         },
-      );
+      ).finally(() => {
+        window.clearTimeout(deadline);
+        activeRefresh = null;
+        if (pending && !disposed) { pending = false; scheduleRefresh(); }
+      });
     };
 
+    let pending = false;
     const scheduleRefresh = () => {
       window.clearTimeout(debounce);
       debounce = window.setTimeout(refresh, 400);
@@ -189,11 +196,13 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
       .subscribe();
 
     const fallback = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', scheduleRefresh);
 
     return () => {
       disposed = true;
       window.clearTimeout(debounce);
       window.clearInterval(fallback);
+      document.removeEventListener('visibilitychange', scheduleRefresh);
       activeRefresh?.abort();
       void client.removeChannel(channel);
     };

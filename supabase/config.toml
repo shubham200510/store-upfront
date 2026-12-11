@@ -2,3 +2,7 @@ project_id = "store-upfront"
 
 [functions.phone-login]
 verify_jwt = false
+
+# PostgREST authenticates the caller's token before the quota RPC can succeed.
+[functions.catalog-draft]
+verify_jwt = false
