@@ -162,7 +162,8 @@ try {
   await capture('owner-overview');
   await page.getByRole('button',{name:'Check UPI',exact:true}).click();
   await page.getByText('UPI · awaiting bank confirmation',{exact:true}).waitFor();
-  await page.getByRole('button',{name:'Accept order'}).click();
+  assert.equal(await page.locator('article.su-order').count(),1);
+  await page.locator('article.su-order').filter({hasText:'UPI · awaiting bank confirmation'}).getByRole('button',{name:'Accept order'}).click();
   await page.getByRole('button',{name:'Start preparing'}).waitFor();
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Menu',exact:true}).click();

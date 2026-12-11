@@ -14,8 +14,9 @@ export type OrderView = 'active' | 'payment' | 'history';
 const pageSize=12;
 const closedStatuses: OrderStatus[]=['completed','cancelled','expired'];
 export function useShopOrders(businessId: string, view: OrderView, page: number) {
-  const [orders, setOrders] = useState<OrderWithLines[]>([]);
-  const [hasMore,setHasMore]=useState(false);
+  const key = businessId+'/'+view+'/'+page;
+  const [result,setResult] = useState<{key:string;orders:OrderWithLines[];hasMore:boolean}>();
+  const visible = result?.key === key ? result : undefined;
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
@@ -53,8 +54,7 @@ export function useShopOrders(businessId: string, view: OrderView, page: number)
         .overrideTypes<OrderWithLines[], { merge: false }>();
       if (controller.signal.aborted) return;
       if (error) throw error;
-      setHasMore(data.length>pageSize);
-      setOrders(data.slice(0,pageSize));
+      setResult({key,orders:data.slice(0,pageSize),hasMore:data.length>pageSize});
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
@@ -69,7 +69,7 @@ export function useShopOrders(businessId: string, view: OrderView, page: number)
         setRefreshing(false);
       }
     }
-  }, [businessId,view,page]);
+  }, [businessId,view,page,key]);
 
   useEffect(() => {
     void loadOrders();
@@ -139,5 +139,5 @@ export function useShopOrders(businessId: string, view: OrderView, page: number)
     }
   }
 
-  return { orders, hasMore, isLoading, refreshing, updatingOrderId, errorMessage, loadOrders, updateStatus };
+  return { orders: visible?.orders ?? [], hasMore: visible?.hasMore ?? false, isLoading: isLoading || (!visible && !errorMessage), refreshing, updatingOrderId, errorMessage, loadOrders, updateStatus };
 }
