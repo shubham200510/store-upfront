@@ -50,8 +50,19 @@ export function CatalogEditor({ workspace, onChange }: CatalogEditorProps) {
     <section className="space-y-5" aria-label="Catalog and offers">
       <h2 className="font-serif text-2xl font-semibold">Catalog &amp; Offers</h2>
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className={`text-sm ${feedback.error ? 'text-red-800' : 'text-stone-700'}`}>{feedback.message}</p>}
-      <CatalogBulkImport workspace={workspace} disabled={busy} onChange={onChange} />
-      {supabase && import.meta.env.VITE_CATALOG_AI_ENABLED === 'true' && <MenuImport key={business.id} shop={business.id} onChange={onChange} />}
+      {supabase && <MenuImport key={business.id} shop={business.id} category={business.category}
+        aiEnabled={import.meta.env.VITE_CATALOG_AI_ENABLED === 'true'} onChange={onChange} />}
+      {items.length > 0 && <button type="button" disabled={busy} className="rounded-lg border px-4 py-2"
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const { buildPriceList, downloadPdf } = await import('@/lib/receiptPdf');
+            downloadPdf(buildPriceList(workspace));
+          } catch (failure) { setFeedback({message:errorText(failure),error:true}); }
+          finally { setBusy(false); }
+        }}>Download price list PDF</button>}
+      <details><summary className="cursor-pointer text-sm">Import a spreadsheet</summary>
+        <CatalogBulkImport workspace={workspace} disabled={busy} onChange={onChange} /></details>
       {!sections.length && <button type="button" disabled={busy} className="rounded-lg border px-4 py-2"
         onClick={() => void mutate(async () => {
           const added = await applyCatalogStarter(business.id, catalogStarters[business.category]);
