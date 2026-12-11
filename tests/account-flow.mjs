@@ -190,8 +190,11 @@ try {
   await form.locator('select[name="setup"]').selectOption('In progress');
   await form.locator('select[name="dispatch"]').selectOption('Print ready');
   await form.getByRole('button',{name:'Save workflow'}).click();
-  await page.getByRole('table').getByText('Growth',{exact:true}).waitFor();
-  await page.getByRole('table').getByText('Print ready',{exact:true}).waitFor();
+  await page.getByText('Shop workflow saved.',{exact:true}).waitFor();
+  assert.equal(sql(`select plan||'/'||dispatch from public.shop_operations where business_id='${shopId}'`),'Growth/Print ready');
+  const shopRow=page.getByRole('row').filter({hasText:'Roast House Cafe'});
+  await shopRow.getByRole('cell',{name:/Growth/}).waitFor();
+  await shopRow.getByRole('cell',{name:'Print ready',exact:true}).waitFor();
   await page.evaluate(()=>window.scrollTo(0,0)); await capture('super-admin-overview');
   await page.getByRole('button',{name:'Plans & billing',exact:true}).click();
   await page.getByRole('heading',{name:'Website callback requests'}).waitFor();
