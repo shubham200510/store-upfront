@@ -83,6 +83,9 @@ export interface ItemMetadata {
 }
 
 export interface Business {
+  upi_vpa?: string | null;
+  upi_mcc?: string | null;
+  accepting_orders?: boolean;
   id: string;
   slug: string;
   name: string;
@@ -213,6 +216,12 @@ export interface Customer {
 }
 
 export interface Order {
+  payment_method?: 'later' | 'upi';
+  received_at?: string | null;
+  bank_reference?: string | null;
+  payee_vpa?: string | null;
+  payee_name?: string | null;
+  payee_mcc?: string | null;
   id: string;
   business_id: string;
   customer_id: string | null;
@@ -277,6 +286,10 @@ export interface CreateWhatsappOrderPayload {
 }
 
 export interface CreateWhatsappOrderResult {
+  received_at?: string | null;
+  payee_vpa?: string | null;
+  payee_name?: string | null;
+  payee_mcc?: string | null;
   order_id: string;
   order_number: string;
   subtotal: number;

@@ -1,6 +1,6 @@
 import { startShopUrl } from '@/config/agencyContact';
 
-export function LandingHero() {
+export function LandingHero({demos=true,pricing=false}:{demos?:boolean;pricing?:boolean}) {
   return (
     <>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
@@ -50,7 +50,8 @@ export function LandingHero() {
           </a>
           <nav className="nl" aria-label="Primary">
             <a href="#how">How It Works</a>
-            <a href="#storefronts">Storefronts</a>
+            {demos && <a href="#storefronts">Storefronts</a>}
+            {pricing && <a href="#pricing">Pricing</a>}
             <a href="#faq">FAQ</a>
             <a href="#contact">Contact</a>
           </nav>
@@ -88,9 +89,9 @@ export function LandingHero() {
                 </svg>
                 Chat on WhatsApp
               </a>
-              <a className="b b2" href="#storefronts">
+              {demos && <a className="b b2" href="#storefronts">
                 Explore Storefronts
-              </a>
+              </a>}
             </div>
           </div>
           <div className="hv hi d4" aria-hidden="true">

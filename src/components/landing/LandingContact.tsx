@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/supabase';
 import { useState } from 'react';
 import {
   AGENCY_EMAIL,
@@ -9,9 +10,22 @@ import {
 import { landingDemos } from './landingContent';
 const cats = landingDemos.map((demo) => demo.label);
 
-export function LandingContact() {
+export function LandingContact({email=AGENCY_EMAIL}:{email?:string}) {
   const [phone, setPhone] = useState('');
   const [cat, setCat] = useState<string>(cats[0]);
+  const [callback,setCallback]=useState(''),[requesting,setRequesting]=useState(false);
+  async function requestCallback() {
+    const digits=phone.replace(/[\s-]/g,'');
+    if(!/^[6-9]\d{9}$/.test(digits)){setCallback('Enter your 10-digit mobile number.');return;}
+    if(!publicCatalog||requesting)return;
+    setRequesting(true);
+    try {
+      const {error}=await publicCatalog.rpc('request_callback',{p_phone:digits,p_category:cat});
+      if(error)throw error;
+      setCallback('Callback requested. Our team can reach you on +91 '+digits+'.');
+    }catch{setCallback('Could not save your request. Retry or message us on WhatsApp.');}
+    finally{setRequesting(false);}
+  }
   const fwa = buildWhatsAppUrl(
     'Hi StoreUpfront, I run a ' +
       cat +
@@ -42,11 +56,11 @@ export function LandingContact() {
                 </svg>
                 WhatsApp us
               </a>
-              <a href={`mailto:${AGENCY_EMAIL}`}>
+              <a href={`mailto:${email}`}>
                 <svg className="ic">
                   <use href="#ml"></use>
                 </svg>
-                {AGENCY_EMAIL}
+                {email}
               </a>
             </div>
           </div>
@@ -82,6 +96,9 @@ export function LandingContact() {
               </svg>
               Get in Touch on WhatsApp
             </a>
+            {publicCatalog && <><button type="button" className="b" disabled={requesting} onClick={()=>void requestCallback()}>Request a callback</button>
+            <small>By requesting a callback, you agree to a call about your shop setup.</small>
+            {callback && <p role="status">{callback}</p>}</>}
           </div>
         </div>
       </section>

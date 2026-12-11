@@ -12,7 +12,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-[#F7F4EF] text-[#241D18]">
       <header className="border-b border-stone-300 bg-[#FFFCF7]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-7">
-          <Link to="/" className="text-base font-bold [font-family:Georgia,serif] hover:underline">Local Growth Kit</Link>
+          <Link to="/" className="text-base font-bold text-emerald-950 hover:underline">StoreUpfront</Link>
           <nav aria-label="Admin areas" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             {auth.isSuperAdmin && <Link to="/super-admin" className="underline-offset-4 hover:underline">Agency</Link>}
             <Link to="/manage" className="underline-offset-4 hover:underline">Owner panel</Link>

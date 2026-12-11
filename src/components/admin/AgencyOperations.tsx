@@ -1,0 +1,520 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import type { ShopOps, ConsolePlan, Collection, PlatformPreferences } from '@/types/console';
+import type { Business } from '@/types/business';
+import { Metric } from './ConsoleLayout';
+import { buttonClass, fieldClass, primaryClass } from './adminUi';
+import { formatINR } from '@/lib/format';
+
+export const demoShop = (id: string) => /^10000000-0000-4000-8000-0000000000(?:0[1-9]|1[0-5])$/.test(id);
+export const adminTabs = [
+  ['overview', 'Command overview'],
+  ['setup', 'Setup queue'],
+  ['shops', 'All shops'],
+  ['dispatch', 'Standee dispatch'],
+  ['billing', 'Plans & billing'],
+  ['demos', 'Demo templates'],
+  ['settings', 'Platform settings'],
+] as const;
+export type AgencyTab = (typeof adminTabs)[number][0];
+const stages = ['Pending', 'In progress', 'Ready'],
+  shipping = ['Not ordered', 'Design', 'Print ready', 'Shipped', 'Delivered'];
+const emptyOps = (id: string): ShopOps => ({
+  business_id: id,
+  plan: null,
+  renewal: null,
+  setup: 'Pending',
+  dispatch: 'Not ordered',
+});
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+function csv(collections: Collection[], shops: Business[]) {
+  const cell = (s: string) => '"' + (/^[=+@\-\t\r]/.test(s) ? "'" : '') + s.replaceAll('"', '""') + '"';
+  const names = new Map(shops.map((s) => [s.id, s.name]));
+  const rows = [
+    ['Shop', 'Amount INR', 'Reference', 'Recorded at'],
+    ...collections.map((c) => [
+      names.get(c.business_id) ?? c.business_id,
+      String(c.amount),
+      c.reference,
+      c.recorded_at,
+    ]),
+  ];
+  const url = URL.createObjectURL(
+    new Blob([rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }),
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'storeupfront-collections.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+async function allPages<T>(
+  read: (start: number, end: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+) {
+  const rows: T[] = [];
+  for (;;) {
+    const { data, error } = await read(rows.length, rows.length + 499);
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'PGRST103' && rows.length)
+      return rows;
+    if (error || !data) throw Error('Could not load operations.');
+    rows.push(...data);
+    if (data.length < 500) return rows;
+  }
+}
+export function AgencyOperations({
+  shops,
+  tab,
+  onManage,
+}: {
+  shops: Business[];
+  tab: AgencyTab;
+  onManage: (shop: Business) => void;
+}) {
+  const [ops, setOps] = useState<ShopOps[]>([]),
+    [plans, setPlans] = useState<ConsolePlan[]>([]),
+    [ledger, setLedger] = useState<Collection[]>([]);
+  const [leads, setLeads] = useState<
+    { id: string; phone: string; category: string; created_at: string; contacted: boolean }[]
+  >([]);
+  const [collectionsTotal, setCollectionsTotal] = useState(0);
+  const [prefs, setPrefs] = useState<PlatformPreferences>(),
+    [ready, setReady] = useState(false),
+    [revision, reload] = useState(0);
+  const [message, setMessage] = useState(''),
+    [busy, setBusy] = useState(false),
+    [editing, edit] = useState<string>(),
+    [planEdit, editPlan] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    const db = supabase;
+    if (!db) return;
+    Promise.all([
+      allPages((a, b) => db.from('shop_operations').select('*').order('business_id').range(a, b)),
+      db.from('platform_plans').select('*').order('annual').throwOnError(),
+      tab === 'billing'
+        ? db
+            .from('subscription_collections')
+            .select('*')
+            .order('recorded_at', { ascending: false })
+            .order('id')
+            .limit(25)
+            .throwOnError()
+        : Promise.resolve({ data: [] }),
+      tab === 'overview'
+        ? db.rpc('annual_subscription_collections').throwOnError()
+        : Promise.resolve({ data: 0 }),
+      tab === 'billing'
+        ? db
+            .from('website_enquiries')
+            .select('*')
+            .eq('contacted', false)
+            .order('created_at')
+            .limit(50)
+            .throwOnError()
+        : Promise.resolve({ data: [] }),
+      db.from('platform_preferences').select('*').eq('id', true).single().throwOnError(),
+    ])
+      .then(([o, p, l, total, requests, g]) => {
+        if (live) {
+          setLeads(requests.data);
+          setOps(o);
+          setPlans(p.data);
+          setLedger(l.data);
+          setCollectionsTotal(total.data);
+          setPrefs(g.data);
+          setReady(true);
+        }
+      })
+      .catch(() => {
+        if (live) setMessage('Operations unavailable. Check the connection and migration.');
+      });
+    return () => {
+      live = false;
+    };
+  }, [revision, tab]);
+  async function save(action: () => PromiseLike<{ error: unknown }>, success: string) {
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const { error } = await action();
+      if (error) throw error;
+      setMessage(success);
+      edit(undefined);
+      editPlan(undefined);
+      reload((r) => r + 1);
+    } catch {
+      setMessage('Could not save. Check values, duplicate references and agency access.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const real = shops.filter((b) => !demoShop(b.id)),
+    map = new Map(ops.map((o) => [o.business_id, o]));
+  const pending = real.filter((b) => map.get(b.id)?.setup !== 'Ready'),
+    dispatch = real.filter((b) =>
+      ['Design', 'Print ready', 'Shipped'].includes(map.get(b.id)?.dispatch ?? ''),
+    );
+  const list = tab === 'dispatch' ? dispatch : pending;
+  const edited = real.find((s) => s.id === editing),
+    record = editing ? (map.get(editing) ?? emptyOps(editing)) : undefined;
+  const renewals = ops
+    .filter(
+      (o) =>
+        !demoShop(o.business_id) &&
+        o.renewal &&
+        o.renewal >= today() &&
+        Date.parse(o.renewal) - Date.parse(today()) <= 30 * 86400000,
+    )
+    .sort((a, b) => a.renewal!.localeCompare(b.renewal!));
+  return (
+    <div>
+      {message && (
+        <p role="status" className="su-panel">
+          {message}
+        </p>
+      )}
+      {!ready ? (
+        <button className={buttonClass} onClick={() => reload((r) => r + 1)}>
+          Refresh operations
+        </button>
+      ) : (
+        <>
+          {tab === 'overview' && (
+            <div className="su-metrics">
+              <Metric
+                name="Collections this year"
+                value={formatINR(collectionsTotal)}
+                detail="Recorded subscription receipts"
+              />
+              <Metric
+                name="Live client shops"
+                value={real.filter((s) => s.is_active).length}
+                detail="Demo shops excluded"
+              />
+              <Metric name="Setups pending" value={pending.length} />
+              <Metric name="Standees in progress" value={dispatch.length} />
+            </div>
+          )}
+          {['overview', 'setup', 'dispatch'].includes(tab) && (
+            <section className="su-panel">
+              <h3>{tab === 'dispatch' ? 'Standee fulfilment' : 'Setup queue'}</h3>
+              {!list.length && <p>No shops waiting here.</p>}
+              {list.slice(0, tab === 'overview' ? 5 : list.length).map((s) => (
+                <div key={s.id} className="su-row">
+                  <span>
+                    <strong>{s.name}</strong>
+                    <br />
+                    {s.city} · {map.get(s.id)?.plan ?? 'Plan unassigned'} ·{' '}
+                    {tab === 'dispatch' ? map.get(s.id)?.dispatch : (map.get(s.id)?.setup ?? 'Pending')}
+                  </span>
+                  <button className={buttonClass} onClick={() => edit(s.id)}>
+                    Update workflow
+                  </button>
+                </div>
+              ))}
+            </section>
+          )}
+          {['setup', 'dispatch', 'billing', 'shops'].includes(tab) && (
+            <label className="block mb-4">
+              Shop operations
+              <select className={fieldClass} value={editing ?? ''} onChange={(e) => edit(e.target.value)}>
+                <option value="">Choose a client shop</option>
+                {real.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} · {s.city}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {edited && record && (
+            <form
+              key={edited.id}
+              className="su-panel grid gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void save(
+                  () =>
+                    supabase!
+                      .from('shop_operations')
+                      .upsert({
+                        business_id: edited.id,
+                        setup: String(f.get('setup')),
+                        dispatch: String(f.get('dispatch')),
+                        plan: String(f.get('plan')) || null,
+                        renewal: String(f.get('renewal')) || null,
+                      }),
+                  'Shop workflow saved.',
+                );
+              }}
+            >
+              <h3>{edited.name}</h3>
+              {(
+                [
+                  ['setup', stages, record.setup],
+                  ['dispatch', shipping, record.dispatch],
+                  ['plan', ['', ...plans.map((p) => p.name)], record.plan ?? ''],
+                ] as const
+              ).map(([key, values, initial]) => (
+                <label key={key}>
+                  {key}
+                  <select className={fieldClass} name={key} defaultValue={initial}>
+                    {values.map((v) => (
+                      <option key={v} value={v}>
+                        {v || 'Unassigned'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <label>
+                Renewal date
+                <input
+                  type="date"
+                  className={fieldClass}
+                  name="renewal"
+                  defaultValue={record.renewal ?? ''}
+                />
+              </label>
+              <button disabled={busy} className={primaryClass}>
+                Save workflow
+              </button>
+              <button type="button" className={buttonClass} onClick={() => onManage(edited)}>
+                Manage storefront
+              </button>
+            </form>
+          )}
+          {tab === 'billing' && (
+            <>
+              <div className="su-metrics">
+                {plans.map((p) => (
+                  <section key={p.name} className="su-panel">
+                    <h3>{p.name}</h3>
+                    <strong>{formatINR(p.annual)} / year</strong>
+                    <p>
+                      {formatINR(p.monthly)} / month · {p.standees} standees
+                    </p>
+                    <button className={buttonClass} onClick={() => editPlan(p.name)}>
+                      Edit {p.name}
+                    </button>
+                    {planEdit === p.name && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const f = new FormData(e.currentTarget);
+                          void save(
+                            () =>
+                              supabase!
+                                .from('platform_plans')
+                                .update({
+                                  monthly: Number(f.get('monthly')),
+                                  annual: Number(f.get('annual')),
+                                  standees: Number(f.get('standees')),
+                                })
+                                .eq('name', p.name),
+                            'Draft prices saved.',
+                          );
+                        }}
+                      >
+                        {(['monthly', 'annual', 'standees'] as const).map((k) => (
+                          <label key={k}>
+                            {k}
+                            <input
+                              name={k}
+                              className={fieldClass}
+                              required
+                              type="number"
+                              min={k === 'standees' ? 0 : 1}
+                              defaultValue={p[k]}
+                            />
+                          </label>
+                        ))}
+                        <button className={primaryClass} disabled={busy}>
+                          Save draft
+                        </button>
+                      </form>
+                    )}
+                  </section>
+                ))}
+              </div>
+              <div className="su-panel">
+                <button
+                  disabled={busy}
+                  className={primaryClass}
+                  onClick={() =>
+                    void save(
+                      () => supabase!.rpc('publish_plan_prices'),
+                      'Current prices published to homepage.',
+                    )
+                  }
+                >
+                  Publish prices to website
+                </button>
+              </div>
+              <section className="su-panel">
+                <h3>Renewals in the next 30 days</h3>
+                {!renewals.length
+                  ? 'No upcoming renewals.'
+                  : renewals.map((o) => (
+                      <div className="su-row" key={o.business_id}>
+                        {shops.find((s) => s.id === o.business_id)?.name} · {o.plan} · {o.renewal}
+                        <button className={buttonClass} onClick={() => edit(o.business_id)}>
+                          Manage
+                        </button>
+                      </div>
+                    ))}
+              </section>
+              <section className="su-panel">
+                <h3>Website callback requests</h3>
+                {!leads.length && <p>No pending requests.</p>}
+                {leads.map((lead) => (
+                  <div key={lead.id} className="su-row">
+                    <span>
+                      {lead.category} · <a href={'tel:+91' + lead.phone}>{lead.phone}</a>
+                      <br />
+                      <small>
+                        {new Date(lead.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
+                      </small>
+                    </span>
+                    <button
+                      disabled={busy}
+                      className={buttonClass}
+                      onClick={() =>
+                        void save(
+                          () =>
+                            supabase!.from('website_enquiries').update({ contacted: true }).eq('id', lead.id),
+                          'Enquiry marked contacted.',
+                        )
+                      }
+                    >
+                      Mark contacted
+                    </button>
+                  </div>
+                ))}
+              </section>
+              <form
+                className="su-panel grid gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  void save(
+                    () =>
+                      supabase!
+                        .from('subscription_collections')
+                        .insert({
+                          business_id: String(f.get('shop')),
+                          amount: Number(f.get('amount')),
+                          reference: String(f.get('ref')).trim(),
+                        }),
+                    'Collection recorded.',
+                  );
+                }}
+              >
+                <h3>Record a subscription collection</h3>
+                <label>
+                  Business
+                  <select required name="shop" className={fieldClass}>
+                    <option value="">Choose shop</option>
+                    {real.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Amount received (₹)
+                  <input className={fieldClass} name="amount" type="number" min=".01" step=".01" required />
+                </label>
+                <label>
+                  Payment reference
+                  <input className={fieldClass} name="ref" minLength={4} maxLength={80} required />
+                </label>
+                <button className={primaryClass} disabled={busy}>
+                  Record received payment
+                </button>
+              </form>
+              <section className="su-panel">
+                <h3>Collection history</h3>
+                <button
+                  className={buttonClass}
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const history = await allPages((a, b) =>
+                        supabase!
+                          .from('subscription_collections')
+                          .select('*')
+                          .order('recorded_at', { ascending: false })
+                          .order('id')
+                          .range(a, b),
+                      );
+                      csv(history, shops);
+                    } catch {
+                      setMessage('Could not export collections. Retry.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Export collections CSV
+                </button>
+                {ledger.slice(0, 25).map((c) => (
+                  <div key={c.id} className="su-row">
+                    {shops.find((s) => s.id === c.business_id)?.name} · {formatINR(c.amount)} · {c.reference}
+                  </div>
+                ))}
+              </section>
+            </>
+          )}
+          {tab === 'settings' && prefs && (
+            <form
+              className="su-panel grid gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void save(
+                  () =>
+                    supabase!
+                      .from('platform_preferences')
+                      .update({
+                        yearly_default: f.has('annual'),
+                        show_demos: f.has('demos'),
+                        support_email: String(f.get('email')).trim() || null,
+                      })
+                      .eq('id', true),
+                  'Website preferences saved.',
+                );
+              }}
+            >
+              <h3>Website controls</h3>
+              <label>
+                <input type="checkbox" name="annual" defaultChecked={prefs.yearly_default} /> Show yearly
+                pricing first
+              </label>
+              <label>
+                <input type="checkbox" name="demos" defaultChecked={prefs.show_demos} /> Show homepage demo
+                gallery
+              </label>
+              <label>
+                Public support email
+                <input
+                  type="email"
+                  name="email"
+                  className={fieldClass}
+                  defaultValue={prefs.support_email ?? ''}
+                />
+              </label>
+              <button className={primaryClass} disabled={busy}>
+                Save website controls
+              </button>
+            </form>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -8,7 +8,7 @@ import { normalizeIndianPhone } from './whatsapp';
 /** Fields an owner may change from the dashboard. Slug, category, status and owner stay agency-controlled. */
 export type OwnerSettings = Pick<Business,
   'name' | 'tagline' | 'bio' | 'city' | 'address' | 'phone' | 'whatsapp_number' | 'instagram_url'
-  | 'google_maps_url' | 'google_review_url' | 'logo_url' | 'cover_image_url' | 'timings' | 'theme_config'>;
+  | 'google_maps_url' | 'google_review_url' | 'logo_url' | 'cover_image_url' | 'timings' | 'theme_config' | 'upi_vpa' | 'upi_mcc'>;
 
 const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const colorKeys = ['background', 'text', 'accent'] as const;
@@ -67,10 +67,16 @@ export function readOwnerSettings(form: FormData, business: Business): OwnerSett
   if (!/^\d{10,15}$/.test(whatsapp)) throw new Error('Enter a valid WhatsApp number.');
 
   const review = formUrl(form, 'google_review_url');
+  const vpa = formText(form,'upi_vpa');
+  const mcc = formText(form,'upi_mcc');
+  if ((vpa || mcc) && (!/^[a-z\d._-]{2,128}@[a-z\d]{2,64}$/i.test(vpa) || !/^\d{4}$/.test(mcc))) {
+    throw new Error('Enter both your merchant UPI ID and the four-digit category code issued by your bank.');
+  }
   if (review && !getGoogleReviewDestination(review)) throw new Error('Enter a direct Google Review or Google Maps link.');
 
   return {
     name,
+    ...(form.has('upi_vpa') ? { upi_vpa:vpa || null, upi_mcc:mcc || null } : {}),
     tagline: limited(form, 'tagline', 'Tagline') || null,
     bio: limited(form, 'bio', 'About text') || null,
     city: limited(form, 'city', 'City') || null,

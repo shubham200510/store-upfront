@@ -26,13 +26,16 @@ export function createRequestId(): string {
 
 export async function submitWhatsappOrder(
   payload: CreateWhatsappOrderPayload,
+  method: 'later' | 'upi' = 'later',
 ): Promise<CreateWhatsappOrderResult> {
   if (!publicCatalog) throw new Error('The storefront connection is misconfigured.');
 
-  const { data, error } = await publicCatalog.rpc('create_whatsapp_order', { payload });
+  const { data, error } = await publicCatalog.rpc('place_store_order', { payload, method });
 
   if (error || !data) {
     const message = error?.message ?? '';
+    if (message.includes('paused')) throw new Error('This shop has paused new orders.');
+    if (message.includes('UPI')) throw new Error('UPI is unavailable for this order. Choose Place order.');
     if (message.includes('too many pending orders')) {
       throw new Error('Too many orders from this number. Please try again in an hour.');
     }

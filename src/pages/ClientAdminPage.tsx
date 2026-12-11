@@ -10,39 +10,43 @@ import { CopyLinkButton, QrStandeeModal } from '@/components/admin/QrStandeeModa
 import { buttonClass, errorText, fieldClass, primaryClass } from '@/components/admin/adminUi';
 import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
 import { OrdersPanel } from '@/components/client/OrdersPanel';
+import { OwnerDesk } from '@/components/client/OwnerDesk';
+import { StatusPoster } from '@/components/client/StatusPoster';
+import { CustomerDirectory } from '@/components/client/CustomerDirectory';
+import { ConsoleLayout } from '@/components/admin/ConsoleLayout';
 import { authClient } from '@/lib/clientAuth';
 import { getStorefrontUrl } from '@/lib/qr';
 import type { Business } from '@/types/business';
 
 const ownerTabs = [
-  ['orders', 'Orders'],
-  ['catalog', 'Catalog & Offers'],
+  ['overview','Overview'],
+  ['orders', 'Live orders'],
+  ['catalog', 'Photo menu'],
+  ['customers','Customers CRM'],
+  ['poster','Status posters'],
   ['settings', 'Settings'],
   ['stats', '30-Day Stats'],
   ['share', 'QR & Share'],
 ] as const;
 
 function OwnerWorkspace({ business }: { business: Business }) {
-  const [tab, setTab] = useState<(typeof ownerTabs)[number][0]>('orders');
+  const [tab, setTab] = useState<(typeof ownerTabs)[number][0]>('overview');
+  const [switching,setSwitching]=useState(false),[notice,setNotice]=useState('');
   const [showStandee, setShowStandee] = useState(false);
   const { workspace, error, loading, updateWorkspace } = useAdminWorkspace(business.id);
   const storefront = getStorefrontUrl(business.slug);
 
   return (
-    <div className="space-y-5">
-      <div className="border-b border-stone-300 pb-3">
-        <h2 className="break-words font-serif text-3xl font-semibold">{business.name}</h2>
-        <p className="mt-1 text-sm text-stone-700">
-          <span className={business.is_active ? 'font-semibold text-emerald-900' : 'font-semibold'}>{business.is_active ? 'Active' : 'Inactive'}</span>
-          {business.city ? ` · ${business.city}` : ''}
-        </p>
-      </div>
-      <div role="group" aria-label="Owner panel views" className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
-        {ownerTabs.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
-            className={`${buttonClass} px-2 aria-pressed:border-stone-900 aria-pressed:bg-stone-900 aria-pressed:text-white`}>{label}</button>
-        ))}
-      </div>
+    <ConsoleLayout label={workspace?.business.name??business.name} subtitle="Shop owner" tabs={ownerTabs} active={tab} onSelect={setTab}>
+      <header className="su-header"><h2>{ownerTabs.find(t=>t[0]===tab)?.[1]}</h2><div className="flex flex-wrap gap-2">
+        <button className={buttonClass} disabled={!workspace||switching} onClick={async()=>{
+          if(!workspace)return;setSwitching(true);setNotice('');
+          const {data,error}=await authClient().from('businesses').update({accepting_orders:workspace.business.accepting_orders===false})
+            .eq('id',business.id).select().single();if(error)setNotice('Could not update order availability.');
+          else updateWorkspace(w=>({...w,business:data}));setSwitching(false);
+        }}>{workspace?.business.accepting_orders===false?'Orders paused · resume':'Orders open · pause'}</button>
+        <Link className={buttonClass} to={getStorefrontUrl(business.slug,'')}>View live storefront ↗</Link>
+      </div></header>{notice && <p role="alert">{notice}</p>}
 
       {tab === 'share' ? (
         <section className="space-y-3 rounded-md border border-stone-300 bg-[#FFFCF7] p-4">
@@ -58,6 +62,9 @@ function OwnerWorkspace({ business }: { business: Business }) {
         <>
           {loading && <p role="status">Loading workspace…</p>}
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+          {workspace && tab==='overview' && <OwnerDesk workspace={workspace} onChange={updateWorkspace}/>}
+          {tab==='customers' && <CustomerDirectory shop={business.id}/>}
+          {tab==='poster' && <StatusPoster business={workspace?.business??business}/>}
           {tab === 'orders' && <OrdersPanel businessId={business.id} />}
           {workspace && tab === 'catalog' && <CatalogEditor workspace={workspace} onChange={updateWorkspace} />}
           {workspace && tab === 'settings' && (
@@ -68,7 +75,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
         </>
       )}
       {showStandee && <QrStandeeModal business={workspace?.business ?? business} isOpen onClose={() => setShowStandee(false)} />}
-    </div>
+    </ConsoleLayout>
   );
 }
 
@@ -100,8 +107,8 @@ function OwnerDashboard({ userId }: { userId: string }) {
   const business = businesses?.find((row) => row.id === selectedId) ?? businesses?.[0];
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-7 sm:px-7 sm:py-10">
-      <h1 className="font-serif text-3xl font-semibold tracking-tight">Manage your business</h1>
+    <main className="mx-auto max-w-screen-2xl">
+      <h1 className={business?'sr-only':'px-6 py-6 text-3xl font-semibold'}>Manage your business</h1>
       {businesses && businesses.length > 1 && business && (
         <label className="grid max-w-sm gap-1 text-sm font-semibold">
           Storefront
