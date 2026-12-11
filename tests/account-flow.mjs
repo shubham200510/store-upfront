@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
 
@@ -21,7 +21,11 @@ for (const file of ['shop-foundation.sql','checkout-console.sql']) execFileSync(
   { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({viewport:{width:1440,height:960}});
+  mkdirSync('dashboard-previews',{recursive:true});
+  async function capture(name) {
+    await page.screenshot({path:'dashboard-previews/'+name+'.png', animations:'disabled'});
+  }
   // Fail closed if the frontend was built for a hosted project.
   await page.route('**/*', route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
     ? route.continue() : route.abort());
@@ -83,7 +87,7 @@ try {
   const shopId = randomUUID();
   const orderId = randomUUID();
   sql(`insert into public.businesses(id,slug,name,category,whatsapp_number,owner_user_id)
-    values ('${shopId}','fixture-${shopId}','Receipt test shop','cafe','9999999999','${id}');
+    values ('${shopId}','fixture-${shopId}','Roast House Cafe','cafe','9999999999','${id}');
     insert into public.orders(id,business_id,order_number,request_id,customer_name,customer_phone,subtotal,grand_total)
     values ('${orderId}','${shopId}','T-${orderId}','test-request','Buyer','9999999999',45,45);
     insert into public.order_lines(order_id,item_name,quantity,unit_price,line_total)
@@ -96,6 +100,7 @@ try {
   assert.equal(sql(`select count(*) from public.items where business_id='${shopId}'`),'80');
   assert.equal(sql(`select count(*) from public.sections where business_id='${shopId}'`),'1');
   await page.reload();
+  await page.getByText('Bill & order details',{exact:true}).click();
   const billEvent = page.waitForEvent('download');
   await page.getByRole('button',{name:'Download bill PDF'}).click();
   const bill = await billEvent;
@@ -141,7 +146,31 @@ try {
   assert.equal(intent.searchParams.get('am'),'1.00');
   assert.equal(sql(`select count(*) from public.orders where business_id='${shopId}' and payment_method='upi' and received_at is null`),'1');
   console.log('Guest checkout saved an unpaid UPI order with the correct recipient and server total.');
+  sql(`update public.businesses set city='Vadodara' where id='${shopId}';
+    update public.orders set order_number='SU-104' where id='${orderId}';
+    update public.items set name=case name
+      when 'Item 0' then 'Masala sandwich' when 'Item 1' then 'Cold coffee'
+      when 'Item 2' then 'Paneer roll' when 'Item 3' then 'Lemon soda' else name end
+      where business_id='${shopId}' and name in ('Item 0','Item 1','Item 2','Item 3');
+    insert into public.businesses(slug,name,city,category,whatsapp_number) values
+      ('console-velvet','Velvet Studio Salon','Ahmedabad','salon','9999999999'),
+      ('console-kesar','Shree Kesar Mithai','Surat','sweet_shop','9999999999');
+    insert into public.shop_operations(business_id,plan,renewal,setup,dispatch)
+      select id,'Starter',current_date+12,'Ready','Delivered' from public.businesses where slug='console-kesar';`);
   await page.goto(origin + '/manage');
+  await page.getByRole('button',{name:'Accept order'}).first().waitFor();
+  await capture('owner-overview');
+  await page.getByRole('button',{name:'Check UPI',exact:true}).click();
+  await page.getByText('UPI · awaiting bank confirmation',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Accept order'}).click();
+  await page.getByRole('button',{name:'Start preparing'}).waitFor();
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await page.getByRole('button',{name:'Live orders',exact:true}).click();
+  await page.getByRole('heading',{name:'Live orders queue'}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await capture('owner-mobile');
+  await page.setViewportSize({width:1440,height:960});
   console.log('Eight concurrent 80-item imports persisted 80 rows. An owner downloaded the saved order as a PDF.');
   await logout();
   await page.goto(origin + '/manage');
@@ -154,9 +183,21 @@ try {
   await page.getByRole('button',{name:'Sign In',exact:true}).click();
   await page.getByRole('link',{name:'Agency',exact:true}).click();
   await page.getByText('Live client shops',{exact:true}).waitFor();
+  await page.getByRole('row').filter({hasText:'Roast House Cafe'}).getByRole('button',{name:'Workflow',exact:true}).click();
+  const form=page.locator('form').filter({has:page.getByRole('button',{name:'Save workflow'})});
+  await form.locator('select[name="plan"]').selectOption('Growth');
+  await form.locator('select[name="setup"]').selectOption('In progress');
+  await form.locator('select[name="dispatch"]').selectOption('Print ready');
+  await form.getByRole('button',{name:'Save workflow'}).click();
+  await page.getByRole('table').getByText('Growth',{exact:true}).waitFor();
+  await page.getByRole('table').getByText('Print ready',{exact:true}).waitFor();
+  await page.evaluate(()=>window.scrollTo(0,0)); await capture('super-admin-overview');
   await page.getByRole('button',{name:'Plans & billing',exact:true}).click();
   await page.getByRole('heading',{name:'Website callback requests'}).waitFor();
   await page.getByRole('button',{name:'Edit Starter',exact:true}).waitFor();
+  await capture('super-admin-billing');
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   console.log('The agency overview and billing console loaded for a super admin.');
 
 } finally {

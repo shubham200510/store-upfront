@@ -1,60 +1,82 @@
+import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { OrderCard } from './OrderCard';
 import { OrderSound } from './OrderSound';
-import { useShopOrders } from './useShopOrders';
+import { useShopOrders, type OrderView } from './useShopOrders';
 
+const views: Record<OrderView, string> = { active: 'In progress', payment: 'Check UPI', history: 'History' };
 export function OrdersPanel({ businessId }: { businessId: string }) {
-  const { orders, isLoading, refreshing, updatingOrderId, errorMessage, loadOrders, updateStatus } = useShopOrders(businessId);
-  if (isLoading) {
-    return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-        Loading orders...
-      </div>
-    );
-  }
-
+  const [view, setView] = useState<OrderView>('active');
+  const [page, setPage] = useState(0);
+  const { orders, isLoading, refreshing, updatingOrderId, errorMessage, loadOrders, updateStatus, hasMore } =
+    useShopOrders(businessId, view, page);
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold text-slate-950">Orders</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Latest 100 saved orders, newest first.
-          </p>
+    <section className="su-order-queue">
+      <header className="su-panel-head">
+        <h2>Live orders queue</h2>
+        <div className="su-actions">
+          <OrderSound newest={view === 'active' && !page ? orders[0]?.id : undefined} />
+          <button
+            type="button"
+            className="su-icon"
+            aria-label="Refresh orders"
+            disabled={refreshing}
+            onClick={() => void loadOrders(true)}
+          >
+            <RefreshCw size={16} />
+          </button>
         </div>
-
-        <OrderSound newest={orders[0]?.id}/><button
-          type="button"
-          onClick={() => void loadOrders(true)}
-          disabled={refreshing}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
-        >
-          <RefreshCw
-            size={16}
-            aria-hidden="true"
-            className={refreshing ? 'animate-spin' : ''}
-          />
-          Refresh
-        </button>
+      </header>
+      <div className="su-filters">
+        {(Object.keys(views) as OrderView[]).map((key) => (
+          <button
+            key={key}
+            aria-pressed={key === view}
+            onClick={() => {
+              setPage(0);
+              setView(key);
+            }}
+          >
+            {views[key]}
+          </button>
+        ))}
       </div>
-
-      {errorMessage && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-          {errorMessage}
+      {errorMessage && <p role="alert">{errorMessage}</p>}
+      {isLoading ? (
+        <p className="su-empty" role="status">
+          Loading orders…
         </p>
-      )}
-
-      {orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <p className="font-medium text-slate-900">No orders yet</p>
-          <p className="mt-1 text-sm text-slate-600">
-            Orders will appear after customers place them on your storefront.
-          </p>
-        </div>
       ) : (
-        <div className="space-y-4">
-          {orders.map(order => <OrderCard key={order.id} order={order} isUpdating={updatingOrderId === order.id} updateStatus={updateStatus} />)}
-        </div>
+        <>
+          {!orders.length && !errorMessage && (
+            <p className="su-empty">
+              {view === 'active'
+                ? 'No orders waiting to be fulfilled.'
+                : view === 'payment'
+                  ? 'No UPI payments waiting for bank confirmation.'
+                  : 'No closed orders on this page.'}
+            </p>
+          )}
+          {orders.map((order) => (
+            <OrderCard
+              key={order.id}
+              order={order}
+              isUpdating={Boolean(updatingOrderId)}
+              updateStatus={updateStatus}
+            />
+          ))}
+        </>
+      )}
+      {(page > 0 || hasMore) && (
+        <footer className="su-pager">
+          <button disabled={!page || isLoading} onClick={() => setPage(page - 1)}>
+            Previous
+          </button>
+          <span>Page {page + 1}</span>
+          <button disabled={!hasMore || isLoading} onClick={() => setPage(page + 1)}>
+            Next
+          </button>
+        </footer>
       )}
     </section>
   );
