@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { MenuEntry, Receipt } from '@/types/shopTools';
+import type { ShopOps, ConsolePlan, Collection, DayStats, PlatformPreferences } from '@/types/console';
 import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth';
 import type {   
   CreateWhatsappOrderPayload,
@@ -27,6 +28,12 @@ type Table<Row, RequiredOnInsert extends keyof Row> = {
 type Database = {
   public: {
     Tables: {
+      website_enquiries: Table<{ id:string; phone:string; category:string; created_at:string; contacted:boolean },'phone'|'category'>;
+      shop_operations: Table<ShopOps, 'business_id'>;
+      platform_plans: Table<ConsolePlan, 'name' | 'monthly' | 'annual' | 'standees'>;
+      published_plans: Table<ConsolePlan, 'name' | 'monthly' | 'annual' | 'standees'>;
+      subscription_collections: Table<Collection, 'business_id' | 'amount' | 'reference'>;
+      platform_preferences: Table<PlatformPreferences, 'id'>;
       businesses: Table<Business, 'slug' | 'name' | 'category' | 'whatsapp_number'>;
       sections: Table<Section, 'business_id' | 'title'>;
       items: Table<Item, 'business_id' | 'section_id' | 'name' | 'price'>;
@@ -42,6 +49,12 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      annual_subscription_collections: { Args: Record<string, never>; Returns: number };
+      request_callback: { Args: {p_phone:string;p_category:string}; Returns: undefined };
+      owner_day: { Args: { p_shop: string }; Returns: DayStats };
+      place_store_order: { Args: { payload: CreateWhatsappOrderPayload; method: 'later' | 'upi' }; Returns: CreateWhatsappOrderResult };
+      confirm_bank_receipt: { Args: { p_shop: string; p_order: string; p_reference: string }; Returns: undefined };
+      publish_plan_prices: { Args: Record<string, never>; Returns: undefined };
       import_reviewed_menu: { Args: { p_shop: string; p_rows: MenuEntry[] }; Returns: { sections: Section[]; items: Item[]; skipped: number } };
       order_receipt: { Args: { p_shop: string; p_order: string }; Returns: Receipt | null };
       apply_catalog_starter: { Args: { p_business_id: string; p_titles: string[] }; Returns: Section[] };

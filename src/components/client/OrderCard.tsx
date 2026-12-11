@@ -2,6 +2,7 @@ import { MessageCircle } from 'lucide-react';
 import type { OrderStatus } from '@/types/business';
 import type { OrderWithLines } from './useShopOrders';
 import { ReceiptAction } from './ReceiptAction';
+import { BankReceipt } from './BankReceipt';
 
 import { statusLabels, statusStyles, nextActions, formatMoney, formatDate, whatsappUrl } from './orderDisplay';
 
@@ -21,7 +22,7 @@ export function OrderCard({ order, isUpdating, updateStatus }: { order: OrderWit
           <span
             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[order.status]}`}
           >
-            {statusLabels[order.status]}
+            {order.channel==='storefront' && order.status==='pending_whatsapp' ? 'New order' : statusLabels[order.status]}
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
@@ -58,6 +59,7 @@ export function OrderCard({ order, isUpdating, updateStatus }: { order: OrderWit
           </p>
         )}
 
+        <BankReceipt order={order}/>
         <a
           href={whatsappUrl(
             order.customer_phone,

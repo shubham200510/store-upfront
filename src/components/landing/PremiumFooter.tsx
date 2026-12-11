@@ -1,6 +1,6 @@
 import { AGENCY_EMAIL, AGENCY_PHONE_DISPLAY, AGENCY_PHONE_HREF, startShopUrl } from '@/config/agencyContact';
 
-export function PremiumFooter() {
+export function PremiumFooter({email=AGENCY_EMAIL, demos=true}:{email?:string;demos?:boolean}) {
   return (
     <>
       <footer className="ft">
@@ -22,7 +22,7 @@ export function PremiumFooter() {
               <h4>Explore</h4>
               <div className="fl">
                 <a href="#how">How It Works</a>
-                <a href="#storefronts">Storefronts</a>
+                {demos && <a href="#storefronts">Storefronts</a>}
                 <a href="#faq">FAQ</a>
                 <a href="/login">Owner Login</a>
                 <a href="/signup">Create Account</a>
@@ -37,11 +37,11 @@ export function PremiumFooter() {
                   </svg>
                   {AGENCY_PHONE_DISPLAY}
                 </a>
-                <a href={`mailto:${AGENCY_EMAIL}`}>
+                <a href={`mailto:${email}`}>
                   <svg className="ic">
                     <use href="#ml"></use>
                   </svg>
-                  {AGENCY_EMAIL}
+                  {email}
                 </a>
               </div>
             </div>

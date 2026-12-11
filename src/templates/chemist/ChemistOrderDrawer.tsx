@@ -1,4 +1,5 @@
 import { FileText, MessageCircle } from 'lucide-react';
+import { CheckoutActions, useCheckout } from '@/components/shared/CheckoutActions';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { formatINR } from '@/lib/format';
@@ -6,16 +7,13 @@ import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
 import {
   buildWhatsappOrderMessage,
   buildWhatsappUrl,
-  createRequestId,
-  markWhatsappOpened,
-  submitWhatsappOrder,
 } from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { PharmacyQuantity } from './PharmacyItemRow';
 
 interface ChemistOrderDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'id' | 'name' | 'whatsapp_number'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders'>;
   isOpen: boolean;
   attachPrescription: boolean;
   onPrescriptionChange: (attach: boolean) => void;
@@ -34,6 +32,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
   const [details, setDetails] = useState({ delivery: '', pickup: '' });
   const [note, setNote] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const checkout = useCheckout();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const shopPhone = normalizeIndianPhone(business.whatsapp_number);
@@ -53,7 +52,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
     ? buildWhatsAppBookingUrl({ businessName: business.name, phone: shopPhone, customerName: name, note: prescriptionNote, serviceNames: ['Prescription Medicine Order'] })
     : null;
 
-  async function handleCartOrder() {
+  async function handleCartOrder(paymentMode: 'later' | 'upi') {
     if (!hasItems || isSubmitting) return;
     const trimmedName = name.trim();
     const trimmedPhone = customerPhone.trim();
@@ -71,19 +70,18 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
     const combinedNote = [rxNote, trimmedNote || undefined].filter(Boolean).join('\n') || null;
 
     try {
-      const order = await submitWhatsappOrder({
+      const order = await checkout.place({
         business_id: business.id,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: fulfillmentAddress,
         customer_note: combinedNote,
-        request_id: createRequestId(),
         items: cart.items.map(({ item, selectedVariant, quantity }) => ({
           item_id: item.id,
           variant_id: selectedVariant?.id ?? null,
           quantity,
         })),
-      });
+      }, paymentMode);
 
       const message = buildWhatsappOrderMessage(order, {
         businessName: business.name,
@@ -98,10 +96,8 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
         })),
       });
 
-      await markWhatsappOpened(order.order_id);
-      onTrackEvent('whatsapp_click');
       setIsSubmitting(false);
-      window.location.href = buildWhatsappUrl(shopPhone, message);
+      checkout.finish(order, buildWhatsappUrl(shopPhone, message));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not place the order. Please try again.');
       setIsSubmitting(false);
@@ -125,10 +121,8 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
         {!shopPhone ? (
           <p className="text-sm text-slate-600">WhatsApp ordering is unavailable.</p>
         ) : hasItems ? (
-          <button type="button" onClick={() => void handleCartOrder()} disabled={isSubmitting} className={action}>
-            <MessageCircle size={17} aria-hidden="true" />
-            {isSubmitting ? 'Creating order...' : 'Continue on WhatsApp'}
-          </button>
+          <CheckoutActions business={business} busy={isSubmitting} payable={cart.subtotal > 0} saved={checkout.saved}
+            submit={handleCartOrder} onWhatsapp={() => onTrackEvent('whatsapp_click')} reset={() => { checkout.reset(); cart.clearCart(); onClose(); }} />
         ) : prescriptionUrl ? (
           <a href={prescriptionUrl} target="_blank" rel="noopener noreferrer"
             onClick={() => onTrackEvent('whatsapp_click')} className={action}>

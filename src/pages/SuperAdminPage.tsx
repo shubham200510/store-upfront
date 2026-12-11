@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AdminShell } from '@/components/admin/AdminShell';
+import { ConsoleLayout } from '@/components/admin/ConsoleLayout';
+import { AgencyOperations,adminTabs,demoShop } from '@/components/admin/AgencyOperations';
+import type { AgencyTab } from '@/components/admin/AgencyOperations';
 import { OwnerInvitationPanel } from '@/components/admin/OwnerInvitationPanel';
 import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards';
 import { BusinessFormModal } from '@/components/admin/BusinessFormModal';
@@ -14,6 +17,7 @@ import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business'
 import type { Business, BusinessCategory } from '@/types/business';
 
 function AgencyDashboard() {
+  const [tab,setTab]=useState<AgencyTab>('overview');
   const [businesses, setBusinesses] = useState<Business[]>();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<BusinessCategory | ''>('');
@@ -53,11 +57,13 @@ function AgencyDashboard() {
   const filter = query.trim().toLowerCase();
   const visible = (businesses ?? []).filter((business) => (
     (!category || business.category === category)
-    && [business.name, business.slug, business.city].some((value) => value?.toLowerCase().includes(filter))
+    && (tab==='demos'?demoShop(business.id):!demoShop(business.id))
+    && [business.name, business.slug, business.city,business.phone,business.whatsapp_number].some((value) => value?.toLowerCase().includes(filter))
   ));
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-7 sm:py-10">
+    <ConsoleLayout label="StoreUpfront HQ" subtitle="Super admin" tabs={adminTabs} active={tab} onSelect={t=>{setSelected(undefined);setTab(t);}}>
+    <main className="space-y-5">
       {selected ? (
         <>
           <button type="button" className={buttonClass} onClick={() => setSelected(undefined)}>Back to Businesses</button>
@@ -79,12 +85,12 @@ function AgencyDashboard() {
         <>
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-stone-300 pb-5">
             <div>
-              <h1 className="font-serif text-4xl font-semibold tracking-tight">Super Admin</h1>
-              <p className="mt-1 text-sm text-stone-700">Manage storefronts, catalogs, and QR stands.</p>
+              <h1 className="text-3xl font-semibold tracking-tight">{adminTabs.find(t=>t[0]===tab)?.[1]}</h1>
             </div>
-            <button type="button" className={primaryClass} disabled={!businesses} onClick={() => setForm('new')}>Create Business</button>
+            <button type="button" className={primaryClass} disabled={!businesses} onClick={() => setForm('new')}>Onboard new shop</button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+          {businesses && <AgencyOperations key={tab} shops={businesses} tab={tab} onManage={setSelected}/>}
+          {['overview','shops','demos'].includes(tab) && <><div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
             <label className="grid gap-1 text-sm font-semibold">
               Search businesses
               <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} className={fieldClass} />
@@ -100,7 +106,6 @@ function AgencyDashboard() {
               </select>
             </label>
           </div>
-          {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
           {!businesses && !error && <p role="status">Loading businesses…</p>}
           {businesses && visible.length === 0 && <p className="text-sm text-stone-700">No matching businesses.</p>}
           <ul aria-label="Businesses" className="divide-y divide-stone-300 border-y border-stone-300 bg-[#FFFCF7]">
@@ -124,14 +129,15 @@ function AgencyDashboard() {
                 </div>
               </li>
             ))}
-          </ul>
+          </ul></>}
+          {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
         </>
       )}
       {form && (
         <BusinessFormModal business={form === 'new' ? undefined : form} onClose={() => setForm(undefined)} onSaved={saveBusiness} />
       )}
       {qrBusiness && <QrStandeeModal business={qrBusiness} isOpen onClose={() => setQrBusiness(undefined)} />}
-    </main>
+    </main></ConsoleLayout>
   );
 }
 

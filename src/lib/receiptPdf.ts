@@ -61,7 +61,12 @@ export function buildReceipt(receipt: Receipt): File {
   y += 20;
   write('Subtotal   ' + money(receipt.subtotal)); write('Add-ons   ' + money(receipt.addons));
   write('Order total   ' + money(receipt.total), 36, true);
-  write('Payment collection is recorded separately.', 21);
+  if (receipt.received_at) {
+    write('UPI payment confirmed by shop', 26, true);
+    write('Bank reference: ' + receipt.bank_reference, 22);
+  } else {
+    write(receipt.payment_method === 'upi' ? 'UPI payment awaiting bank confirmation.' : 'Payment collection is recorded separately.', 21);
+  }
   flush();
   return new File([pdf.output('arraybuffer')], 'Receipt-' + receipt.number.replace(/[^\w-]/g, '') + '.pdf', { type: 'application/pdf' });
 }

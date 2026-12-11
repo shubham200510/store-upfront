@@ -1,20 +1,18 @@
 import { MessageCircle } from 'lucide-react';
+import { CheckoutActions, useCheckout } from '@/components/shared/CheckoutActions';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { formatINR } from '@/lib/format';
 import {
   buildWhatsappOrderMessage,
   buildWhatsappUrl,
-  createRequestId,
-  markWhatsappOpened,
-  submitWhatsappOrder,
 } from '@/services/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { BeautyQuantity } from './CosmeticsProductCard';
 
 interface CosmeticsBagDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'id' | 'name' | 'whatsapp_number'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders'>;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -29,6 +27,7 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
   const [details, setDetails] = useState({ pickup: '', delivery: '' });
   const [note, setNote] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const checkout = useCheckout();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const shopPhone = business.whatsapp_number?.trim();
@@ -36,7 +35,7 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
   const detail = details[mode].trim();
   const fulfillmentAddress = [modes[mode], detail && `${detailLabel}: ${detail}`].filter(Boolean).join(' — ');
 
-  async function handleSendOrder() {
+  async function handleSendOrder(paymentMode: 'later' | 'upi') {
     if (cart.items.length === 0) return;
 
     const trimmedName = customerName.trim();
@@ -63,19 +62,18 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
     setErrorMessage(null);
 
     try {
-      const order = await submitWhatsappOrder({
+      const order = await checkout.place({
         business_id: business.id,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: fulfillmentAddress || null,
         customer_note: trimmedNote || null,
-        request_id: createRequestId(),
         items: cart.items.map(({ item, selectedVariant, quantity }) => ({
           item_id: item.id,
           variant_id: selectedVariant?.id ?? null,
           quantity,
         })),
-      });
+      }, paymentMode);
 
       const message = buildWhatsappOrderMessage(order, {
         businessName: business.name,
@@ -90,10 +88,8 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
         })),
       });
 
-      await markWhatsappOpened(order.order_id);
-      onTrackEvent('whatsapp_click');
       setIsSubmitting(false);
-      window.location.href = buildWhatsappUrl(shopPhone, message);
+      checkout.finish(order, buildWhatsappUrl(shopPhone, message));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not place the order. Please try again.');
       setIsSubmitting(false);
@@ -109,15 +105,8 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
         </div>
 
         {shopPhone ? (
-          <button
-            type="button"
-            onClick={handleSendOrder}
-            disabled={isSubmitting}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-[#111111] px-3 text-sm font-semibold text-white hover:bg-[#4F303A] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <MessageCircle size={17} aria-hidden="true" />
-            {isSubmitting ? 'Creating order...' : 'Send Order on WhatsApp'}
-          </button>
+          <CheckoutActions business={business} busy={isSubmitting} payable={cart.subtotal > 0} saved={checkout.saved}
+            submit={handleSendOrder} onWhatsapp={() => onTrackEvent('whatsapp_click')} reset={() => { checkout.reset(); cart.clearCart(); onClose(); }} />
         ) : (
           <p className="text-sm text-stone-600">WhatsApp ordering is unavailable.</p>
         )}

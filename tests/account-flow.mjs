@@ -16,9 +16,9 @@ function sql(query) {
   { encoding: 'utf8' }).trim();
 }
 
-execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
+for (const file of ['shop-foundation.sql','checkout-console.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
   '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
-  { input: readFileSync(new URL('./shop-foundation.sql', import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
+  { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -102,11 +102,46 @@ try {
   const downloaded = await downloading;
   assert.equal(downloaded.suggestedFilename(), 'Receipt-T-'+orderId+'.pdf');
   assert.equal(readFileSync(await downloaded.path()).subarray(0,5).toString(), '%PDF-');
+  await page.getByRole('button',{name:'Orders open · pause'}).click();
+  await page.getByRole('button',{name:'Orders paused · resume'}).click();
+  await page.getByRole('button',{name:'Orders open · pause'}).waitFor();
+  await page.getByRole('button',{name:'Customers CRM'}).click();
+  await page.getByRole('heading',{name:'Customers',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByLabel('Merchant UPI ID').waitFor();
+  sql(`update public.businesses set upi_vpa='fixture@test',upi_mcc='5812' where id='${shopId}'`);
+  await page.goto(origin + '/fixture-' + shopId);
+  await page.getByRole('button',{name:'Add Item 0 to order',exact:true}).click();
+  await page.getByRole('button',{name:/View Order/i}).click();
+  await page.getByLabel('Customer name').fill('Checkout buyer');
+  await page.getByLabel('Your WhatsApp number').fill(phone);
+  await page.getByRole('button',{name:'Place order · pay later'}).waitFor();
+  await page.getByRole('button',{name:'Place order & pay by UPI'}).click();
+  const paymentLink = page.getByRole('link',{name:'Open UPI app'});
+  await paymentLink.waitFor();
+  const intent = new URL(await paymentLink.getAttribute('href'));
+  assert.equal(intent.searchParams.get('pa'),'fixture@test');
+  assert.equal(intent.searchParams.get('am'),'1.00');
+  assert.equal(sql(`select count(*) from public.orders where business_id='${shopId}' and payment_method='upi' and received_at is null`),'1');
+  console.log('Guest checkout saved an unpaid UPI order with the correct recipient and server total.');
+  await page.goto(origin + '/manage');
   console.log('Eight concurrent 80-item imports persisted 80 rows. An owner downloaded the saved order as a PDF.');
   await logout();
   await page.goto(origin + '/manage');
   await page.getByRole('heading', { name: 'Sign in to your store' }).waitFor();
   console.log('Mobile login persisted across refresh. Logout protected the dashboard.');
+  // Grant the disposable test account the agency role and obtain a fresh signed session.
+  sql(`update auth.users set raw_app_meta_data=coalesce(raw_app_meta_data,'{}') || '{"role":"super_admin"}'::jsonb where id='${id}'`);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('link',{name:'Agency',exact:true}).click();
+  await page.getByText('Live client shops',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Plans & billing',exact:true}).click();
+  await page.getByRole('heading',{name:'Website callback requests'}).waitFor();
+  await page.getByRole('button',{name:'Edit Starter',exact:true}).waitFor();
+  console.log('The agency overview and billing console loaded for a super admin.');
+
 } finally {
   await browser.close();
 }

@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { OrderCard } from './OrderCard';
+import { OrderSound } from './OrderSound';
 import { useShopOrders } from './useShopOrders';
 
 export function OrdersPanel({ businessId }: { businessId: string }) {
@@ -18,11 +19,11 @@ export function OrdersPanel({ businessId }: { businessId: string }) {
         <div>
           <h2 className="text-xl font-semibold text-slate-950">Orders</h2>
           <p className="mt-1 text-sm text-slate-600">
-            New WhatsApp orders appear here automatically.
+            Latest 100 saved orders, newest first.
           </p>
         </div>
 
-        <button
+        <OrderSound newest={orders[0]?.id}/><button
           type="button"
           onClick={() => void loadOrders(true)}
           disabled={refreshing}
@@ -47,7 +48,7 @@ export function OrdersPanel({ businessId }: { businessId: string }) {
         <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
           <p className="font-medium text-slate-900">No orders yet</p>
           <p className="mt-1 text-sm text-slate-600">
-            Orders will appear after customers send them from your storefront.
+            Orders will appear after customers place them on your storefront.
           </p>
         </div>
       ) : (
