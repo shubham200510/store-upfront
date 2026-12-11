@@ -20,8 +20,12 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
+      - name: Exercise verified checkout in all five templates
+        run: node tests/checkout-flow.mjs
       - name: Start disposable Supabase
         run: npx --yes supabase@3.5.0 start -x studio,analytics,logflare,vector,imgproxy,realtime,storage-api,supavisor,postgres-meta
+      - name: Check checkout permissions, pricing, tenant limits, and scheduled expiry
+        run: docker exec -i supabase_db_store-upfront psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < tests/db/whatsapp-order-guard.sql
       - name: Build and exercise the account flow
         shell: bash
         run: |

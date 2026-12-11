@@ -18,6 +18,13 @@ declare
   confirmed_order_id uuid := gen_random_uuid();
   guest_role text;
 begin
+  if not exists (
+    select 1 from cron.job where jobname = 'storeupfront-expire-stale-whatsapp-orders'
+      and schedule = '* * * * *' and command = 'select public.expire_stale_orders();'
+  ) then
+    raise exception 'The order expiry job must be scheduled every minute';
+  end if;
+
   foreach guest_role in array array['anon', 'authenticated'] loop
     if has_function_privilege(guest_role, 'public.create_whatsapp_order(jsonb)', 'execute')
       or has_function_privilege(guest_role, 'checkout_private.create_whatsapp_order(jsonb)', 'execute')

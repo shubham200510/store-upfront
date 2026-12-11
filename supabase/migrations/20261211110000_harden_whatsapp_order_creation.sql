@@ -47,7 +47,10 @@ end;
 $$;
 
 revoke all on function public.create_whatsapp_order(jsonb) from public, anon, authenticated;
-grant execute on function public.create_whatsapp_order(jsonb) to service_role;
+-- Retain the existing browser permission during deployment of the verified checkout.
+-- Old and new clients now share the transactional store cap. The cutover migration
+-- removes browser access once the replacement checkout is live.
+grant execute on function public.create_whatsapp_order(jsonb) to anon, authenticated, service_role;
 
 create index orders_live_whatsapp_expiry_idx on public.orders (expires_at)
   where status in ('pending_whatsapp', 'sent_to_whatsapp');
