@@ -1,5 +1,5 @@
-import {careFlow,offlineFlow} from './care-flow.mjs';
-import {legalFlow,analyticsFlow} from './legal-flow.mjs';
+import {careFlow,offlineFlow} from './browser/care-flow.mjs';
+import {legalFlow,analyticsFlow} from './browser/legal-flow.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -20,7 +20,7 @@ function sql(query) {
 
 for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql','scan-pay.sql','live-queue.sql','shop-care.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
   '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
-  { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
+  { input: readFileSync(new URL('./database/'+file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({viewport:{width:1440,height:960}});

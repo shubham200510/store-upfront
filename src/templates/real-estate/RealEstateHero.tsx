@@ -1,6 +1,6 @@
 import { Building2, Camera, MapPin, Tag } from 'lucide-react';
 import { useState } from 'react';
-import { OpenStatusBadge } from '@/components/shared/OpenStatusBadge';
+import { OpenStatusBadge } from '@/shared/ui/OpenStatusBadge';
 import type { BusinessStorefrontData } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 

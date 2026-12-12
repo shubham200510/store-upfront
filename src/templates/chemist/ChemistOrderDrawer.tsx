@@ -1,13 +1,13 @@
 import { FileText, MessageCircle } from 'lucide-react';
-import { CheckoutActions, useCheckout } from '@/components/shared/CheckoutActions';
+import { CheckoutActions, useCheckout } from '@/features/checkout/CheckoutActions';
 import { useState } from 'react';
-import { BottomSheet } from '@/components/animations/BottomSheet';
-import { formatINR } from '@/lib/format';
-import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import { BottomSheet } from '@/shared/animations/BottomSheet';
+import { formatINR } from '@/shared/lib/format';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/shared/lib/whatsapp';
 import {
   buildWhatsappOrderMessage,
   buildWhatsappUrl,
-} from '@/services/orders';
+} from '@/data/orders';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { PharmacyQuantity } from './PharmacyItemRow';

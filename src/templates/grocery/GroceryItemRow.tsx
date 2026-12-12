@@ -1,7 +1,7 @@
 import { Minus, Package, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { VegIndicator } from '@/components/shared/VegIndicator';
-import { formatINR } from '@/lib/format';
+import { VegIndicator } from '@/shared/ui/VegIndicator';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 

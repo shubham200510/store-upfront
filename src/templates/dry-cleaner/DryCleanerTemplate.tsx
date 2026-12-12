@@ -1,9 +1,9 @@
 import { StorefrontHeader } from '../StorefrontHeader';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ScrollReveal } from '@/components/animations/ScrollReveal';
-import { FloatingActionBar } from '@/components/shared/FloatingActionBar';
-import { ReviewFeedbackCard } from '@/components/shared/ReviewFeedbackCard';
+import { ScrollReveal } from '@/shared/animations/ScrollReveal';
+import { FloatingActionBar } from '@/shared/ui/FloatingActionBar';
+import { ReviewFeedbackCard } from '@/features/reviews/ReviewFeedbackCard';
 import { resolveThemePreset } from '@/config/themePresets';
 import type { Business, GalleryOffer, Item } from '@/types/business';
 import type { TemplateProps, TrackEventFn } from '@/types/template';

@@ -1,6 +1,6 @@
 import { Minus, Package, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata, ItemVariant } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 

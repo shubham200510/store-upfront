@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { AuthLayout, SessionSpinner } from '@/components/auth/AuthLayout';
-import { VerificationFailure } from '@/components/auth/VerificationFailure';
-import { authField, authLink, authPrimary } from '@/components/auth/authFields';
-import { useAuthAction } from '@/components/auth/useAuthAction';
-import { useAuth } from '@/context/AuthContext';
-import { authClient } from '@/lib/clientAuth';
+import { AuthLayout, SessionSpinner } from '@/features/auth/AuthLayout';
+import { VerificationFailure } from '@/features/auth/VerificationFailure';
+import { authField, authLink, authPrimary } from '@/features/auth/authFields';
+import { useAuthAction } from '@/features/auth/useAuthAction';
+import { useAuth } from '@/features/auth/AuthContext';
+import { authClient } from '@/features/auth/clientAuth';
 
 export default function ResetPasswordPage() {
   const auth = useAuth();

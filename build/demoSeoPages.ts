@@ -1,9 +1,9 @@
 import { policies, updated, platform, brand, supportEmail, supportPhone } from '../src/config/legal.ts';
 import { policyText } from '../src/config/policyText.ts';
 import type { Plugin } from 'vite';
-import { DEMO_STOREFRONTS } from '../src/lib/demoData.ts';
-import { getSeoMeta, getStorefrontSeo, homeSeo, SITE_ORIGIN } from '../src/lib/pageSeo.ts';
-import type { PageSeo } from '../src/lib/pageSeo.ts';
+import { DEMO_STOREFRONTS } from '../src/fixtures/storefronts/index.ts';
+import { getSeoMeta, getStorefrontSeo, homeSeo, SITE_ORIGIN } from '../src/shared/lib/pageSeo.ts';
+import type { PageSeo } from '../src/shared/lib/pageSeo.ts';
 
 const seoBlock = /<!-- page-seo:start -->[\s\S]*?<!-- page-seo:end -->/;
 const homeNoscriptBlock = /[ \t]*<!-- home-noscript:start -->[\s\S]*?<!-- home-noscript:end -->\r?\n?/;

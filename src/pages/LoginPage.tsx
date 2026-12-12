@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { AuthLayout, SessionSpinner } from '@/components/auth/AuthLayout';
-import { GoogleButton } from '@/components/auth/GoogleButton';
-import { PhoneField } from '@/components/auth/PhoneField';
-import { VerificationFailure } from '@/components/auth/VerificationFailure';
-import { authField, authLink, authPrimary } from '@/components/auth/authFields';
-import { useAuthAction } from '@/components/auth/useAuthAction';
-import { useAuth } from '@/context/AuthContext';
-import { authClient, authErrorMessage, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect, signInByPhone } from '@/lib/clientAuth';
-import { supabase } from '@/lib/supabase';
+import { AuthLayout, SessionSpinner } from '@/features/auth/AuthLayout';
+import { GoogleButton } from '@/features/auth/GoogleButton';
+import { PhoneField } from '@/features/auth/PhoneField';
+import { VerificationFailure } from '@/features/auth/VerificationFailure';
+import { authField, authLink, authPrimary } from '@/features/auth/authFields';
+import { useAuthAction } from '@/features/auth/useAuthAction';
+import { useAuth } from '@/features/auth/AuthContext';
+import { authClient, authErrorMessage, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect, signInByPhone } from '@/features/auth/clientAuth';
+import { supabase } from '@/data/supabase';
 
 type LoginMethod = 'phone' | 'email';
 

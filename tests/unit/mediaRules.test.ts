@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_SOURCE_BYTES, checkImageFile, fitWithin, mediaObjectPath } from '../../src/lib/mediaRules.ts';
+import { MAX_SOURCE_BYTES, checkImageFile, fitWithin, mediaObjectPath } from '../../src/features/catalog/mediaRules.ts';
 
 describe('checkImageFile', () => {
   it('accepts JPEG, PNG and WebP', () => {

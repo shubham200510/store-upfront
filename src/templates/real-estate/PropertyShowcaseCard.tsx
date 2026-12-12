@@ -1,6 +1,6 @@
 import { Building2, CalendarDays, FileText } from 'lucide-react';
 import { useState } from 'react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata } from '@/types/business';
 import type { InquiryPurpose } from './SiteVisitDrawer';
 

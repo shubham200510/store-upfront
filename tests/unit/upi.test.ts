@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { upiLink } from '../../src/lib/upi';
+import { upiLink } from '../../src/features/checkout/upi';
 
 test('UPI intent encodes the merchant, money and unique order reference', () => {
   const url = new URL(upiLink('shop@bank', 'Chai & More', '5812', 'a-b', 41));

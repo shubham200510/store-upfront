@@ -1,8 +1,8 @@
 import { MessageCircle } from 'lucide-react';
 import { useId } from 'react';
 import type { FormEvent } from 'react';
-import { BottomSheet } from '@/components/animations/BottomSheet';
-import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import { BottomSheet } from '@/shared/animations/BottomSheet';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/shared/lib/whatsapp';
 import type { Business, Item } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 

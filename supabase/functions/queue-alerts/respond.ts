@@ -1,4 +1,4 @@
-import {answer,type Facts} from './reception.ts';
+import {answer,type Facts} from '../_shared/reception.ts';
 
 export async function respond(
   event:{sender:string;from:string;id:string;text:string;stamp:number},

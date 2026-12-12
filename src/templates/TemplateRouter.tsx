@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { PageLoadStatus } from '@/components/shared/PageLoadStatus';
+import { PageLoadStatus } from '@/shared/ui/PageLoadStatus';
 import type { BusinessCategory } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 

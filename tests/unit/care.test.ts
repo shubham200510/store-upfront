@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHmac} from 'node:crypto';
-import {answer, type Facts} from '../../supabase/functions/queue-alerts/reception.ts';
+import {answer, type Facts} from '../../supabase/functions/_shared/reception.ts';
 import {queueAlerts} from '../../supabase/functions/queue-alerts/handler.ts';
-import {reviewDraft} from '../../src/lib/reviewDraft.ts';
+import {reviewDraft} from '../../src/features/reviews/reviewDraft.ts';
 
 const shop:Facts={slug:'corner',name:'Corner',category:'cafe',address:'Market Road',hours:{monday:{open:'09:00',close:'17:00'}},
   items:[{name:'Masala chai',price:25,available:true,variants:false}],goal:5,reward:'Tea',balance:4,earning:true,call:null};
