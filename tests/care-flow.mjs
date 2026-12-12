@@ -45,11 +45,16 @@ export async function offlineFlow(browser,origin,shop,sql){
   assert.ok(draft.includes('cold'));
   assert.equal(await p.getByRole('link',{name:'Rate us on Google'}).getAttribute('href'),'https://g.page/test/review');
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  p.on('pageerror',err=>console.log('Offline exception',err.message));
+  p.on('requestfailed',req=>{if(req.url().startsWith(origin+'/assets/'))console.log('Offline resource',req.url(),req.failure()?.errorText);});
   await p.context().setOffline(true);
   await p.getByRole('button',{name:'Add Item 0 to order',exact:true}).click();
   await p.getByRole('button',{name:/View Order/i}).waitFor();
   await p.reload({waitUntil:'domcontentloaded'});
-  await p.getByText(/Offline · Browse/).waitFor();
+  await p.getByText(/Offline · Browse/).waitFor().catch(async error=>{
+    console.log(await p.evaluate(()=>[location.pathname,navigator.onLine,document.body.innerText.slice(0,300),Object.keys(sessionStorage).filter(k=>k.startsWith('su:'))]));
+    throw error;
+  });
   await p.getByRole('button',{name:/View Order/i}).click();
   await p.getByText(/Your bag is a draft/).waitFor();
   assert.equal(await p.getByRole('button',{name:/Place order/}).count(),0);

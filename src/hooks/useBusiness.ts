@@ -74,7 +74,8 @@ export async function recordBusinessEvent(businessId: string, eventType: Analyti
   }
 }
 
-export function useBusiness(slug: string | undefined): BusinessState & { trackEvent: TrackEventFn } {
+export function useBusiness(slug: string | undefined): BusinessState & { trackEvent: TrackEventFn; cached:boolean } {
+  const [savedSlug,setSavedSlug]=useState<string>();
   const [resolved, setResolved] = useState<{ slug: string; state: BusinessState }>();
   const state = !slug ? notFound : resolved?.slug === slug ? resolved.state : loading;
   const businessId = state.data?.business.id;
@@ -86,6 +87,7 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     const recover=()=>{
       const cached=cachedCatalog(slug);
       if(!cached)return false;
+      setSavedSlug(slug);
       setResolved({slug,state:{status:'ready',data:cached,errorMessage:null}});
       return true;
     };
@@ -99,6 +101,7 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     void loadStorefront(slug, controller.signal).then(
       (data) => {
         if (controller.signal.aborted) return;
+        setSavedSlug(undefined);
         saveCatalog(slug,data);
         setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
       },
@@ -135,7 +138,9 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
       const deadline = window.setTimeout(() => current.abort(), 10000);
       void loadStorefront(slug, current.signal, latest).then(
         (data) => {
-          if (disposed || current.signal.aborted || data === latest) return;
+          if (disposed || current.signal.aborted) return;
+          setSavedSlug(undefined);
+          if(data===latest)return;
           saveCatalog(slug,data);
           if (data) latest = data;
           setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
@@ -182,5 +187,5 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     if (businessId) void recordBusinessEvent(businessId, eventType);
   }, [businessId]);
 
-  return { ...state, trackEvent };
+  return { ...state, trackEvent,cached:!!slug&&slug===savedSlug };
 }

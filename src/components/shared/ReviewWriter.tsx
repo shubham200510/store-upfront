@@ -11,7 +11,7 @@ const topics:Partial<Record<BusinessCategory,string>>={
   hotel:'How was the room or check-in?',
   grocery:'What did you buy? How was the selection?',
 };
-export function ReviewWriter({category,href,track}:{category:BusinessCategory;href:string;track:()=>void}){
+export function ReviewWriter({category,href,track}:{category:BusinessCategory;href:string|null;track:()=>void}){
   const [notes,setNotes]=useState('');
   const [detail,setDetail]=useState('');
   const [draft,setDraft]=useState('');
@@ -49,7 +49,7 @@ export function ReviewWriter({category,href,track}:{category:BusinessCategory;hr
         <textarea className={fieldClass} rows={4} value={draft} onChange={e=>setDraft(e.target.value)}/></label>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={buttonClass} onClick={()=>void copy()}>Copy draft</button>
-          <a className={primaryClass} href={href} target="_blank" rel="noopener noreferrer" onClick={track}>Open Google</a>
+          {href&&<a className={primaryClass} href={href} target="_blank" rel="noopener noreferrer" onClick={track}>Open Google</a>}
         </div></>}
     </div>
   </details>;

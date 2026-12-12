@@ -24,8 +24,8 @@ const unavailableStorefrontSeo: PageSeo = {
   description: 'This storeupfront.com storefront is temporarily unavailable.',
 };
 
-function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
-  const online=useOnline();
+function Storefront({ data, onTrackEvent,cached }: {cached:boolean; data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
+  const online=useOnline()&&!cached;
   const [notice,setNotice]=useState('');
   useEffect(()=>{
     const warn=()=>setNotice('Unavailable or repriced items were removed. Please check your bag.');
@@ -46,11 +46,11 @@ function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTr
 
 export default function StorefrontPage() {
   const { slug } = useParams();
-  const { data, status, errorMessage, trackEvent } = useBusiness(slug);
+  const { data, status, errorMessage, trackEvent,cached } = useBusiness(slug);
   usePageSeo(status === 'not_found' ? missingStorefrontSeo : status === 'error' ? unavailableStorefrontSeo : undefined);
 
   if (status === 'ready') {
-    return <Storefront key={data.business.id} data={data} onTrackEvent={trackEvent} />;
+    return <Storefront key={data.business.id} data={data} cached={cached} onTrackEvent={trackEvent} />;
   }
 
   if (status === 'loading') {

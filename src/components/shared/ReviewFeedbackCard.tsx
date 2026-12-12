@@ -58,7 +58,7 @@ export function ReviewFeedbackCard({ business, onTrackEvent, theme = 'light' }: 
           Have a private suggestion? Message the owner directly
         </a>
       )}
-      {review&&<ReviewWriter category={business.category} href={review} track={()=>onTrackEvent('qr_review_scan')}/>}
+      <ReviewWriter category={business.category} href={review} track={()=>onTrackEvent('qr_review_scan')}/>
     </section>
   );
 }
