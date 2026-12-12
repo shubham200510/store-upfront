@@ -1,3 +1,4 @@
+import { allowed } from './consent';
 import type { Board } from '@/components/queue/queue';
 import { createClient } from '@supabase/supabase-js';
 import type { MenuEntry, Receipt } from '@/types/shopTools';
@@ -94,7 +95,8 @@ export const isSupabaseConfigured: boolean = Boolean(supabaseUrl && supabaseAnon
 const fetchWithAnalyticsKeepalive: typeof fetch = (input, init) => {
   const requestUrl = input instanceof Request ? input.url : input;
   if (init?.method === 'POST' && new URL(requestUrl).pathname.endsWith('/rest/v1/rpc/record_analytics_event')) {
-    return fetch(input, { ...init, keepalive: true });
+    if (!allowed('analytics')) return Promise.resolve(new Response(null, {status:204}));
+    return fetch(input, { ...init, keepalive: true, referrerPolicy: 'no-referrer' });
   }
   return fetch(input, init);
 };

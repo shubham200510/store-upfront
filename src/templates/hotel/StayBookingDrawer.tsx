@@ -1,3 +1,4 @@
+import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { MessageCircle } from 'lucide-react';
 import { useId, useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -55,6 +56,7 @@ export function StayBookingDrawer({ business, cart, onTrackEvent, isOpen, onClos
         {selections.length > 0 && <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>1-night estimated total</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>}
+        <OrderAgreement request/>
         {bookingUrl ? <a className={action} href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')}>
           <MessageCircle size={17} aria-hidden="true" /> Check Availability on WhatsApp
         </a> : phone ? <button type="button" className={action} disabled>Check Availability on WhatsApp</button>

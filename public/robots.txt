@@ -3,4 +3,4 @@ Allow: /
 Disallow: /super-admin
 Disallow: /manage
 
-Sitemap: https://www.storeupfront.com/sitemap.xml
+Sitemap: https://storeupfront.com/sitemap.xml

@@ -1,3 +1,5 @@
+import { platform } from '@/config/legal';
+import { Copyright, PolicyLinks } from '@/components/legal/PolicyLinks';
 import { AGENCY_EMAIL, AGENCY_PHONE_DISPLAY, AGENCY_PHONE_HREF, startShopUrl } from '@/config/agencyContact';
 
 export function PremiumFooter({email=AGENCY_EMAIL, demos=true}:{email?:string;demos?:boolean}) {
@@ -45,8 +47,10 @@ export function PremiumFooter({email=AGENCY_EMAIL, demos=true}:{email?:string;de
                 </a>
               </div>
             </div>
+            <PolicyLinks/>
           </div>
-          <p className="cp">© 2026 StoreUpfront. All rights reserved.</p>
+          <address className="mt-6 text-sm not-italic">{platform.address}</address>
+          <p className="cp"><Copyright/></p>
         </div>
       </footer>
 

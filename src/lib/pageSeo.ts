@@ -2,7 +2,7 @@ import { BUSINESS_CATEGORY_LABELS } from '../types/business.ts';
 import type { Business } from '../types/business.ts';
 import { getStorefrontUrl } from './qr.ts';
 
-export const SITE_ORIGIN = 'https://www.storeupfront.com';
+export const SITE_ORIGIN = 'https://storeupfront.com';
 const shareImage = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&h=630&q=80';
 
 export interface PageSeo {
@@ -15,20 +15,19 @@ export interface PageSeo {
   structuredData?: Readonly<Record<string, unknown>>;
 }
 
-const homeTitle = 'StoreUpfront — 0% Commission WhatsApp Storefront & QR Menu for Indian Businesses';
+const homeTitle = 'storeupfront.com — 0% Commission WhatsApp Storefront & QR Menu for Indian Businesses';
 const homeDescription = 'Build a QR menu or digital storefront for your Indian business. Take WhatsApp orders with 0% commission and share a direct Google review link.';
 
 export const homeSeo: PageSeo = {
   title: homeTitle,
   description: homeDescription,
-  keywords: ['QR menu India', 'WhatsApp ordering without commission', 'digital storefront for Indian shops', 'Google review QR code', 'Kirana digital catalog', 'StoreUpfront', 'Local Growth Kit'],
+  keywords: ['QR menu India', 'WhatsApp ordering without commission', 'digital storefront for Indian shops', 'Google review QR code', 'Kirana digital catalog', 'storeupfront.com'],
   url: new URL('/', SITE_ORIGIN).href,
   image: shareImage,
   structuredData: {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'StoreUpfront',
-    alternateName: 'Local Growth Kit',
+    name: 'storeupfront.com',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     inLanguage: 'en-IN',
@@ -94,7 +93,7 @@ export function getSeoMeta(seo: PageSeo) {
     ['name', 'description', seo.description],
     ['name', 'keywords', seo.keywords?.join(', ')],
     ['name', 'robots', seo.robots],
-    ['property', 'og:site_name', 'StoreUpfront'],
+    ['property', 'og:site_name', 'storeupfront.com'],
     ['property', 'og:title', seo.title],
     ['property', 'og:description', seo.description],
     ['property', 'og:type', 'website'],

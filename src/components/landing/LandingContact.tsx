@@ -27,7 +27,7 @@ export function LandingContact({email=AGENCY_EMAIL}:{email?:string}) {
     finally{setRequesting(false);}
   }
   const fwa = buildWhatsAppUrl(
-    'Hi StoreUpfront, I run a ' +
+    'Hi storeupfront.com, I run a ' +
       cat +
       ' business and would like a custom setup and quote.' +
       (phone ? ' My number: +91 ' + phone : ''),
@@ -96,6 +96,7 @@ export function LandingContact({email=AGENCY_EMAIL}:{email?:string}) {
               </svg>
               Get in Touch on WhatsApp
             </a>
+            <small>See how we handle your details in our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</small>
             {publicCatalog && <><button type="button" className="b" disabled={requesting} onClick={()=>void requestCallback()}>Request a callback</button>
             <small>By requesting a callback, you agree to a call about your shop setup.</small>
             {callback && <p role="status">{callback}</p>}</>}

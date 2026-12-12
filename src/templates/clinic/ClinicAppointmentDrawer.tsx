@@ -1,3 +1,4 @@
+import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { MessageCircle } from 'lucide-react';
 import { useId, useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -51,6 +52,7 @@ export function ClinicAppointmentDrawer({ business, cart, onTrackEvent, isOpen, 
         {selections.length > 0 && <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>Estimated total</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>}
+        <OrderAgreement request/>
         {appointmentUrl ? <a className={action} href={appointmentUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')}>
           <MessageCircle size={17} aria-hidden="true" /> Book Appointment on WhatsApp
         </a> : phone ? <button type="button" className={action} disabled>Book Appointment on WhatsApp</button>

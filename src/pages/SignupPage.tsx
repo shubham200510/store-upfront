@@ -54,7 +54,7 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthLayout title="Create your store account" description="Create an account to manage your Local Growth Kit storefront.">
+    <AuthLayout title="Create your store account" description="Create an account to manage your storeupfront.com storefront.">
       {!supabase && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Account signup is temporarily unavailable.</p>}
       {isGoogleAuthEnabled && (
         <GoogleButton label="Sign up with Google" pending={pending || !supabase}
@@ -81,6 +81,7 @@ export default function SignupPage() {
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>}
         <button type="submit" disabled={pending || !supabase} className={`${authPrimary} w-full`}>{pending ? 'Creating account…' : 'Create account'}</button>
       </form>
+      <p className="text-xs leading-5 text-slate-600">How we use account details is explained in our <a className="underline" target="_blank" rel="noopener noreferrer" href="/privacy-policy">Privacy Policy</a>.</p>
       <p className="text-sm text-slate-600">Already have an account? <Link className={authLink} to={login}>Sign in</Link></p>
     </AuthLayout>
   );
