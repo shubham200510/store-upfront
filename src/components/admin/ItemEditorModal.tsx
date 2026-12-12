@@ -93,6 +93,7 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
               const form = event.currentTarget.form;
               if (form) void suggest(formText(new FormData(form), 'name'));
             }}>{drafting ? 'Drafting…' : 'Draft from item name with AI'}</button>
+            <p className="mt-1 text-xs text-stone-600">AI receives the item name. Use only public product information.</p>
             {draft && <div role="status"><p>{draft}</p><button type="button" className={buttonClass}
               onClick={() => { setDescription(draft); setDraft(''); }}>Use this draft</button></div>}
           </div>}

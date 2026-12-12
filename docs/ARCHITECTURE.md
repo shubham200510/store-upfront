@@ -102,6 +102,9 @@ rename them and supply their own prices and items.
 For a Gemini free-tier pilot, use an eligible Google AI Studio project with billing disabled. Set
 `CATALOG_AI_PROVIDER=gemini` and `GEMINI_API_KEY` in Supabase Edge Function secrets. The default is
 `gemini-3.5-flash-lite`; an explicit `CATALOG_AI_MODEL` overrides it. Set the model when switching providers.
+On a new project with just GEMINI_API_KEY, the function detects Gemini. If both providers have
+keys, explicitly select Gemini to avoid using the existing OpenAI configuration. Never put these keys
+in VITE variables. Use the same deployment and frontend flag as below for either provider.
 Quota or provider failures leave manual entry and simple price-list paste available. The function calls only
 the configured provider. Only public catalog sources should be submitted to a free-tier model.
 
@@ -112,6 +115,18 @@ then build the frontend with `VITE_CATALOG_AI_ENABLED=true`. Item descriptions u
 provider failures. The owner previews the suggestion, chooses Use this draft,
 then saves the item. Disable the UI flag and remove the function secret to
 turn off both the UI and server-side generation.
+
+### Status posters
+
+The owner can choose an in-stock item or variant from an active section. The item, price,
+editable text, QR and PNG download work locally even without a model. English, Hindi and
+Gujarati change the default caption and scan instructions. Product names stay as listed.
+With the AI flag enabled, a caption suggestion uses the shared daily quota. The server
+checks shop access, looks up the published item and sends its name and a language instruction.
+Only the owner can apply a suggestion. The provider cannot write prices or publish the poster.
+The AI caption button is disabled for clinic, pharmacy and bar categories. No automatic posting.
+Use public catalog content only. Avoid customer details, medical records or confidential information.
+Review provider terms and quotas before rollout. A per-shop cap does not reserve provider capacity.
 
 ### Bulk menus and order receipts
 

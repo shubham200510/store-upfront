@@ -69,7 +69,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
           {workspace && tab==='overview' && <OwnerDesk workspace={workspace} onChange={updateWorkspace}/>}
           {enabled && tab==='queue' && <QueueDesk shop={business.id}/>}
           {tab==='customers' && <CustomerDirectory shop={business.id}/>}
-          {tab==='poster' && <StatusPoster business={workspace?.business??business}/>}
+          {workspace && tab==='poster' && <StatusPoster key={business.id} workspace={workspace}/>}
           {tab === 'orders' && <OrdersPanel businessId={business.id} />}
           {workspace && tab === 'catalog' && <CatalogEditor workspace={workspace} onChange={updateWorkspace} />}
           {workspace && tab === 'settings' && (
