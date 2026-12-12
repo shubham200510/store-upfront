@@ -57,6 +57,9 @@ type Database = {
       annual_subscription_collections: { Args: Record<string, never>; Returns: number };
       request_callback: { Args: {p_phone:string;p_category:string}; Returns: undefined };
       owner_day: { Args: { p_shop: string }; Returns: DayStats };
+      table_code: {Args:{p_shop:string;p_seat:number;p_reset:boolean};Returns:string};
+      configure_quick_orders: {Args:{p_shop:string;p_enable:boolean};Returns:undefined};
+      checkout_progress: {Args:{p_shop:string;p_order:string;p_key:string};Returns:{status:OrderStatus;paid:boolean;number:string;total:number;gateway:boolean}|null};
       place_store_order: { Args: { payload: CreateWhatsappOrderPayload; method: 'later' | 'upi' }; Returns: CreateWhatsappOrderResult };
       confirm_bank_receipt: { Args: { p_shop: string; p_order: string; p_reference: string }; Returns: undefined };
       publish_plan_prices: { Args: Record<string, never>; Returns: undefined };

@@ -44,9 +44,9 @@ export function useShopOrders(businessId: string, view: OrderView, page: number)
       let query = supabase.from('orders')
         .select('*,lines:order_lines(*,addons:order_line_addons(*))')
         .eq('business_id', businessId);
-      if(view==='payment') query=query.eq('payment_method','upi').is('received_at',null).not('status','in','(cancelled,expired)');
+      if(view==='payment') query=query.eq('payment_method','upi').is('received_at',null).gt('expires_at',new Date().toISOString()).not('status','in','(cancelled,expired)');
       else if(view==='history') query=query.in('status',closedStatuses);
-      else query=query.not('status','in','(completed,cancelled,expired)');
+      else query=query.not('status','in','(completed,cancelled,expired)').or('gateway_id.is.null,received_at.not.is.null');
       const { data,error } = await query
         .order('created_at', { ascending: false }).order('id')
         .order('created_at', { referencedTable: 'lines' })

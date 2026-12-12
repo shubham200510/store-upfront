@@ -16,7 +16,7 @@ function sql(query) {
   { encoding: 'utf8' }).trim();
 }
 
-for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
+for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql','scan-pay.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
   '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
   { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
@@ -130,7 +130,26 @@ try {
   await page.getByRole('button',{name:'Customers CRM'}).click();
   await page.getByRole('heading',{name:'Customers',exact:true}).waitFor();
   await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByText('Direct UPI without automatic verification',{exact:true}).click();
   await page.getByLabel('Merchant UPI ID').waitFor();
+  const auto=page.getByRole('switch',{name:'Auto-accept pay-later orders'});
+  await auto.click();
+  await page.getByRole('switch',{name:'Auto-accept pay-later orders',checked:true}).waitFor();
+  await page.getByRole('button',{name:'QR & Share',exact:true}).click();
+  await page.getByRole('button',{name:'QR Standee',exact:true}).click();
+  const qrSheet=page.getByRole('dialog',{name:'QR Standee'});
+  await qrSheet.getByLabel(/Table number/).fill('4');
+  await qrSheet.getByRole('button',{name:'Create table QR'}).click();
+  const tableHref=await qrSheet.getByRole('link').getAttribute('href');
+  assert.equal(new URL(tableHref).searchParams.get('table'),'4');
+  await page.goto(tableHref);
+  await page.getByRole('button',{name:'Add Item 0 to order',exact:true}).click();
+  await page.getByRole('button',{name:/View Order/i}).click();
+  await page.getByText(/Pay later without filling a form/).waitFor();
+  await page.getByRole('button',{name:'Place order · pay later'}).click();
+  await page.getByText(/Order confirmed · SU-/).waitFor();
+  assert.equal(sql(`select count(*) from public.orders where business_id='${shopId}' and status='confirmed' and table_number=4 and customer_id is null`),'1');
+  console.log('Table QR produced a confirmed pay-later order without a name or phone.');
   sql(`update public.businesses set upi_vpa='fixture@test',upi_mcc='5812' where id='${shopId}'`);
   await page.goto(origin + '/fixture-' + shopId);
   await page.getByRole('button',{name:'Add Item 0 to order',exact:true}).click();
@@ -264,6 +283,40 @@ try {
     }
   }
   console.log('Rendered 15 demo categories in all four layouts.');
+  // Simulate the external payment network only. Exercise the actual SQL and storefront on reload.
+  const account=randomUUID();
+  sql(`insert into public.gateway_accounts(id,business_id,mode,app_id,vault_secret_id,enabled)
+    values('${account}','${shopId}','sandbox','test-gateway',gen_random_uuid(),true)`);
+  let checkedOrder;
+  await page.route('**/functions/v1/upi-checkout',async route=>{
+    const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'authorization, apikey, content-type, x-client-info','access-control-allow-methods':'POST, OPTIONS'};
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    const payload=route.request().postDataJSON();
+    if(payload.action==='start'){
+      checkedOrder=payload.order;
+      return route.fulfill({headers,json:{mode:'sandbox',session:'session_test'}});
+    }
+    return route.fulfill({headers,json:{paid:false}});
+  });
+  await page.route('https://sdk.cashfree.com/js/v3/cashfree.js',route=>route.fulfill({contentType:'text/javascript',
+    body:"window.Cashfree=()=>({checkout:async options=>{if(options.paymentSessionId==='session_test') document.body.dataset.checkout='opened'}})"}));
+  await page.goto(tableHref);
+  await page.getByRole('button',{name:'Add Masala sandwich to order',exact:true}).click();
+  await page.getByRole('button',{name:/View Order/i}).click();
+  await page.getByLabel('Mobile number for UPI').fill(phone);
+  await capture('table-checkout');
+  await page.getByRole('button',{name:'Pay by UPI · auto-confirm'}).click();
+  await page.locator('body[data-checkout="opened"]').waitFor();
+  await page.getByText(/Waiting for UPI confirmation/).waitFor();
+  assert.match(checkedOrder,/^[a-f0-9-]{36}$/);
+  assert.equal(sql(`select count(*) from public.orders where business_id='${shopId}' and id='${checkedOrder}' and received_at is null and gateway_id='${account}'`),'1');
+  await page.goto(origin+'/fixture-'+shopId);
+  await page.getByText(/Waiting for UPI confirmation/).waitFor();
+  sql(`begin;set local role service_role;select public.capture_checkout('${shopId}','${account}','${checkedOrder}',100,'0123456789');commit;`);
+  await page.getByText(/UPI verified/).waitFor();
+  await page.getByText(/Order confirmed · SU-/).waitFor();
+  await capture('upi-verified');
+  console.log('Simulated checkout restored pending payment and displayed server confirmation automatically.');
 
 } finally {
   await browser.close();

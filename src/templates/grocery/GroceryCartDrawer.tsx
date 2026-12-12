@@ -12,7 +12,7 @@ import type { TemplateProps } from '@/types/template';
 import { BasketQuantity } from './GroceryItemRow';
 
 interface GroceryCartDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders' | 'instant_upi' | 'auto_accept'>;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -53,6 +53,8 @@ export function GroceryCartDrawer({ business, cart, onTrackEvent, isOpen, onClos
     try {
       const order = await checkout.place({
         business_id: business.id,
+        expected_paise: Math.round(cart.subtotal*100),
+        require_gateway: business.instant_upi===true,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: fulfillmentAddress,

@@ -8,6 +8,12 @@ export function BankReceipt({ order }: { order: Order }) {
     [busy, setBusy] = useState(false),
     [confirmed, setConfirmed] = useState(false);
   if (order.payment_method !== 'upi') return <small>Pay later</small>;
+  if(order.gateway_id){
+    if(!order.received_at)return <p className="text-sm text-amber-900">{['expired','cancelled'].includes(order.status)?'No verified payment':'Waiting for UPI · do not prepare yet'}</p>;
+    return <p className="text-sm font-semibold text-emerald-800">UPI verified · {order.bank_reference}
+      {['expired','cancelled'].includes(order.status) && <strong className="block text-red-800">Order closed · check payment and refund status</strong>}
+    </p>;
+  }
   if (order.received_at || confirmed)
     return <p className="text-sm text-emerald-800">UPI receipt confirmed by shop</p>;
   const link =

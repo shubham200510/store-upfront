@@ -1,3 +1,4 @@
+import { QuickOrders } from './QuickOrders';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { updateBusinessSettings } from '@/lib/adminApi';
@@ -74,11 +75,13 @@ export function BusinessSettingsForm({ business, onSaved }: BusinessSettingsForm
           <ImageUploadField name="logo_url" label="Logo" kind="logo" businessId={business.id} defaultValue={business.logo_url} />
           <ImageUploadField name="cover_image_url" label="Cover photo" kind="cover" businessId={business.id} defaultValue={business.cover_image_url} />
         </div>
-        <section className="grid gap-2"><h3>Direct UPI checkout</h3>
+        <QuickOrders key={business.id} shop={business.id}/>
+        <details><summary>Direct UPI without automatic verification</summary>
+        <section className="grid gap-2">
           <label>Merchant UPI ID<input name="upi_vpa" defaultValue={business.upi_vpa ?? ''} className={fieldClass} /></label>
           <label>Bank-issued merchant category code<input name="upi_mcc" defaultValue={business.upi_mcc ?? ''} maxLength={4} inputMode="numeric" className={fieldClass} /></label>
-          <p className="font-normal">Payments go to this account. Clear both fields to disable UPI.</p>
-        </section>
+          <p className="font-normal">Only used without a connected payment gateway. Clear both fields to disable direct UPI.</p>
+        </section></details>
         <HoursEditor timings={business.timings} />
         <ThemeColorFields business={business} />
       </fieldset>

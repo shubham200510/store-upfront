@@ -1,6 +1,6 @@
+import { tableFromUrl } from '@/lib/qr';
 import { CheckoutActions, useCheckout } from '@/components/shared/CheckoutActions';
 import { useState } from 'react';
-import { MessageCircle } from 'lucide-react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
 import { formatINR } from '@/lib/format';
 import {
@@ -12,7 +12,7 @@ import type { TemplateProps } from '@/types/template';
 import { QuantityStepper } from './MenuItemCard';
 
 interface WhatsAppCartDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders' | 'instant_upi' | 'auto_accept'>;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -20,6 +20,8 @@ interface WhatsAppCartDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackE
 const fieldStyle = 'mt-1 w-full rounded-md border border-[#DED0C4] bg-white px-3 py-2.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#734124]';
 
 export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClose }: WhatsAppCartDrawerProps) {
+  const table=tableFromUrl(window.location.search);
+  const fast=!!(table && business.auto_accept);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [tableOrAddress, setTableOrAddress] = useState('');
@@ -29,13 +31,12 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const shopPhone = business.whatsapp_number?.trim();
-
   async function handleSendOrder(paymentMode: 'later' | 'upi') {
     if (cart.items.length === 0) return;
 
-    const trimmedName = customerName.trim();
+    const trimmedName = customerName.trim() || (fast?'Table '+table?.seat:'');
     const trimmedPhone = customerPhone.trim();
-    const trimmedAddress = tableOrAddress.trim();
+    const trimmedAddress = table?'Table '+table.seat:tableOrAddress.trim();
     const trimmedNote = note.trim();
     const phoneDigits = trimmedPhone.replace(/\D/g, '');
 
@@ -43,14 +44,12 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
       setErrorMessage('WhatsApp ordering is unavailable for this store.');
       return;
     }
-
     if (!trimmedName) {
       setErrorMessage('Please enter your name.');
       return;
     }
-
-    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-      setErrorMessage('Please enter a valid WhatsApp number.');
+    if (!(fast && paymentMode==='later' && !trimmedPhone) && (phoneDigits.length < 10 || phoneDigits.length > 15)) {
+      setErrorMessage('Enter your mobile number for this order.');
       return;
     }
 
@@ -60,6 +59,9 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
     try {
       const order = await checkout.place({
         business_id: business.id,
+        ...(table?{table_token:table.token,table_number:table.seat}:{}),
+        expected_paise: Math.round(cart.subtotal*100),
+        require_gateway: business.instant_upi===true,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: trimmedAddress || null,
@@ -110,7 +112,7 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
         </div>
       ) : undefined}
     >
-      {cart.items.length === 0 ? (
+      {checkout.saved ? <p className="text-sm">Order sent directly to {business.name}.</p> : cart.items.length === 0 ? (
         <p className="text-sm text-stone-600">Your order is empty.</p>
       ) : (
         <>
@@ -138,6 +140,8 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
           </ul>
 
           <div className="space-y-3 pt-4 text-sm font-medium">
+            {table && <p className="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-900">Table {table.seat} · {fast?'Pay later without filling a form':'Added from your QR'}</p>}
+            {!fast && (
             <label className="block">
               Customer name <span className="text-red-700">*</span>
               <input
@@ -147,10 +151,10 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
                 onChange={(event) => setCustomerName(event.target.value)}
                 className={fieldStyle}
               />
-            </label>
+            </label>)}
 
-            <label className="block">
-              Your WhatsApp number <span className="text-red-700">*</span>
+            {(!fast||business.instant_upi||business.upi_vpa) && <label className="block">
+              {fast?'Mobile number for UPI':'Your WhatsApp number *'}
               <input
                 type="tel"
                 inputMode="tel"
@@ -159,9 +163,9 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
                 onChange={(event) => setCustomerPhone(event.target.value)}
                 className={fieldStyle}
               />
-            </label>
+            </label>}
 
-            <label className="block">
+            {!table && <label className="block">
               Table number or takeaway <span className="font-normal text-stone-600">(optional)</span>
               <input
                 type="text"
@@ -169,7 +173,7 @@ export function WhatsAppCartDrawer({ business, cart, onTrackEvent, isOpen, onClo
                 onChange={(event) => setTableOrAddress(event.target.value)}
                 className={fieldStyle}
               />
-            </label>
+            </label>}
 
             <label className="block">
               Special instructions <span className="font-normal text-stone-600">(optional)</span>
