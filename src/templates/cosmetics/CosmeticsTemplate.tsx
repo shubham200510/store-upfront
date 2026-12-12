@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -115,7 +116,9 @@ export default function CosmeticsTemplate({ data, cart, onTrackEvent }: Template
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--beauty-paper)] pb-28 sm:border-x sm:border-[var(--beauty-border)]" style={style}>
-      <CosmeticsHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <CosmeticsHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--beauty-paper)]">
         <div className="px-5 pt-3">
           <label className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--beauty-border)] bg-white/70 px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">

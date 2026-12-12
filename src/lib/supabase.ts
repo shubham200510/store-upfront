@@ -5,7 +5,7 @@ import type { BusinessOwnerInvitation, ClientProfile } from '@/types/clientAuth'
 import type {   
   CreateWhatsappOrderPayload,
   AnalyticsEvent,
-  Business,
+  Business, BusinessStorefrontData, StoreVersion, StoreLayout,
   CreateWhatsappOrderResult,
   Customer,
   GalleryOffer,
@@ -29,6 +29,8 @@ type Database = {
   public: {
     Tables: {
       website_enquiries: Table<{ id:string; phone:string; category:string; created_at:string; contacted:boolean },'phone'|'category'>;
+      storefront_versions: Table<StoreVersion, 'business_id'>;
+      storefront_layout_history: Table<{ business_id:string;version:number;previous_layout:StoreLayout;layout:StoreLayout;changed_at:string;changed_by:string }, 'business_id' | 'version'>;
       shop_operations: Table<ShopOps, 'business_id'>;
       platform_plans: Table<ConsolePlan, 'name' | 'monthly' | 'annual' | 'standees'>;
       published_plans: Table<ConsolePlan, 'name' | 'monthly' | 'annual' | 'standees'>;
@@ -49,6 +51,9 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      read_storefront: { Args: {p_slug:string;p_revision:string|null}; Returns: BusinessStorefrontData | {unchanged:true} | null };
+      agency_directory:{Args:{p_search:string;p_categories:string[];p_filter:string;p_page:number;p_demos:boolean;p_overview:boolean};Returns:import('@/hooks/useAgencyDirectory').DirectoryPage};
+      publish_shop_layout: { Args: {p_shop:string;p_layout:StoreLayout;p_expected:number}; Returns: StoreVersion };
       annual_subscription_collections: { Args: Record<string, never>; Returns: number };
       request_callback: { Args: {p_phone:string;p_category:string}; Returns: undefined };
       owner_day: { Args: { p_shop: string }; Returns: DayStats };

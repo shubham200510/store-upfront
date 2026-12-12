@@ -4,7 +4,7 @@
 
 One React application serves every business. The public route resolves the tenant by its unique slug and loads the published tenant configuration from Supabase. The data layer assembles the business profile, enabled sections, ordered items, and gallery or offer content into typed `TemplateProps`. The template receives all tenant content through those props, including contact details, menus, prices, and review destinations.
 
-`TemplateRouter` looks up the business's configured template key in an application-owned, typed registry. Every registry entry accepts `TemplateProps`. Unknown or unpublished slugs show a public 404 state. An unsupported template key shows a controlled error state.
+`TemplateRouter` looks up the business's configured template key in an application-owned, typed registry. Every registry entry accepts `TemplateProps`. Unknown or unpublished slugs show a public 404 state. An unsupported template key falls back to the business category. An unknown category shows a controlled error state.
 
 ## Routes
 
@@ -27,7 +27,56 @@ One React application serves every business. The public route resolves the tenan
 
 Scope tenant-owned records to the business. Enforce publication and tenant access in Supabase row-level security. React route guards guide navigation. Supabase policies enforce access to the underlying records. Keep privileged Supabase keys on the server.
 
-This document describes the target architecture for later implementation.
+## Catalog reads and theme publishing
+
+A customer page always uses the guest client, even when an owner has a session. The
+`read_storefront` call resolves a single live slug and reads the active catalog in
+one database snapshot. Only public business fields are returned. Treat all fields
+on public catalog rows as customer-visible. Keep internal costs and notes in
+separate restricted tables.
+
+Each business has an independent row in `storefront_versions`. A catalog statement
+changes the revision for each affected business. A subscribed page coalesces events,
+checks the revision on becoming visible and checks every 30 seconds while visible.
+An unchanged result reuses the current snapshot. An interrupted refresh retains the
+last good page. Checkout must always revalidate stock, availability and totals.
+A full catalog is still fetched on a revision change. Measure payload sizes and query
+latency before onboarding large catalogs.
+
+Super admins open All shops, choose Manage and select a layout in Theme studio.
+The preview uses that workspace's catalog and disables customer actions. Apply uses
+a row lock and the expected layout version. The database records the prior layout,
+actor and timestamp in the same transaction. To revert, select Preview previous and
+apply that design. Changing the layout leaves catalog IDs, category actions, QR URLs,
+payment details and shop publication status untouched.
+
+Directory search and queue pages return ten results at a time. Overview also includes
+up to five pending setups. Counts are computed in SQL. Search can still scan many
+records. Collection CSV export reads the full ledger in batches on demand.
+
+## Release checks for the two December 12 migrations
+
+Run the following on staging first. Resolve any mismatches with verified tenant
+records before validation. The migration fails on inconsistent data.
+
+```sql
+select o.id, o.business_id, c.business_id as customer_shop
+from public.orders o left join public.customers c on c.id=o.customer_id
+where o.customer_id is not null and c.business_id is distinct from o.business_id;
+```
+
+1. Rehearse after all December 11 migrations with a backup and a tested restore.
+   Schedule a coordinated app and database switch. The old client requests
+   all business fields and loses access when the new guest column permissions apply.
+   The new client needs both RPC migrations. Keep old builds away from the upgraded
+   database, including on rollback.
+2. Run the account flow against the disposable CLI project. Verify two owner sessions,
+   guest checkout, per-shop publishing and a previous-layout restore. Check an already
+   open customer tab with Realtime enabled and again with polling only.
+3. On staging, measure p95 read and checkout latency, errors, lock waits and database
+   connections under expected peak traffic. Include concurrent shops, bulk imports
+   and a slow network. Compare with the pre-release baseline before increasing traffic.
+   The fixture tests cover correctness and rendering. They do not establish capacity.
 
 ## Shop foundation rollout
 

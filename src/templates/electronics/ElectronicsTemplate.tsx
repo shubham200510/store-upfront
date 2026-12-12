@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -131,7 +132,9 @@ export default function ElectronicsTemplate({ data, cart, onTrackEvent }: Templa
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--electronics-paper)] pb-28 sm:border-x sm:border-[var(--electronics-border)]" style={style}>
-      <ElectronicsHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <ElectronicsHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--electronics-paper)]">
         <div className="px-5 pt-3">
           <label className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--electronics-border)] bg-[var(--electronics-surface)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">

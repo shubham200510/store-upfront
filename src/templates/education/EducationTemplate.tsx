@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -113,7 +114,9 @@ export default function EducationTemplate({ data, onTrackEvent }: TemplateProps)
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--edu-paper)] pb-28 sm:border-x sm:border-[var(--edu-border)]" style={style}>
-      <EducationHeader data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <EducationHeader data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={bar} className="sticky top-0 z-20 border-b border-[var(--edu-border)] bg-[var(--edu-paper)]">
         <div className="px-4 pt-3 sm:px-6">
           <label className="flex items-center gap-2 rounded-md border border-slate-300 bg-[var(--edu-surface)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-700">

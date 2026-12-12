@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -116,7 +117,9 @@ export default function SweetShopTemplate({ data, cart, onTrackEvent }: Template
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--mithai-paper)] pb-28 sm:border-x sm:border-[var(--mithai-border)]" style={style}>
-      <SweetShopHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <SweetShopHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--mithai-paper)]">
         <div className="px-5 pt-3">
           <label className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--mithai-border)] bg-white/70 px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">
