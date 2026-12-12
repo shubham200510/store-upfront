@@ -6,3 +6,7 @@ verify_jwt = false
 # PostgREST authenticates the caller's token before the quota RPC can succeed.
 [functions.catalog-draft]
 verify_jwt = false
+
+# Both the checkout capability and Cashfree webhook signature are verified in the handler.
+[functions.upi-checkout]
+verify_jwt = false

@@ -38,3 +38,12 @@ export function getGoogleReviewDestination(value: string | null): string | null 
 
   return null;
 }
+export type TableCode={seat:number;token:string};
+export function tableFromUrl(search:string):TableCode|null{
+  const params=new URLSearchParams(search);
+  const seat=Number(params.get('table')),token=params.get('seat');
+  return token && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(token)&&Number.isInteger(seat)&&seat>0&&seat<=999?{seat,token}:null;
+}
+export function tableQuery(table?:TableCode|null){
+  return table?'?table='+table.seat+'&seat='+encodeURIComponent(table.token):'';
+}

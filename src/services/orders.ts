@@ -34,6 +34,11 @@ export async function submitWhatsappOrder(
 
   if (error || !data) {
     const message = error?.message ?? '';
+    if (message.includes('price changed')) throw new Error('A price changed. Check the latest menu and add the items again.');
+    if (message.includes('Rescan')) throw new Error('Scan the current QR at your table to continue.');
+    if (message.includes('Table order limit')) throw new Error('Too many orders at this table. Ask the shop for help.');
+    if (message.includes('Phone required') || message.includes('Indian phone')) throw new Error('Enter a 10-digit Indian mobile number.');
+    if (message.includes('already used')) throw new Error('This checkout was already used. Check your previous order before starting another.');
     if (message.includes('paused')) throw new Error('This shop has paused new orders.');
     if (message.includes('UPI')) throw new Error('UPI is unavailable for this order. Choose Place order.');
     if (message.includes('too many pending orders')) {

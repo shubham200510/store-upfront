@@ -12,7 +12,7 @@ export function OrderSound({ newest }: { newest?: string }) {
   );
   useEffect(() => {
     const ctx = audio.current;
-    if (ctx && enabled && newest && last.current && newest !== last.current) {
+    if (ctx && enabled && newest && newest !== last.current) {
       const tone = ctx.createOscillator(),
         gain = ctx.createGain();
       gain.gain.setValueAtTime(0.07, ctx.currentTime);

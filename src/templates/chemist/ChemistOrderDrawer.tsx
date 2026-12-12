@@ -13,7 +13,7 @@ import type { TemplateProps } from '@/types/template';
 import { PharmacyQuantity } from './PharmacyItemRow';
 
 interface ChemistOrderDrawerProps extends Pick<TemplateProps, 'cart' | 'onTrackEvent'> {
-  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders'>;
+  business: Pick<Business, 'id' | 'name' | 'whatsapp_number' | 'upi_vpa' | 'upi_mcc' | 'accepting_orders' | 'instant_upi' | 'auto_accept'>;
   isOpen: boolean;
   attachPrescription: boolean;
   onPrescriptionChange: (attach: boolean) => void;
@@ -72,6 +72,8 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
     try {
       const order = await checkout.place({
         business_id: business.id,
+        expected_paise: Math.round(cart.subtotal*100),
+        require_gateway: business.instant_upi===true,
         customer_name: trimmedName,
         customer_phone: trimmedPhone,
         delivery_address: fulfillmentAddress,

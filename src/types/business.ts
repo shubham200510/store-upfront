@@ -83,6 +83,8 @@ export interface ItemMetadata {
 }
 
 export interface Business {
+  instant_upi?: boolean;
+  auto_accept?: boolean;
   upi_vpa?: string | null;
   upi_mcc?: string | null;
   accepting_orders?: boolean;
@@ -165,6 +167,8 @@ export interface SectionWithItems extends Section {
 export type StoreLayout = 'classic' | 'editorial' | 'market' | 'studio';
 
 export interface StoreVersion {
+  instant_upi:boolean;
+  auto_accept:boolean;
   business_id: string;
   revision: string;
   layout: StoreLayout;
@@ -220,6 +224,8 @@ export interface Customer {
 }
 
 export interface Order {
+  gateway_id?: string | null;
+  table_number?: number | null;
   payment_method?: 'later' | 'upi';
   received_at?: string | null;
   bank_reference?: string | null;
@@ -234,7 +240,7 @@ export interface Order {
   status: OrderStatus;
   channel: string;
   customer_name: string;
-  customer_phone: string;
+  customer_phone: string | null;
   delivery_address: string | null;
   customer_note: string | null;
   subtotal: number;
@@ -272,6 +278,10 @@ export interface OrderLineAddon {
 }
 
 export interface CreateWhatsappOrderPayload {
+  expected_paise?: number;
+  require_gateway?: boolean;
+  table_token?:string;
+  table_number?:number;
   business_id: string;
   customer_name: string;
   customer_phone: string;
@@ -290,6 +300,8 @@ export interface CreateWhatsappOrderPayload {
 }
 
 export interface CreateWhatsappOrderResult {
+  status?: OrderStatus;
+  gateway?: boolean;
   received_at?: string | null;
   payee_vpa?: string | null;
   payee_name?: string | null;

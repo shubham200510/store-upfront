@@ -72,8 +72,9 @@ export function buildReceipt(receipt: Receipt, kind: 'receipt' | 'bill' = 'recei
   write('Subtotal   ' + money(receipt.subtotal)); write('Add-ons   ' + money(receipt.addons));
   write('Order total   ' + money(receipt.total), 36, true);
   if (receipt.received_at) {
-    write('UPI payment confirmed by shop', 26, true);
-    write('Bank reference: ' + receipt.bank_reference, 22);
+    const gateway=receipt.bank_reference?.startsWith('CF-');
+    write(gateway ? 'UPI payment verified' : 'UPI payment confirmed by shop', 26, true);
+    write((gateway?'Payment reference ': 'Bank reference ') + receipt.bank_reference, 22);
   } else {
     write(receipt.payment_method === 'upi' ? 'UPI payment awaiting bank confirmation.' : 'Payment collection is recorded separately.', 21);
   }

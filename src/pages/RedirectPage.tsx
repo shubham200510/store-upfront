@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { recordBusinessEvent, resolveActiveBusiness } from '@/hooks/useBusiness';
-import { getGoogleReviewDestination, getStorefrontUrl } from '@/lib/qr';
+import { getGoogleReviewDestination, getStorefrontUrl, tableFromUrl,tableQuery } from '@/lib/qr';
 import type { AnalyticsEventType } from '@/types/business';
 
 const analyticsTimeoutMs = 200;
@@ -57,7 +57,8 @@ function BusinessRedirect({ slug, type }: { slug: string; type: 'menu' | 'review
         if (destination) {
           window.location.replace(destination);
         } else {
-          void navigate(getStorefrontUrl(business.slug, ''), { replace: true });
+          const table=type==='menu'?tableFromUrl(window.location.search):null;
+          void navigate(getStorefrontUrl(business.slug, '')+tableQuery(table), { replace: true });
         }
       } catch {
         if (!controller.signal.aborted) setFailure('This link is temporarily unavailable.');

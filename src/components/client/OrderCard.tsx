@@ -21,6 +21,7 @@ export function OrderCard({
   updateStatus: (id: string, status: OrderStatus) => Promise<void>;
 }) {
   const [next, cancel] = nextActions[order.status] ?? [];
+  const waiting=order.gateway_id && !order.received_at && !['expired','cancelled'].includes(order.status);
   const fresh = order.channel === 'storefront' && order.status === 'pending_whatsapp';
   return (
     <article className="su-order">
@@ -28,7 +29,7 @@ export function OrderCard({
         <div>
           <strong>{order.order_number}</strong>{' '}
           <span className={'su-tag ' + statusStyles[order.status]}>
-            {fresh ? 'New order' : statusLabels[order.status]}
+            {waiting?'Payment pending':fresh ? 'New order' : statusLabels[order.status]}
           </span>
         </div>
         <b>{formatMoney(order.grand_total)}</b>
@@ -40,7 +41,7 @@ export function OrderCard({
       {order.delivery_address && <p>{order.delivery_address}</p>}
       {order.customer_note && <p className="su-note">{order.customer_note}</p>}
       <div className="su-actions">
-        {next && (
+        {next && !waiting && (
           <button
             className="su-primary"
             disabled={isUpdating}
@@ -49,14 +50,14 @@ export function OrderCard({
             {next.status === 'confirmed' ? 'Accept order' : next.label}
           </button>
         )}
-        <a
+        {order.customer_phone && <a
           className="su-action"
           target="_blank"
           rel="noreferrer"
           href={whatsappUrl(order.customer_phone, order.order_number)}
         >
           Message customer
-        </a>
+        </a>}
       </div>
       <BankReceipt order={order} />
       <details className="su-order-details">
@@ -83,12 +84,12 @@ export function OrderCard({
           Subtotal {formatMoney(order.subtotal)} · Add-ons {formatMoney(order.addon_total)}
         </p>
         <ReceiptAction key={order.updated_at} shop={order.business_id} order={order.id} />
-        {cancel && (
+        {cancel && !waiting && (
           <button
             className="su-text"
             disabled={isUpdating}
             onClick={() => {
-              if (window.confirm('Cancel order ' + order.order_number + '?'))
+              if (window.confirm('Cancel order ' + order.order_number + (order.gateway_id && order.received_at?'? A paid order needs a separate refund.':'') + '?'))
                 void updateStatus(order.id, cancel.status);
             }}
           >

@@ -1,3 +1,4 @@
+import { RecoveredPayment } from '@/components/shared/PaymentStatus';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useBusiness } from '@/hooks/useBusiness';
@@ -25,7 +26,7 @@ function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTr
   const seo = useMemo(() => getStorefrontSeo(data.business), [data.business]);
   usePageSeo(seo);
 
-  return <TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} />;
+  return <><RecoveredPayment shop={data.business.id}/><TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} /></>;
 }
 
 export default function StorefrontPage() {
