@@ -1,6 +1,8 @@
+import { policies, updated, platform, brand, supportEmail, supportPhone } from '../src/config/legal.ts';
+import { policyText } from '../src/config/policyText.ts';
 import type { Plugin } from 'vite';
 import { DEMO_STOREFRONTS } from '../src/lib/demoData.ts';
-import { getSeoMeta, getStorefrontSeo, homeSeo } from '../src/lib/pageSeo.ts';
+import { getSeoMeta, getStorefrontSeo, homeSeo, SITE_ORIGIN } from '../src/lib/pageSeo.ts';
 import type { PageSeo } from '../src/lib/pageSeo.ts';
 
 const seoBlock = /<!-- page-seo:start -->[\s\S]*?<!-- page-seo:end -->/;
@@ -41,6 +43,17 @@ export function demoSeoPages(): Plugin {
       // The same entry is also the fallback for dynamically loaded tenants.
       entry.source = replaceSeo(html, homeSeo, false);
       const storefrontHtml = html.replace(homeNoscriptBlock, '');
+      for (const { path, title, description } of policies) {
+        const seo = {title: title+' | '+brand, description, url: SITE_ORIGIN+'/'+path};
+        const sections = policyText[path].map(([heading, body]) =>
+          '<h2>'+escapeHtml(heading)+'</h2><p>'+escapeHtml(body)+'</p>').join('');
+        const details = [brand, platform.legalName, platform.address, supportEmail, '+91 '+supportPhone, platform.hours,
+          'Grievance Officer', platform.officer, platform.officerEmail, platform.officerPhone, platform.gstin].filter(Boolean).join(' · ');
+        const fallback = '<noscript><main><h1>'+escapeHtml(title)+'</h1><p>Last Updated: '+updated+'</p>'+
+          sections+'<address>'+escapeHtml(details)+'</address></main></noscript>';
+        this.emitFile({ type:'asset', fileName:path+'.html',
+          source:replaceSeo(storefrontHtml, seo, true).replace('</body>', () => fallback+'</body>') });
+      }
       for (const { business } of Object.values(DEMO_STOREFRONTS)) {
         if (!business.is_active) continue;
         this.emitFile({

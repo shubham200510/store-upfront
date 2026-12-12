@@ -72,7 +72,7 @@ function SheetDialog({ onClose, title, children, footer, theme = 'light' }: Omit
           </button>
         </header>
         <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
-        {footer && <footer className={`shrink-0 border-t px-5 py-3 ${dark ? 'border-white/10' : 'border-stone-200'}`}>{footer}</footer>}
+        {footer && <footer className={`max-h-[55dvh] shrink-0 overflow-y-auto border-t px-5 py-3 ${dark ? 'border-white/10' : 'border-stone-200'}`}>{footer}</footer>}
         <div className="h-[env(safe-area-inset-bottom)] shrink-0" />
       </motion.div>
     </motion.dialog>

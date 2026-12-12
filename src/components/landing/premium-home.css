@@ -1491,8 +1491,9 @@
 }
 :where(.premium-home) .fg {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 48px;
+  grid-template-columns: 1.2fr .8fr 1fr 1fr;
+  overflow-wrap: anywhere;
+  gap: 32px;
 }
 :where(.premium-home) .fg p {
   color: var(--mut);
@@ -1869,4 +1870,8 @@
   .premium-home .n .b {
     padding-inline: 10px;
   }
+}
+
+@media (min-width: 780px) and (max-width: 1100px) {
+  :where(.premium-home) .fg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

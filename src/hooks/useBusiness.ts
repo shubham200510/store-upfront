@@ -1,3 +1,4 @@
+import { allowed } from '@/lib/consent';
 import { useCallback, useEffect, useState } from 'react';
 import { isSupabaseConfigured, publicCatalog, supabase } from '@/lib/supabase';
 import type {
@@ -58,13 +59,13 @@ async function loadStorefront(slug: string, signal: AbortSignal, previous?: Busi
 }
 
 export async function recordBusinessEvent(businessId: string, eventType: AnalyticsEventType): Promise<void> {
-  if (!supabase) return;
+  if (!supabase || !allowed('analytics')) return;
 
   try {
     const { error } = await supabase.rpc('record_analytics_event', {
       p_business_id: businessId,
       p_event_type: eventType,
-      p_referrer: typeof document === 'undefined' ? null : document.referrer || null,
+      p_referrer: null,
     });
     if (error) console.warn('Could not record the storefront event.', error.message);
   } catch (error) {

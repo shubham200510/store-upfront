@@ -1,3 +1,4 @@
+import {legalFlow,analyticsFlow} from './legal-flow.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -29,7 +30,9 @@ try {
   // Fail closed if the frontend was built for a hosted project.
   await page.route('**/*', route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
     ? route.continue() : route.abort());
+  await legalFlow(page,origin,capture);
   await page.goto(origin + '/signup');
+  await page.getByRole('link',{name:'Privacy Policy',exact:true}).waitFor();
   await page.getByLabel('Your Name').fill('Account flow check');
   await page.getByRole('textbox', { name: 'Indian phone number (+91)', exact: true }).fill(phone);
   await page.getByLabel('Email address').fill(email);
@@ -166,10 +169,15 @@ try {
   await qrSheet.getByRole('button',{name:'Create table QR'}).click();
   const tableHref=await qrSheet.getByRole('link').getAttribute('href');
   assert.equal(new URL(tableHref).searchParams.get('table'),'4');
+  await analyticsFlow(browser,origin,'fixture-'+shopId);
   await page.goto(tableHref);
   await page.getByRole('button',{name:'Add Item 0 to order',exact:true}).click();
   await page.getByRole('button',{name:/View Order/i}).click();
   await page.getByText(/Pay later without filling a form/).waitFor();
+  const policyLinks=page.locator('.su-order-agreement a');
+  assert.deepEqual(await policyLinks.evaluateAll(as=>as.map(a=>a.pathname+a.search)),
+    ['terms-and-conditions','privacy-policy','refund-policy'].map(x=>'/'+x+'?shop=fixture-'+shopId));
+  await capture('legal-checkout');
   await page.getByRole('button',{name:'Place order · pay later'}).click();
   await page.getByText(/Order confirmed · SU-/).waitFor();
   assert.equal(sql(`select count(*) from public.orders where business_id='${shopId}' and status='confirmed' and table_number=4 and customer_id is null`),'1');
@@ -241,6 +249,7 @@ try {
   await visitor.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)
     ?route.continue():route.abort());
   await visitor.goto(origin+'/queue-'+queueId);
+  await visitor.getByRole('button',{name:'Reject Non-Essential'}).click();
   await visitor.getByRole('button',{name:'Get live token'}).click();
   const queueCard=visitor.getByRole('region',{name:'Live queue'});
   const alertLink=queueCard.getByRole('link',{name:'Enable WhatsApp alert'});

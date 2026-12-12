@@ -1,0 +1,86 @@
+.su-law,.su-consent,.su-preferences,.su-shop-legal {
+  --ink:#102f27;
+  --pine:#09573f;
+  --line:#dce5df;
+  --quiet:#50615c;
+  color:var(--ink);
+  font:400 16px/1.65 Inter,system-ui,sans-serif;
+  text-align:left;
+  overflow-wrap:anywhere;
+  color-scheme:light;
+}
+.su-law {background:#fafbf8;min-height:100vh}
+.su-law>header,.su-law>footer {background:white;border-block:1px solid var(--line)}
+.su-law>header>div,.su-law>footer>div,.su-law main {max-width:1130px;margin:auto;padding-inline:clamp(18px,4vw,48px)}
+.su-law>header>div,.su-law>footer>div {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:18px;font-size:14px}
+.su-law>header a,.su-law-back,.su-law-help,.su-complaint a,.su-seller a {display:inline-flex;align-items:center;gap:7px;color:var(--pine);font-weight:600}
+.su-law>header a:first-child {font-size:18px;letter-spacing:-.04em;color:var(--ink)}
+.su-law>footer>div {font-size:13px;color:var(--quiet)}
+.su-law address,.su-shop-legal address {font-style:normal}
+.su-law main {display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:clamp(36px,6vw,92px);padding-block:clamp(30px,5vw,66px)}
+.su-law-back {font-size:14px;margin-bottom:18px}
+.su-law h1 {font:normal clamp(36px,5vw,56px)/1.09 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.su-law-date {font-size:14px;color:var(--quiet);padding:15px 0 23px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.su-law article>section {margin-top:28px}
+.su-law h2 {font-size:20px;font-weight:650;line-height:1.4;margin:0 0 9px;letter-spacing:-.025em}
+.su-law section p,.su-complaint p {color:#32443e;line-height:1.8}
+.su-law-help {margin-top:30px}
+.su-policy-links {display:flex;flex-direction:column;align-items:flex-start;font-size:14px;line-height:1.5;gap:10px;overflow-wrap:anywhere}
+.su-policy-links h4 {font-weight:650;font-size:16px;margin-bottom:5px}
+.su-law .su-policy-links {position:sticky;top:24px;align-self:start;background:white;border-radius:14px;border:1px solid var(--line);padding:21px}
+.su-law .su-policy-links a {padding:5px 0;color:var(--quiet)}
+.su-law .su-policy-links a[aria-current] {color:var(--pine);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.su-law :is(a,button):hover,.su-policy-links a:hover {text-decoration:underline}
+.su-cookie-settings,.su-consent a,.su-order-agreement a,.su-contacts a {text-decoration:underline;text-underline-offset:3px;font-weight:550}
+.su-cookie-settings {text-align:left;min-height:36px}
+.su-contacts,.su-seller,.su-complaint {background:#eef4ef;border-radius:14px;padding:clamp(18px,3vw,28px);margin-top:24px}
+.su-contacts dl {display:grid;grid-template-columns:155px minmax(0,1fr);gap:15px;font-size:15px;margin-top:20px}
+.su-contacts dt,.su-seller small {font-weight:600}
+.su-contacts a {color:var(--pine)}
+.su-complaint,.su-seller {display:flex;flex-wrap:wrap;gap:12px 25px;font-size:15px;align-items:center;justify-content:space-between}
+.su-seller h2 {margin:3px 0}
+.su-shop-legal {background:#f8faf7;border-top:1px solid var(--line);font-size:14px}
+.su-shop-legal>div {max-width:32rem;margin:auto;padding:26px 22px calc(120px + env(safe-area-inset-bottom))}
+.su-shop-legal .su-policy-links,.su-operator {border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.su-operator {font-size:13px;color:var(--quiet);line-height:1.8}
+.su-operator a {text-decoration:underline}
+.su-order-agreement {font:400 13px/1.55 system-ui,sans-serif;text-align:left;letter-spacing:normal}
+.su-consent,.su-preferences {border-radius:16px;border:1px solid var(--line);background:white;box-shadow:0 6px 38px #081e1933;font-size:14px;line-height:1.55}
+.su-consent {position:fixed;z-index:9999;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(1140px,calc(100% - 28px));padding:20px 24px;display:flex;align-items:center;gap:18px;max-height:75dvh;overflow:auto}
+.su-consent strong {font-size:16px}
+.su-consent p,.su-preferences p,.su-pref-option small {color:var(--quiet);font-size:14px;display:block}
+.su-consent-actions {display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.su-consent-actions button {border-radius:8px;background:#104e3e;border:1px solid #104e3e;color:white;font-weight:600;padding:10px 14px;min-height:44px}
+.su-consent .su-consent-actions button:last-child {background:white;color:#104e3e}
+.su-consent :focus-visible,.su-preferences :focus-visible,.su-law :focus-visible,.su-policy-links :focus-visible {outline:3px solid #16876b;outline-offset:3px}
+.su-consent-actions button:hover {box-shadow:0 0 0 2px #9acaba}
+.su-preferences {margin:auto;max-height:90dvh;width:min(510px,calc(100% - 28px));padding:20px 24px 24px}
+.su-preferences::backdrop {background:rgb(9 29 23 / .52)}
+.su-preferences p {margin:6px 0 18px}
+.su-pref-option {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-top:1px solid var(--line);cursor:pointer}
+.su-pref-option input {appearance:none;flex:none;width:44px;height:26px;border-radius:20px;background:#65776f;cursor:pointer}
+.su-pref-option input:before {display:block;content:"";width:20px;height:20px;margin:3px;background:white;border-radius:100%}
+.su-pref-option input:checked {background:#0b724e}
+.su-pref-option input:checked:before {transform:translateX(18px)}
+.su-pref-option input:disabled {opacity:.6;cursor:not-allowed}
+.su-preferences .su-consent-actions {margin-top:8px}
+.su-preferences .su-consent-actions button {flex:1}
+@media(max-width:985px){
+ .su-consent {display:grid;padding:16px;gap:12px}
+ .su-consent-actions {display:grid;grid-template-columns:1fr 1fr}
+ .su-consent .su-consent-actions button:last-child {grid-column:1/-1}
+ .su-consent-actions button {font-size:13px;padding:7px 5px}
+ .su-law main {grid-template-columns:100%}
+ .su-law .su-policy-links {position:static}
+}
+@media(max-width:560px){
+ .su-contacts dl {grid-template-columns:100%;gap:2px}
+ .su-contacts dt:not(:first-child) {margin-top:12px}
+ .su-law>header>div {gap:8px;font-size:13px}
+ .su-law>header a:first-child {font-size:16px}
+ .su-preferences {padding:16px}
+ .su-consent p {font-size:13px}
+ .su-consent {bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 16px)}
+}
+@media(forced-colors:active){.su-pref-option input{appearance:auto}.su-pref-option input:before{display:none}}
+@media print {.su-consent,.su-policy-links,.su-cookie-settings,.su-law-back{display:none}.su-law main{display:block}.su-law section{break-inside:avoid}}

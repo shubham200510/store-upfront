@@ -1,3 +1,4 @@
+import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { useRef, useState } from 'react';
 import { PaymentStatus } from './PaymentStatus';
 import { gateway, remember, type Ticket } from '@/services/instantPayment';
@@ -158,6 +159,7 @@ export function CheckoutActions({
   if (business.accepting_orders === false) return <p role="status">This shop has paused orders.</p>;
   return (
     <div className="grid gap-2">
+      <OrderAgreement/>
       <button
         type="button"
         disabled={busy}

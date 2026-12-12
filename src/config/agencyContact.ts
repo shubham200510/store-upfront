@@ -1,14 +1,12 @@
-import { normalizeIndianPhone } from '@/lib/whatsapp';
+import { brand, supportEmail, supportPhone } from './legal';
 
-export const AGENCY_NAME = 'Local Growth Kit';
-export const AGENCY_PHONE_RAW = '9122775925';
-export const AGENCY_PHONE_DISPLAY = '+91 91227 75925';
+export const AGENCY_NAME = brand;
+export const AGENCY_PHONE_RAW = supportPhone;
+export const AGENCY_PHONE_DISPLAY = '+91 '+supportPhone;
 export const AGENCY_PHONE_HREF = `tel:+91${AGENCY_PHONE_RAW}`;
-export const AGENCY_EMAIL = 'storeupfront01@gmail.com';
+export const AGENCY_EMAIL = supportEmail;
 
-const configuredWhatsApp: unknown = import.meta.env.VITE_AGENCY_WHATSAPP;
-const configuredNumber = typeof configuredWhatsApp === 'string' ? normalizeIndianPhone(configuredWhatsApp) : '';
-export const AGENCY_WHATSAPP_NUMBER = /^[1-9]\d{7,14}$/.test(configuredNumber) ? configuredNumber : `91${AGENCY_PHONE_RAW}`;
+export const AGENCY_WHATSAPP_NUMBER = `91${AGENCY_PHONE_RAW}`;
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${AGENCY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

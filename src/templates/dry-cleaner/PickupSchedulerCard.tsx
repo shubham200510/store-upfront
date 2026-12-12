@@ -1,3 +1,4 @@
+import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -105,6 +106,7 @@ export function PickupSchedulerCard({ business, note, onNoteChange, onTrackEvent
           </div>
         </div>
         {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        <OrderAgreement request/>
         <button type="submit" disabled={!phone}
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-sky-700 px-3 text-sm font-bold text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:bg-slate-200 disabled:text-slate-600">
           <MessageCircle size={17} aria-hidden="true" /> Book Free Pickup on WhatsApp

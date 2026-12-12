@@ -1,3 +1,4 @@
+import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheet } from '@/components/animations/BottomSheet';
@@ -39,6 +40,7 @@ export function ElectronicsInquiryDrawer({ business, cart, onTrackEvent, isOpen,
         <p className="flex justify-between gap-3 text-sm font-semibold">
           <span>Subtotal</span><span className="tabular-nums">{formatINR(cart.subtotal)}</span>
         </p>
+        <OrderAgreement request/>
         {orderUrl ? <a href={orderUrl} target="_blank" rel="noopener noreferrer" onClick={() => onTrackEvent('whatsapp_click')}
           className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <MessageCircle size={17} aria-hidden="true" /> Check Deal &amp; Stock on WhatsApp

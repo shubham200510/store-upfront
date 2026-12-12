@@ -1,3 +1,4 @@
+import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { MessageCircle, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -54,10 +55,11 @@ export function SalonBookingDrawer({ business, cart, onTrackEvent, isOpen, onClo
       <div className="space-y-2">
         {cart.items.length > 0 && <div className="flex justify-between gap-3 text-sm font-semibold"><span>Estimated total</span><span>{formatINR(cart.subtotal)}</span></div>}
         {phone ? (
+          <><OrderAgreement request/>
           <button type="submit" form={formId}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-[#30241F] px-3 text-sm font-semibold text-white hover:bg-[#4E382B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
             <MessageCircle size={17} aria-hidden="true" /> Confirm Slot on WhatsApp
-          </button>
+          </button></>
         ) : <p className="text-sm text-stone-600">WhatsApp booking is unavailable.</p>}
         {phone && <p className="text-xs text-stone-600">The studio will confirm availability on WhatsApp.</p>}
       </div>

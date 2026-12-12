@@ -1,3 +1,4 @@
+import { StorePolicyFooter } from '@/components/legal/PolicyLinks';
 import { RecoveredPayment } from '@/components/shared/PaymentStatus';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -11,14 +12,14 @@ import type { BusinessStorefrontData } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
 const missingStorefrontSeo: PageSeo = {
-  title: 'Storefront not found | StoreUpfront',
-  description: 'This StoreUpfront storefront could not be found.',
+  title: 'Storefront not found | storeupfront.com',
+  description: 'This storeupfront.com storefront could not be found.',
   robots: 'noindex, follow',
 };
 
 const unavailableStorefrontSeo: PageSeo = {
-  title: 'Storefront unavailable | StoreUpfront',
-  description: 'This StoreUpfront storefront is temporarily unavailable.',
+  title: 'Storefront unavailable | storeupfront.com',
+  description: 'This storeupfront.com storefront is temporarily unavailable.',
 };
 
 function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
@@ -26,7 +27,7 @@ function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTr
   const seo = useMemo(() => getStorefrontSeo(data.business), [data.business]);
   usePageSeo(seo);
 
-  return <><RecoveredPayment shop={data.business.id}/><TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} /></>;
+  return <><RecoveredPayment shop={data.business.id}/><TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} /><StorePolicyFooter business={data.business}/></>;
 }
 
 export default function StorefrontPage() {
