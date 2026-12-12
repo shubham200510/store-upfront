@@ -1,3 +1,4 @@
+import { DirectoryPager } from './ShopLookup';
 import type { useAgencyDirectory } from '@/hooks/useAgencyDirectory';
 import type { Business } from '@/types/business';
 import type { ShopOps } from '@/types/console';
@@ -21,7 +22,7 @@ export function ShopDirectory({
 }) {
   const { filter, setFilter, setPage, result } = directory;
   if (!result) return null;
-  const { page: current, total } = result;
+  const { total } = result;
   return (
     <section className="su-panel su-directory">
       <header className="su-panel-head">
@@ -96,19 +97,7 @@ export function ShopDirectory({
         </table>
       </div>
       {!total && <p className="su-empty">No shops match this view.</p>}
-      {total > 10 && (
-        <footer className="su-pager">
-          <button disabled={!current} onClick={() => setPage(current - 1)}>
-            Previous
-          </button>
-          <span>
-            Page {current + 1} of {Math.ceil(total / 10)}
-          </span>
-          <button disabled={(current + 1) * 10 >= total} onClick={() => setPage(current + 1)}>
-            Next
-          </button>
-        </footer>
-      )}
+      <DirectoryPager directory={directory} />
     </section>
   );
 }

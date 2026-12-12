@@ -112,7 +112,7 @@ export function ThemeStudio({ workspace }: { workspace: BusinessWorkspace }) {
         {live ? (
           <>
             <p>
-              Preview a design with this shop’s catalog. Applying it only changes{' '}
+              Preview the current catalog. Apply only to{' '}
               <strong>/{business.slug}</strong>.
             </p>
             <div className="su-choices">

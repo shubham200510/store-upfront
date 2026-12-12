@@ -218,6 +218,16 @@ try {
   sql(`update public.businesses set cover_image_url='/landing/categories/roast-house-cafe.webp' where id='${shopId}';
       update public.businesses set cover_image_url='/landing/categories/'||slug||'.webp' where id ${demos};
       update public.gallery_offers set image_url=null where business_id ${demos} and type='offer_banner';`);
+  await page.getByRole('button',{name:'Setup queue',exact:true}).click();
+  await page.getByRole('heading',{name:'24-hour setup queue'}).waitFor();
+  await page.locator('.su-row').filter({hasText:'Roast House Cafe'}).getByRole('button',{name:'Update workflow'}).click();
+  await page.getByRole('button',{name:'Close workflow'}).click();
+  await page.getByRole('button',{name:'Standee dispatch',exact:true}).click();
+  await page.locator('.su-row').filter({hasText:'Roast House Cafe'}).getByText(/Print ready/).first().waitFor();
+  await page.getByRole('button',{name:'Demo templates',exact:true}).click();
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await page.getByText('Page 2 of 2',{exact:true}).waitFor();
+  assert.equal(await page.locator('.su-directory tbody tr').count(),5);
   await page.getByRole('button',{name:'All shops',exact:true}).click();
   await shopRow.getByRole('button',{name:'Manage',exact:true}).click();
   const studio=page.getByRole('region',{name:'Theme studio'});
@@ -225,6 +235,9 @@ try {
   await studio.locator('.sf-studio .sf-cover').evaluate(img=>img.decode());
   assert.equal(sql(`select layout from public.storefront_versions where business_id='${shopId}'`),'classic');
   await capture('theme-studio-admin');
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await studio.evaluate(s=>s.getBoundingClientRect().right<=innerWidth+1));
+  await page.setViewportSize({width:1440,height:960});
   await studio.getByRole('button',{name:'Apply Studio',exact:true}).click();
   await studio.getByText('Studio saved for Roast House Cafe.',{exact:true}).waitFor();
   await studio.getByRole('button',{name:'Preview previous'}).click();

@@ -1,6 +1,5 @@
-import { pagedTab } from '@/hooks/useAgencyDirectory';
 import { ThemeStudio } from '@/components/admin/ThemeStudio';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConsoleLayout } from '@/components/admin/ConsoleLayout';
 import { AgencyOperations, adminTabs } from '@/components/admin/AgencyOperations';
@@ -10,17 +9,15 @@ import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards'
 import { BusinessFormModal } from '@/components/admin/BusinessFormModal';
 import { CatalogEditor } from '@/components/admin/CatalogEditor';
 import { QrStandeeModal } from '@/components/admin/QrStandeeModal';
-import { buttonClass, errorText, fieldClass, primaryClass, saveRow } from '@/components/admin/adminUi';
+import { buttonClass, errorText } from '@/components/admin/adminUi';
 import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
-import { fetchAllBusinesses, toggleBusinessActive } from '@/lib/adminApi';
+import { toggleBusinessActive } from '@/lib/adminApi';
 import { getStorefrontUrl } from '@/lib/qr';
 import type { Business } from '@/types/business';
 
 function AgencyDashboard() {
   const [tab, setTab] = useState<AgencyTab>('overview');
-  const [businesses, setBusinesses] = useState<Business[]>();
   const [generation, refresh] = useState(0);
-  const paged = pagedTab(tab) || tab === 'settings';
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Business>();
   const [qrBusiness, setQrBusiness] = useState<Business>();
@@ -29,31 +26,8 @@ function AgencyDashboard() {
   const [error, setError] = useState('');
   const { workspace, error: workspaceError, loading, updateWorkspace } = useAdminWorkspace(selected?.id);
 
-  useEffect(() => {
-    if (paged) {
-      setBusinesses(undefined);
-      return;
-    }
-    let current = true;
-    void fetchAllBusinesses().then(
-      (rows) => {
-        if (current) setBusinesses(rows);
-      },
-      (failure: unknown) => {
-        if (current) setError(errorText(failure));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [paged]);
-
   function saveBusiness(business: Business) {
     refresh((n) => n + 1);
-    if (!paged)
-      setBusinesses((rows) =>
-        saveRow(rows ?? [], business).sort((left, right) => left.name.localeCompare(right.name)),
-      );
     if (selected?.id === business.id) updateWorkspace((w) => ({ ...w, business }));
     setSelected((current) => (current?.id === business.id ? business : current));
     setForm(undefined);
@@ -131,39 +105,32 @@ function AgencyDashboard() {
             <header className="su-header">
               <h1>{adminTabs.find((t) => t[0] === tab)?.[1]}</h1>
               <div className="su-actions">
-                {['overview', 'shops', 'demos'].includes(tab) && (
+                {['overview', 'shops', 'demos', 'dispatch', 'setup', 'billing'].includes(tab) && (
                   <input
                     aria-label="Search businesses"
-                    placeholder="Search shop, city, phone or category"
+                    placeholder={
+                      tab === 'billing' ? 'Search upcoming renewals' : 'Search shop, city, phone or category'
+                    }
                     type="search"
                     className="su-search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 )}
-                <button
-                  className="su-primary"
-                  disabled={!paged && !businesses}
-                  onClick={() => setForm('new')}
-                >
+                <button className="su-primary" onClick={() => setForm('new')}>
                   + Onboard new shop
                 </button>
               </div>
             </header>
-            {paged || businesses ? (
-              <AgencyOperations
-                key={tab + generation}
-                shops={businesses ?? []}
-                search={query}
-                tab={tab}
-                onManage={(shop) => {
-                  setSelected(shop);
-                  window.scrollTo(0, 0);
-                }}
-              />
-            ) : (
-              !error && <p role="status">Loading shops…</p>
-            )}
+            <AgencyOperations
+              key={tab + generation}
+              search={query}
+              tab={tab}
+              onManage={(shop) => {
+                setSelected(shop);
+                window.scrollTo(0, 0);
+              }}
+            />
           </>
         )}
         {error && <p role="alert">{error}</p>}

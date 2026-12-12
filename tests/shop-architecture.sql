@@ -91,6 +91,26 @@ begin
   exception when check_violation then null; end;
 end $$;
 reset role;
+insert into public.businesses(slug,name,category,whatsapp_number)
+  select 'batch-shop-'||n,'Batch Fixture','cafe','9999999999' from generate_series(1,24) n;
+insert into public.shop_operations(business_id,plan,renewal,setup,dispatch)
+  select id,'Growth',(now() at time zone 'Asia/Kolkata')::date+5,'Ready','Shipped'
+    from public.businesses where slug like 'batch-shop-%';
+set local role authenticated;
+do $$
+declare first_page jsonb;second_page jsonb;last_page jsonb;
+begin
+  first_page:=public.agency_directory('batch-shop-','{}','All',0,false,false);
+  second_page:=public.agency_directory('batch-shop-','{}','Dispatch',1,false,false);
+  last_page:=public.agency_directory('batch-shop-','{}','Renewing soon',2,false,false);
+  assert first_page->>'total'='24' and jsonb_array_length(first_page->'shops')=10;
+  assert second_page->>'page'='1' and jsonb_array_length(second_page->'shops')=10;
+  assert last_page->>'page'='2' and jsonb_array_length(last_page->'shops')=4;
+  assert (last_page#>>'{planCounts,Growth}')::int>=24;
+  assert (select count(distinct value) from jsonb_array_elements(
+    (first_page->'rows')||(second_page->'rows')||(last_page->'rows')))=24;
+end $$;
+reset role;
 set local role anon;
 do $$ begin
   assert public.read_storefront('fixture-a')->>'layout'='studio';

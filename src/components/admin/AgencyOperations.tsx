@@ -1,3 +1,4 @@
+import { DirectoryPager, ShopLookup } from './ShopLookup';
 import { pagedTab, useAgencyDirectory } from '@/hooks/useAgencyDirectory';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -29,7 +30,7 @@ const emptyOps = (id: string): ShopOps => ({
   dispatch: 'Not ordered',
 });
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-function csv(collections: Collection[], shops: Business[]) {
+function csv(collections: Collection[], shops: Pick<Business, 'id' | 'name'>[]) {
   const cell = (s: string) => '"' + (/^[=+@\-\t\r]/.test(s) ? "'" : '') + s.replaceAll('"', '""') + '"';
   const names = new Map(shops.map((s) => [s.id, s.name]));
   const rows = [
@@ -64,17 +65,15 @@ async function allPages<T>(
   }
 }
 export function AgencyOperations({
-  shops:fullList,
   tab,
   onManage,
   search,
 }: {
-  shops: Business[];
   tab: AgencyTab;
   search: string;
   onManage: (shop: Business) => void;
 }) {
-  const [ops, setOps] = useState<ShopOps[]>([]),
+  const [ledgerShops, setLedgerShops] = useState<Pick<Business, 'id' | 'name'>[]>([]),
     [plans, setPlans] = useState<ConsolePlan[]>([]),
     [ledger, setLedger] = useState<Collection[]>([]);
   const [leads, setLeads] = useState<
@@ -84,20 +83,19 @@ export function AgencyOperations({
   const [prefs, setPrefs] = useState<PlatformPreferences>(),
     [ready, setReady] = useState(false),
     [revision, reload] = useState(0);
-  const directory=useAgencyDirectory(tab,search,revision);
-  const view=directory.result;
-  const shops=view?.shops??fullList;
-  const editorRef=useRef<HTMLFormElement>(null);
+  const directory = useAgencyDirectory(tab, search, revision);
+  const view = directory.result;
+  const shops = view?.shops ?? [];
+  const editorRef = useRef<HTMLFormElement>(null);
   const [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
-    [editing, edit] = useState<string>(),
+    [editing, setEditing] = useState<{ shop: Business; op: ShopOps }>(),
     [planEdit, editPlan] = useState<string>();
   useEffect(() => {
     let live = true;
     const db = supabase;
     if (!db) return;
     Promise.all([
-      pagedTab(tab) || tab==='settings' ? Promise.resolve([] as ShopOps[]) : allPages((a, b) => db.from('shop_operations').select('*').order('business_id').range(a, b)),
       db.from('platform_plans').select('*').order('annual').throwOnError(),
       tab === 'billing'
         ? db
@@ -122,10 +120,23 @@ export function AgencyOperations({
         : Promise.resolve({ data: [] }),
       db.from('platform_preferences').select('*').eq('id', true).single().throwOnError(),
     ])
-      .then(([o, p, l, total, requests, g]) => {
+      .then(async ([p, l, total, requests, g]) => {
+        const names = l.data.length
+          ? (
+              await db
+                .from('businesses')
+                .select('id,name')
+                .in(
+                  'id',
+                  l.data.map((row) => row.business_id),
+                )
+                .throwOnError()
+            ).data
+          : [];
+        if (live) setLedgerShops(names);
+
         if (live) {
           setLeads(requests.data);
-          setOps(o);
           setPlans(p.data);
           setLedger(l.data);
           setCollectionsTotal(total.data);
@@ -140,7 +151,9 @@ export function AgencyOperations({
       live = false;
     };
   }, [revision, tab]);
-  useEffect(()=>{if(editing)editorRef.current?.scrollIntoView({block:'nearest'});},[editing]);
+  useEffect(() => {
+    if (editing) editorRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [editing]);
   async function save(action: () => PromiseLike<{ error: unknown }>, success: string) {
     if (busy) return;
     setBusy(true);
@@ -159,15 +172,30 @@ export function AgencyOperations({
     }
   }
   const real = shops.filter((b) => !demoShop(b.id)),
-    map = new Map((view?.ops??ops).map((o) => [o.business_id, o]));
-  const pending = real.filter((b) => map.get(b.id)?.setup !== 'Ready').sort((a,b)=>a.created_at.localeCompare(b.created_at)),
+    map = new Map((view?.ops ?? []).map((o) => [o.business_id, o]));
+  const pending = real
+      .filter((b) => map.get(b.id)?.setup !== 'Ready')
+      .sort((a, b) => a.created_at.localeCompare(b.created_at)),
     dispatch = real.filter((b) =>
       ['Design', 'Print ready', 'Shipped'].includes(map.get(b.id)?.dispatch ?? ''),
     );
-  const list = view ? pending.filter(b=>view.queue.includes(b.id)) : tab === 'dispatch' ? dispatch : pending;
-  const edited = real.find((s) => s.id === editing),
-    record = editing ? (map.get(editing) ?? emptyOps(editing)) : undefined;
-  const renewals = ops
+  const list =
+    tab === 'overview' && view
+      ? pending.filter((b) => view.queue.includes(b.id))
+      : tab === 'dispatch'
+        ? dispatch
+        : pending;
+  const edited = editing?.shop,
+    record = editing?.op;
+  function chooseShop(shop: Business, op?: ShopOps) {
+    setEditing({ shop, op: op ?? emptyOps(shop.id) });
+  }
+  function edit(id?: string) {
+    const shop = real.find((s) => s.id === id);
+    if (shop) chooseShop(shop, map.get(shop.id));
+    else setEditing(undefined);
+  }
+  const renewals = (view?.ops ?? [])
     .filter(
       (o) =>
         !demoShop(o.business_id) &&
@@ -176,50 +204,52 @@ export function AgencyOperations({
         Date.parse(o.renewal) - Date.parse(today()) <= 30 * 86400000,
     )
     .sort((a, b) => a.renewal!.localeCompare(b.renewal!));
-  if (directory.error) return <p role="alert">Directory unavailable. <button className={buttonClass} onClick={()=>reload(r=>r+1)}>Retry</button></p>;
-  if(pagedTab(tab) && !view)return <p role="status">Loading shops…</p>;
-  const websiteControls=prefs && (
-            <form
-              className="su-panel grid gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                void save(
-                  () =>
-                    supabase!
-                      .from('platform_preferences')
-                      .update({
-                        yearly_default: f.has('annual'),
-                        show_demos: f.has('demos'),
-                        support_email: String(f.get('email')).trim() || null,
-                      })
-                      .eq('id', true),
-                  'Website preferences saved.',
-                );
-              }}
-            >
-              <h3>Website controls</h3>
-              <label>
-                <input type="checkbox" name="annual" defaultChecked={prefs.yearly_default} /> Show yearly
-                pricing first
-              </label>
-              <label>
-                <input type="checkbox" name="demos" defaultChecked={prefs.show_demos} /> Show homepage demo
-                gallery
-              </label>
-              <label>
-                Public support email
-                <input
-                  type="email"
-                  name="email"
-                  className={fieldClass}
-                  defaultValue={prefs.support_email ?? ''}
-                />
-              </label>
-              <button className={primaryClass} disabled={busy}>
-                Save website controls
-              </button>
-            </form>
+  if (directory.error)
+    return (
+      <p role="alert">
+        Directory unavailable.{' '}
+        <button className={buttonClass} onClick={() => reload((r) => r + 1)}>
+          Retry
+        </button>
+      </p>
+    );
+  if (pagedTab(tab) && !view) return <p role="status">Loading shops…</p>;
+  const websiteControls = prefs && (
+    <form
+      className="su-panel grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        void save(
+          () =>
+            supabase!
+              .from('platform_preferences')
+              .update({
+                yearly_default: f.has('annual'),
+                show_demos: f.has('demos'),
+                support_email: String(f.get('email')).trim() || null,
+              })
+              .eq('id', true),
+          'Website preferences saved.',
+        );
+      }}
+    >
+      <h3>Website controls</h3>
+      <label>
+        <input type="checkbox" name="annual" defaultChecked={prefs.yearly_default} /> Show yearly pricing
+        first
+      </label>
+      <label>
+        <input type="checkbox" name="demos" defaultChecked={prefs.show_demos} /> Show homepage demo gallery
+      </label>
+      <label>
+        Public support email
+        <input type="email" name="email" className={fieldClass} defaultValue={prefs.support_email ?? ''} />
+      </label>
+      <button className={primaryClass} disabled={busy}>
+        Save website controls
+      </button>
+    </form>
   );
   return (
     <div>
@@ -243,53 +273,64 @@ export function AgencyOperations({
               />
               <Metric
                 name="Live client shops"
-                value={view?.live??real.filter((s) => s.is_active).length}
+                value={view?.live ?? real.filter((s) => s.is_active).length}
                 detail="Demo shops excluded"
               />
-              <Metric name="Setups pending" value={view?.pending??pending.length} />
-              <Metric name="Standees in progress" value={view?.dispatch??dispatch.length} />
+              <Metric name="Setups pending" value={view?.pending ?? pending.length} />
+              <Metric name="Standees in progress" value={view?.dispatch ?? dispatch.length} />
             </div>
           )}
-          <div className={tab==='overview'?'su-agency-grid':undefined}>
-          {['overview','shops','demos'].includes(tab) && <ShopDirectory key={tab} shops={shops.filter(s=>view?.rows.includes(s.id))} directory={directory}
-            demos={tab==='demos'} workflows={map} onManage={onManage} onWorkflow={edit}/>}
-          {['overview', 'setup', 'dispatch'].includes(tab) && (
-            <section className="su-panel">
-              <h3>{tab === 'dispatch' ? 'Standee fulfilment' : '24-hour setup queue'}</h3>
-              {tab!=='dispatch' && <p className="su-caption">Target: 24 hours from onboarding</p>}
-              {!list.length && <p>No shops waiting here.</p>}
-              {list.slice(0, tab === 'overview' ? 5 : list.length).map((s) => (
-                <div key={s.id} className="su-row">
-                  <span>
-                    <strong>{s.name}</strong>
-                    <br />
-                    {tab!=='dispatch' && <small className="su-due">Due {new Date(Date.parse(s.created_at)+86400000).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})} IST</small>}
-                    {s.city} · {map.get(s.id)?.plan ?? 'Plan unassigned'} ·{' '}
-                    {tab === 'dispatch' ? map.get(s.id)?.dispatch : (map.get(s.id)?.setup ?? 'Pending')}
-                  </span>
-                  <button className={buttonClass} onClick={() => edit(s.id)}>
-                    Update workflow
-                  </button>
-                </div>
-              ))}
-            </section>
-          )}
-          </div>
-          {['setup', 'dispatch'].includes(tab) && (
-            <label className="block mb-4">
-              Shop operations
-              <select className={fieldClass} value={editing ?? ''} onChange={(e) => edit(e.target.value)}>
-                <option value="">Choose a client shop</option>
-                {real.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} · {s.city}
-                  </option>
+          <div className={tab === 'overview' ? 'su-agency-grid' : undefined}>
+            {['overview', 'shops', 'demos'].includes(tab) && (
+              <ShopDirectory
+                key={tab}
+                shops={shops.filter((s) => view?.rows.includes(s.id))}
+                directory={directory}
+                demos={tab === 'demos'}
+                workflows={map}
+                onManage={onManage}
+                onWorkflow={edit}
+              />
+            )}
+            {['overview', 'setup', 'dispatch'].includes(tab) && (
+              <section className="su-panel">
+                <h3>{tab === 'dispatch' ? 'Standee fulfilment' : '24-hour setup queue'}</h3>
+                {tab !== 'dispatch' && <p className="su-caption">Target: 24 hours from onboarding</p>}
+                {!list.length && <p>No shops waiting here.</p>}
+                {list.slice(0, tab === 'overview' ? 5 : list.length).map((s) => (
+                  <div key={s.id} className="su-row">
+                    <span>
+                      <strong>{s.name}</strong>
+                      <br />
+                      {tab !== 'dispatch' && (
+                        <small className="su-due">
+                          Due{' '}
+                          {new Date(Date.parse(s.created_at) + 86400000).toLocaleString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                            timeZone: 'Asia/Kolkata',
+                          })}{' '}
+                          IST
+                        </small>
+                      )}
+                      {s.city} · {map.get(s.id)?.plan ?? 'Plan unassigned'} ·{' '}
+                      {tab === 'dispatch' ? map.get(s.id)?.dispatch : (map.get(s.id)?.setup ?? 'Pending')}
+                    </span>
+                    <button className={buttonClass} onClick={() => edit(s.id)}>
+                      Update workflow
+                    </button>
+                  </div>
                 ))}
-              </select>
-            </label>
-          )}
+                {tab !== 'overview' && <DirectoryPager directory={directory} />}
+              </section>
+            )}
+          </div>
+          {['setup', 'dispatch'].includes(tab) && <ShopLookup onChoose={chooseShop} revision={revision} />}
           {edited && record && (
-            <form ref={editorRef}
+            <form
+              ref={editorRef}
               key={edited.id}
               className="su-panel grid gap-3"
               onSubmit={(e) => {
@@ -297,15 +338,13 @@ export function AgencyOperations({
                 const f = new FormData(e.currentTarget);
                 void save(
                   () =>
-                    supabase!
-                      .from('shop_operations')
-                      .upsert({
-                        business_id: edited.id,
-                        setup: String(f.get('setup')),
-                        dispatch: String(f.get('dispatch')),
-                        plan: String(f.get('plan')) || null,
-                        renewal: String(f.get('renewal')) || null,
-                      }),
+                    supabase!.from('shop_operations').upsert({
+                      business_id: edited.id,
+                      setup: String(f.get('setup')),
+                      dispatch: String(f.get('dispatch')),
+                      plan: String(f.get('plan')) || null,
+                      renewal: String(f.get('renewal')) || null,
+                    }),
                   'Shop workflow saved.',
                 );
               }}
@@ -343,12 +382,17 @@ export function AgencyOperations({
               </button>
               <button type="button" className={buttonClass} onClick={() => onManage(edited)}>
                 Manage storefront
-              </button><button type="button" className="su-text" onClick={()=>edit(undefined)}>Close workflow</button>
+              </button>
+              <button type="button" className="su-text" onClick={() => edit(undefined)}>
+                Close workflow
+              </button>
             </form>
           )}
           {tab === 'billing' && (
             <>
-              <div className="su-billing-actions">                <button
+              <div className="su-billing-actions">
+                {' '}
+                <button
                   className={buttonClass}
                   disabled={busy}
                   onClick={async () => {
@@ -362,7 +406,10 @@ export function AgencyOperations({
                           .order('id')
                           .range(a, b),
                       );
-                      csv(history, shops);
+                      const names = await allPages((a, b) =>
+                        supabase!.from('businesses').select('id,name').order('id').range(a, b),
+                      );
+                      csv(history, names);
                     } catch {
                       setMessage('Could not export collections. Retry.');
                     } finally {
@@ -371,7 +418,8 @@ export function AgencyOperations({
                   }}
                 >
                   Export collections CSV
-                </button><button
+                </button>
+                <button
                   disabled={busy}
                   className={primaryClass}
                   onClick={() =>
@@ -382,16 +430,20 @@ export function AgencyOperations({
                   }
                 >
                   Publish prices to website
-                </button></div>
+                </button>
+              </div>
               <div className="su-plans">
                 {plans.map((p) => (
-                  <section key={p.name} className={'su-panel su-plan '+(p.name==='Growth'?'su-plan-featured':'')}>
+                  <section
+                    key={p.name}
+                    className={'su-panel su-plan ' + (p.name === 'Growth' ? 'su-plan-featured' : '')}
+                  >
                     <h3>{p.name}</h3>
                     <strong>{formatINR(p.annual)} / year</strong>
                     <p>
                       {formatINR(p.monthly)} / month · {p.standees} standees
                     </p>
-                    <p className="su-plan-count">{real.filter(shop=>map.get(shop.id)?.plan===p.name && shop.is_active).length} live shops on this plan</p>
+                    <p className="su-plan-count">{view?.planCounts[p.name] ?? 0} live shops on this plan</p>
                     <button className={buttonClass} onClick={() => editPlan(p.name)}>
                       Edit {p.name}
                     </button>
@@ -436,49 +488,57 @@ export function AgencyOperations({
                 ))}
               </div>
 
-              <div className="su-billing-grid"><div>
-              <section className="su-panel">
-                <h3>Renewals in the next 30 days</h3>
-                {!renewals.length
-                  ? 'No upcoming renewals.'
-                  : renewals.map((o) => (
-                      <div className="su-row" key={o.business_id}>
-                        {shops.find((s) => s.id === o.business_id)?.name} · {o.plan} · {o.renewal}
-                        <button className={buttonClass} onClick={() => edit(o.business_id)}>
-                          Manage
+              <div className="su-billing-grid">
+                <div>
+                  <section className="su-panel">
+                    <h3>Renewals in the next 30 days</h3>
+                    {!renewals.length
+                      ? 'No upcoming renewals.'
+                      : renewals.map((o) => (
+                          <div className="su-row" key={o.business_id}>
+                            {shops.find((s) => s.id === o.business_id)?.name} · {o.plan} · {o.renewal}
+                            <button className={buttonClass} onClick={() => edit(o.business_id)}>
+                              Manage
+                            </button>
+                          </div>
+                        ))}
+                    <DirectoryPager directory={directory} />
+                  </section>
+                  <section className="su-panel">
+                    <h3>Website callback requests</h3>
+                    {!leads.length && <p>No pending requests.</p>}
+                    {leads.map((lead) => (
+                      <div key={lead.id} className="su-row">
+                        <span>
+                          {lead.category} · <a href={'tel:+91' + lead.phone}>{lead.phone}</a>
+                          <br />
+                          <small>
+                            {new Date(lead.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}{' '}
+                            IST
+                          </small>
+                        </span>
+                        <button
+                          disabled={busy}
+                          className={buttonClass}
+                          onClick={() =>
+                            void save(
+                              () =>
+                                supabase!
+                                  .from('website_enquiries')
+                                  .update({ contacted: true })
+                                  .eq('id', lead.id),
+                              'Enquiry marked contacted.',
+                            )
+                          }
+                        >
+                          Mark contacted
                         </button>
                       </div>
                     ))}
-              </section>
-              <section className="su-panel">
-                <h3>Website callback requests</h3>
-                {!leads.length && <p>No pending requests.</p>}
-                {leads.map((lead) => (
-                  <div key={lead.id} className="su-row">
-                    <span>
-                      {lead.category} · <a href={'tel:+91' + lead.phone}>{lead.phone}</a>
-                      <br />
-                      <small>
-                        {new Date(lead.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
-                      </small>
-                    </span>
-                    <button
-                      disabled={busy}
-                      className={buttonClass}
-                      onClick={() =>
-                        void save(
-                          () =>
-                            supabase!.from('website_enquiries').update({ contacted: true }).eq('id', lead.id),
-                          'Enquiry marked contacted.',
-                        )
-                      }
-                    >
-                      Mark contacted
-                    </button>
-                  </div>
-                ))}
-              </section>
-              </div><aside>{websiteControls}</aside></div>
+                  </section>
+                </div>
+                <aside>{websiteControls}</aside>
+              </div>
               <form
                 className="su-panel grid gap-2"
                 onSubmit={(e) => {
@@ -486,29 +546,17 @@ export function AgencyOperations({
                   const f = new FormData(e.currentTarget);
                   void save(
                     () =>
-                      supabase!
-                        .from('subscription_collections')
-                        .insert({
-                          business_id: String(f.get('shop')),
-                          amount: Number(f.get('amount')),
-                          reference: String(f.get('ref')).trim(),
-                        }),
+                      supabase!.from('subscription_collections').insert({
+                        business_id: String(f.get('shop')),
+                        amount: Number(f.get('amount')),
+                        reference: String(f.get('ref')).trim(),
+                      }),
                     'Collection recorded.',
                   );
                 }}
               >
                 <h3>Record a subscription collection</h3>
-                <label>
-                  Business
-                  <select required name="shop" className={fieldClass}>
-                    <option value="">Choose shop</option>
-                    {real.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <ShopLookup key={revision} revision={revision} />
                 <label>
                   Amount received (₹)
                   <input className={fieldClass} name="amount" type="number" min=".01" step=".01" required />
@@ -526,14 +574,15 @@ export function AgencyOperations({
 
                 {ledger.slice(0, 25).map((c) => (
                   <div key={c.id} className="su-row">
-                    {shops.find((s) => s.id === c.business_id)?.name} · {formatINR(c.amount)} · {c.reference}
+                    {ledgerShops.find((s) => s.id === c.business_id)?.name ?? c.business_id} ·{' '}
+                    {formatINR(c.amount)} · {c.reference}
                   </div>
                 ))}
               </section>
             </>
           )}
 
-          {tab==='settings' && websiteControls}
+          {tab === 'settings' && websiteControls}
         </>
       )}
     </div>

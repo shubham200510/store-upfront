@@ -1,3 +1,12 @@
+.sf-editorial, .sf-market, .sf-studio {
+  container-type: inline-size;
+}
+.sf-name, .sf-name h1, .sf-poster > div {
+  min-width: 0;
+}
+.sf-logo {
+  flex-shrink: 0;
+}
 .sf-name {
   display: flex;
   align-items: center;
@@ -65,7 +74,7 @@
 }
 .sf-editorial h1 {
   font-family: 'Instrument Serif', Georgia, serif;
-  font-size: clamp(37px, 10vw, 62px);
+  font-size: clamp(37px, 10cqw, 62px);
   font-weight: 500;
   letter-spacing: -0.045em;
 }
@@ -95,14 +104,14 @@
 }
 .sf-market h1 {
   font:
-    750 clamp(25px, 7vw, 35px)/1.08 Inter,
+    750 clamp(25px, 7cqw, 35px)/1.08 Inter,
     system-ui,
     sans-serif;
   letter-spacing: -0.05em;
 }
 .sf-market .sf-cover,
 .sf-initials {
-  width: clamp(72px, 20vw, 110px);
+  width: clamp(72px, 20cqw, 110px);
   aspect-ratio: 1;
   border-radius: 20px;
 }
@@ -161,7 +170,7 @@
 }
 .sf-studio h1 {
   font:
-    800 clamp(34px, 10vw, 56px)/1 Inter,
+    800 clamp(34px, 10cqw, 56px)/1 Inter,
     system-ui,
     sans-serif;
   letter-spacing: -0.055em;

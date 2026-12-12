@@ -13,12 +13,21 @@ export type DirectoryPage = {
   rows: string[];
   queue: string[];
   ops: ShopOps[];
+  planCounts: Record<string, number>;
 };
 export function pagedTab(tab: string) {
-  return ['overview', 'shops', 'demos'].includes(tab);
+  return tab !== 'settings';
 }
 export function useAgencyDirectory(tab: string, search: string, revision: number) {
-  const [filter, setFilter] = useState('All');
+  const [filter, setFilter] = useState(
+    tab === 'dispatch'
+      ? 'Dispatch'
+      : tab === 'setup'
+        ? 'Pending setup'
+        : tab === 'billing'
+          ? 'Renewing soon'
+          : 'All',
+  );
   const [cursor, setCursor] = useState({ search, filter, page: 0 });
   const page = cursor.search === search && cursor.filter === filter ? cursor.page : 0;
   const [result, setResult] = useState<DirectoryPage>();
