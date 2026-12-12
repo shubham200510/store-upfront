@@ -1,3 +1,5 @@
+import {useOnline} from '@/hooks/useOnline';
+import {useState,useEffect} from 'react';
 import { StorePolicyFooter } from '@/components/legal/PolicyLinks';
 import { RecoveredPayment } from '@/components/shared/PaymentStatus';
 import { useMemo } from 'react';
@@ -22,21 +24,33 @@ const unavailableStorefrontSeo: PageSeo = {
   description: 'This storeupfront.com storefront is temporarily unavailable.',
 };
 
-function Storefront({ data, onTrackEvent }: { data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
-  const cart = useCart();
+function Storefront({ data, onTrackEvent,cached }: {cached:boolean; data: BusinessStorefrontData; onTrackEvent: TrackEventFn }) {
+  const online=useOnline()&&!cached;
+  const [notice,setNotice]=useState('');
+  useEffect(()=>{
+    const warn=()=>setNotice('Unavailable or repriced items were removed. Please check your bag.');
+    window.addEventListener('bag-repriced',warn);
+    return ()=>window.removeEventListener('bag-repriced',warn);
+  },[]);
+  const cart = useCart(data);
   const seo = useMemo(() => getStorefrontSeo(data.business), [data.business]);
   usePageSeo(seo);
 
-  return <><RecoveredPayment shop={data.business.id}/><TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} /><StorePolicyFooter business={data.business}/></>;
+  return <>
+    {(!online||notice)&&<div role="status" className="sticky top-0 z-40 bg-amber-100 px-4 py-3 text-center text-sm text-amber-950">
+      {!online?'Offline · Browse this saved menu and edit your bag. Reconnect to place an order.':
+        <>{notice} <button className="underline" onClick={()=>setNotice('')}>OK</button></>}
+    </div>}
+    <RecoveredPayment shop={data.business.id}/><TemplateRouter data={data} cart={cart} onTrackEvent={onTrackEvent} /><StorePolicyFooter business={data.business}/></>;
 }
 
 export default function StorefrontPage() {
   const { slug } = useParams();
-  const { data, status, errorMessage, trackEvent } = useBusiness(slug);
+  const { data, status, errorMessage, trackEvent,cached } = useBusiness(slug);
   usePageSeo(status === 'not_found' ? missingStorefrontSeo : status === 'error' ? unavailableStorefrontSeo : undefined);
 
   if (status === 'ready') {
-    return <Storefront key={data.business.id} data={data} onTrackEvent={trackEvent} />;
+    return <Storefront key={data.business.id} data={data} cached={cached} onTrackEvent={trackEvent} />;
   }
 
   if (status === 'loading') {

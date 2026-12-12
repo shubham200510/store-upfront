@@ -1,3 +1,4 @@
+import {careFlow,offlineFlow} from './care-flow.mjs';
 import {legalFlow,analyticsFlow} from './legal-flow.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
@@ -17,7 +18,7 @@ function sql(query) {
   { encoding: 'utf8' }).trim();
 }
 
-for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql','scan-pay.sql','live-queue.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
+for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql','scan-pay.sql','live-queue.sql','shop-care.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
   '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
   { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
@@ -156,6 +157,7 @@ try {
   console.log('QR poster used a saved product and exported a PNG without a model key.');
   await page.getByRole('button',{name:'Customers CRM'}).click();
   await page.getByRole('heading',{name:'Customers',exact:true}).waitFor();
+  await careFlow(page,sql,shopId,capture);
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByText('Direct UPI without automatic verification',{exact:true}).click();
   await page.getByLabel('Merchant UPI ID').waitFor();
@@ -169,6 +171,7 @@ try {
   await qrSheet.getByRole('button',{name:'Create table QR'}).click();
   const tableHref=await qrSheet.getByRole('link').getAttribute('href');
   assert.equal(new URL(tableHref).searchParams.get('table'),'4');
+  await offlineFlow(browser,origin,shopId,sql);
   await analyticsFlow(browser,origin,'fixture-'+shopId);
   await page.goto(tableHref);
   await page.getByRole('button',{name:'Add Item 0 to order',exact:true}).click();

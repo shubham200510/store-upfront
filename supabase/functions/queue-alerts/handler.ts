@@ -1,4 +1,5 @@
-type Settings = { url: string; service: string; dispatch: string; verify: string; appSecret: string; version: string };
+import { respond } from './respond.ts';
+type Settings = { origin?: string; url: string; service: string; dispatch: string; verify: string; appSecret: string; version: string };
 const bytes = new TextEncoder();
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 function fields(input: unknown): Record<string, unknown> {
@@ -95,9 +96,14 @@ export function queueAlerts(settings: Settings, request: typeof fetch = fetch) {
       if (typeof text !== 'string' || typeof m.from !== 'string') continue;
       const code = /^REMIND ([\da-f-]{36})$/i.exec(text.trim())?.[1];
       const stop = /^(stop|unsubscribe|cancel alerts)$/i.test(text.trim());
-      if (!stop && (!code || !uuid.test(code))) continue;
+
       const stamp = Number(m.timestamp) * 1000;
       if (!Number.isFinite(stamp) || stamp < 0 || stamp > 8640000000000000) continue;
+      if (!stop && (!code || !uuid.test(code))) {
+        if (m.type === 'text' && typeof m.id === 'string' && !/^remind\b/i.test(text.trim()))
+          await respond({sender,from:m.from,id:m.id,text,stamp}, settings,rpc,request);
+        continue;
+      }
       await rpc('queue_inbound', {
         p_sender: sender,
         p_phone: m.from,

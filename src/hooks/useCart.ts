@@ -1,3 +1,6 @@
+import {storeBag,recoverBag} from '@/lib/offline';
+import type {BusinessStorefrontData} from '@/types/business';
+import {useEffect,useRef} from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import type { CartActions, CartItem, CartState } from '@/types/template';
 
@@ -5,8 +8,32 @@ function matchesLine(line: CartItem, itemId: string, variantId?: string): boolea
   return line.item.id === itemId && line.selectedVariant?.id === variantId;
 }
 
-export function useCart(): CartState & CartActions {
-  const [items, setItems] = useState<CartItem[]>([]);
+export function useCart(data?:BusinessStorefrontData): CartState & CartActions {
+  const shop=data&&['cafe','sweet_shop','cosmetics','grocery'].includes(data.business.category)?data.business.id:undefined;
+  const [items, setItems] = useState<CartItem[]>(()=>shop&&data?recoverBag(data):[]);
+  const submitted=useRef(false);
+  useEffect(()=>{
+    if(!shop||!data)return;
+    if(!items.length)submitted.current=false;
+    const save=()=>{if(!submitted.current)storeBag(shop,items);};
+    const finish=()=>{submitted.current=true;storeBag(shop,[]);};
+    save();
+    if(items.length&&!submitted.current){
+      const latest=new Map(data.sections.filter(s=>s.is_active).flatMap(s=>s.items).map(i=>[i.id,i]));
+      const valid=items.filter(line=>{
+        const item=latest.get(line.item.id);
+        const variant=line.selectedVariant;
+        const price=variant?item?.metadata?.variants?.find(v=>v.id===variant.id)?.price:item?.price;
+        return item?.in_stock&&price===line.unitPrice;
+      });
+      if(valid.length!==items.length){
+        setItems(valid);
+        window.dispatchEvent(new Event('bag-repriced'));
+      }
+    }
+    window.addEventListener('order-saved:'+shop,finish);
+    return ()=>window.removeEventListener('order-saved:'+shop,finish);
+  },[shop,items,data]);
 
   const addItem = useCallback<CartActions['addItem']>((item, selectedVariant, quantity = 1) => {
     if (!Number.isSafeInteger(quantity) || quantity < 1) return;

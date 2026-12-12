@@ -1,3 +1,4 @@
+import {cachedCatalog,saveCatalog} from '@/lib/offline';
 import { allowed } from '@/lib/consent';
 import { useCallback, useEffect, useState } from 'react';
 import { isSupabaseConfigured, publicCatalog, supabase } from '@/lib/supabase';
@@ -73,7 +74,8 @@ export async function recordBusinessEvent(businessId: string, eventType: Analyti
   }
 }
 
-export function useBusiness(slug: string | undefined): BusinessState & { trackEvent: TrackEventFn } {
+export function useBusiness(slug: string | undefined): BusinessState & { trackEvent: TrackEventFn; cached:boolean } {
+  const [savedSlug,setSavedSlug]=useState<string>();
   const [resolved, setResolved] = useState<{ slug: string; state: BusinessState }>();
   const state = !slug ? notFound : resolved?.slug === slug ? resolved.state : loading;
   const businessId = state.data?.business.id;
@@ -82,18 +84,30 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
   useEffect(() => {
     if (!slug) return;
 
+    const recover=()=>{
+      const cached=cachedCatalog(slug);
+      if(!cached)return false;
+      setSavedSlug(slug);
+      setResolved({slug,state:{status:'ready',data:cached,errorMessage:null}});
+      return true;
+    };
+    if(!navigator.onLine&&recover())return;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
       controller.abort();
+      if(recover())return;
       setResolved({ slug, state: { status: 'error', data: null, errorMessage: 'The store took too long to respond. Reload to try again.' } });
     }, 10000);
     void loadStorefront(slug, controller.signal).then(
       (data) => {
         if (controller.signal.aborted) return;
+        setSavedSlug(undefined);
+        saveCatalog(slug,data);
         setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
+        if(recover())return;
         const errorMessage = error instanceof Error ? error.message : 'Unable to load this storefront.';
         setResolved({ slug, state: { status: 'error', data: null, errorMessage } });
       },
@@ -116,7 +130,7 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     let debounce: number | undefined;
 
     const refresh = () => {
-      if (document.hidden || disposed) return;
+      if (document.hidden || disposed || !navigator.onLine) return;
       if (activeRefresh) { pending = true; return; }
       const current = new AbortController();
       activeRefresh = current;
@@ -124,7 +138,10 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
       const deadline = window.setTimeout(() => current.abort(), 10000);
       void loadStorefront(slug, current.signal, latest).then(
         (data) => {
-          if (disposed || current.signal.aborted || data === latest) return;
+          if (disposed || current.signal.aborted) return;
+          setSavedSlug(undefined);
+          if(data===latest)return;
+          saveCatalog(slug,data);
           if (data) latest = data;
           setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
         },
@@ -152,12 +169,14 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
       .subscribe();
 
     const fallback = window.setInterval(refresh, 30000);
+    window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', scheduleRefresh);
 
     return () => {
       disposed = true;
       window.clearTimeout(debounce);
       window.clearInterval(fallback);
+      window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', scheduleRefresh);
       activeRefresh?.abort();
       void client.removeChannel(channel);
@@ -168,5 +187,5 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     if (businessId) void recordBusinessEvent(businessId, eventType);
   }, [businessId]);
 
-  return { ...state, trackEvent };
+  return { ...state, trackEvent,cached:!!slug&&slug===savedSlug };
 }
