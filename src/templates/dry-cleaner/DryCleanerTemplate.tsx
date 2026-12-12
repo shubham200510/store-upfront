@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ScrollReveal } from '@/components/animations/ScrollReveal';
@@ -111,7 +112,9 @@ export default function DryCleanerTemplate({ data, onTrackEvent }: TemplateProps
   const dockView = view === 'pickup' ? 'rates' : 'pickup';
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--laundry-paper)] pb-28 sm:border-x sm:border-slate-200" style={style}>
-      <DryCleanerHeader data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <DryCleanerHeader data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={switcher} className="scroll-mt-3 px-4 py-3 sm:px-6">
         <div role="group" aria-label="Laundry view" className="grid grid-cols-[1.35fr_1fr] gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
           {views.map(({ id, label }) => <button key={id} type="button" data-view={id} aria-pressed={view === id} aria-controls={`laundry-${id}`}

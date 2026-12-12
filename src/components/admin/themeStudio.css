@@ -1,0 +1,113 @@
+.su-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  border: 1px solid #d7ded8;
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.su-theme-controls {
+  padding: clamp(16px, 2vw, 32px);
+  align-self: center;
+}
+.su-theme-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #366d55;
+  letter-spacing: 0.12em;
+}
+.su-theme-controls h2 {
+  font-size: 25px;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+}
+.su-theme-controls p {
+  font-size: 14px;
+  color: #56635c;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.su-theme-controls [role='alert'] {
+  color: #963915;
+}
+.su-choices {
+  display: grid;
+  gap: 9px;
+  margin: 20px 0;
+}
+.su-choices button {
+  background: white;
+  border: 1px solid #dce3df;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 30px 1fr 18px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.su-choices button[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px #126648;
+  border-color: #126648;
+  background: #f0faf5;
+  color: #125838;
+}
+.su-choices em {
+  background: #d8efe2;
+  color: #185639;
+  font: 600 11px system-ui;
+  border-radius: 10px;
+  padding: 3px 9px;
+  margin-left: 9px;
+}
+.su-choices small {
+  display: block;
+  color: #56635c;
+  margin-top: 2px;
+}
+.su-swatch {
+  width: 30px;
+  height: 36px;
+  box-shadow: inset 0 -11px #ffffff55;
+  border-radius: 6px;
+}
+.su-proof {
+  padding: 20px;
+  background: #edf1ee;
+}
+.su-proof > .su-theme-label {
+  text-align: center;
+  margin-bottom: 12px;
+}
+.su-theme-frame {
+  height: 494px;
+  max-width: 390px;
+  margin: auto;
+  overflow: auto;
+  contain: paint;
+  transform: translateZ(0);
+  border: 5px solid #18342a;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 9px 21px #14392218;
+}
+.su-theme-frame [inert] {
+  pointer-events: none;
+}
+.su-theme-frame nav.fixed {
+  display: none;
+}
+@media (max-width: 970px) {
+  .su-studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .su-proof {
+    padding: 14px 8px;
+  }
+  .su-theme-frame {
+    height: 420px;
+  }
+}

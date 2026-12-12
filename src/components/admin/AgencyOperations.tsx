@@ -1,3 +1,4 @@
+import { pagedTab, useAgencyDirectory } from '@/hooks/useAgencyDirectory';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { ShopOps, ConsolePlan, Collection, PlatformPreferences } from '@/types/console';
@@ -63,7 +64,7 @@ async function allPages<T>(
   }
 }
 export function AgencyOperations({
-  shops,
+  shops:fullList,
   tab,
   onManage,
   search,
@@ -83,6 +84,9 @@ export function AgencyOperations({
   const [prefs, setPrefs] = useState<PlatformPreferences>(),
     [ready, setReady] = useState(false),
     [revision, reload] = useState(0);
+  const directory=useAgencyDirectory(tab,search,revision);
+  const view=directory.result;
+  const shops=view?.shops??fullList;
   const editorRef=useRef<HTMLFormElement>(null);
   const [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
@@ -93,7 +97,7 @@ export function AgencyOperations({
     const db = supabase;
     if (!db) return;
     Promise.all([
-      allPages((a, b) => db.from('shop_operations').select('*').order('business_id').range(a, b)),
+      pagedTab(tab) || tab==='settings' ? Promise.resolve([] as ShopOps[]) : allPages((a, b) => db.from('shop_operations').select('*').order('business_id').range(a, b)),
       db.from('platform_plans').select('*').order('annual').throwOnError(),
       tab === 'billing'
         ? db
@@ -155,12 +159,12 @@ export function AgencyOperations({
     }
   }
   const real = shops.filter((b) => !demoShop(b.id)),
-    map = new Map(ops.map((o) => [o.business_id, o]));
+    map = new Map((view?.ops??ops).map((o) => [o.business_id, o]));
   const pending = real.filter((b) => map.get(b.id)?.setup !== 'Ready').sort((a,b)=>a.created_at.localeCompare(b.created_at)),
     dispatch = real.filter((b) =>
       ['Design', 'Print ready', 'Shipped'].includes(map.get(b.id)?.dispatch ?? ''),
     );
-  const list = tab === 'dispatch' ? dispatch : pending;
+  const list = view ? pending.filter(b=>view.queue.includes(b.id)) : tab === 'dispatch' ? dispatch : pending;
   const edited = real.find((s) => s.id === editing),
     record = editing ? (map.get(editing) ?? emptyOps(editing)) : undefined;
   const renewals = ops
@@ -172,6 +176,8 @@ export function AgencyOperations({
         Date.parse(o.renewal) - Date.parse(today()) <= 30 * 86400000,
     )
     .sort((a, b) => a.renewal!.localeCompare(b.renewal!));
+  if (directory.error) return <p role="alert">Directory unavailable. <button className={buttonClass} onClick={()=>reload(r=>r+1)}>Retry</button></p>;
+  if(pagedTab(tab) && !view)return <p role="status">Loading shops…</p>;
   const websiteControls=prefs && (
             <form
               className="su-panel grid gap-3"
@@ -237,16 +243,16 @@ export function AgencyOperations({
               />
               <Metric
                 name="Live client shops"
-                value={real.filter((s) => s.is_active).length}
+                value={view?.live??real.filter((s) => s.is_active).length}
                 detail="Demo shops excluded"
               />
-              <Metric name="Setups pending" value={pending.length} />
-              <Metric name="Standees in progress" value={dispatch.length} />
+              <Metric name="Setups pending" value={view?.pending??pending.length} />
+              <Metric name="Standees in progress" value={view?.dispatch??dispatch.length} />
             </div>
           )}
           <div className={tab==='overview'?'su-agency-grid':undefined}>
-          {['overview','shops','demos'].includes(tab) && <ShopDirectory key={tab} shops={tab==='demos' ? shops.filter(shop=>demoShop(shop.id)) : real}
-            demos={tab==='demos'} workflows={map} search={search} onManage={onManage} onWorkflow={edit}/>}
+          {['overview','shops','demos'].includes(tab) && <ShopDirectory key={tab} shops={shops.filter(s=>view?.rows.includes(s.id))} directory={directory}
+            demos={tab==='demos'} workflows={map} onManage={onManage} onWorkflow={edit}/>}
           {['overview', 'setup', 'dispatch'].includes(tab) && (
             <section className="su-panel">
               <h3>{tab === 'dispatch' ? 'Standee fulfilment' : '24-hour setup queue'}</h3>

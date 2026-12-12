@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -85,7 +86,9 @@ export default function GymTemplate({ data, cart, onTrackEvent }: TemplateProps)
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--gym-paper)] pb-28 [color-scheme:dark] sm:border-x sm:border-white/10" style={style}>
-      <GymHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <GymHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--gym-paper)]">
         <div className="px-5 pt-3">
           <label className="flex min-w-0 items-center gap-2 border border-[#676D76] bg-[var(--gym-surface)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#A3E635]">

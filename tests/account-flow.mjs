@@ -16,7 +16,7 @@ function sql(query) {
   { encoding: 'utf8' }).trim();
 }
 
-for (const file of ['shop-foundation.sql','checkout-console.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
+for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
   '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
   { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
@@ -206,6 +206,51 @@ try {
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   console.log('The agency overview and billing console loaded for a super admin.');
+
+  await page.setViewportSize({width:1440,height:960});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const demos="between '10000000-0000-4000-8000-000000000001' and '10000000-0000-4000-8000-000000000015'";
+  if(sql(`select count(*) from public.businesses where id ${demos}`)==='0'){
+    execFileSync('docker',['exec','-i','supabase_db_store-upfront','psql','-X','-v','ON_ERROR_STOP=1','-U','postgres','-d','postgres'],
+      {input:readFileSync(new URL('../supabase/seed.sql',import.meta.url))});
+  }
+  // Use bundled shop photography. Keep this test independent of third-party image hosts.
+  sql(`update public.businesses set cover_image_url='/landing/categories/roast-house-cafe.webp' where id='${shopId}';
+      update public.businesses set cover_image_url='/landing/categories/'||slug||'.webp' where id ${demos};
+      update public.gallery_offers set image_url=null where business_id ${demos} and type='offer_banner';`);
+  await page.getByRole('button',{name:'All shops',exact:true}).click();
+  await shopRow.getByRole('button',{name:'Manage',exact:true}).click();
+  const studio=page.getByRole('region',{name:'Theme studio'});
+  await studio.getByRole('button',{name:/^Studio/}).click();
+  await studio.locator('.sf-studio .sf-cover').evaluate(img=>img.decode());
+  assert.equal(sql(`select layout from public.storefront_versions where business_id='${shopId}'`),'classic');
+  await capture('theme-studio-admin');
+  await studio.getByRole('button',{name:'Apply Studio',exact:true}).click();
+  await studio.getByText('Studio saved for Roast House Cafe.',{exact:true}).waitFor();
+  await studio.getByRole('button',{name:'Preview previous'}).click();
+  await studio.getByRole('button',{name:'Apply Classic'}).waitFor();
+  await page.goto(origin+'/fixture-'+shopId);
+  await page.locator('[data-store-layout="studio"] h1').waitFor();
+  console.log('Theme Studio preview, publish, previous selection and customer reload passed.');
+
+  const slugs=sql(`select slug from public.businesses where id ${demos} order by id`).split('\n');
+  assert.equal(slugs.length,15);
+  await page.setViewportSize({width:420,height:900});
+  for(const layout of ['classic','editorial','market','studio']){
+    sql(`begin; set local role authenticated;
+      set local request.jwt.claims='{"sub":"${id}","role":"authenticated","app_metadata":{"role":"super_admin"}}';
+      select public.publish_shop_layout(business_id,'${layout}',layout_version)
+      from public.storefront_versions where business_id ${demos};commit;`);
+    for(const slug of slugs){
+      console.log('Opening',layout,slug);
+      await page.goto(origin+'/'+slug);
+      await page.locator('[data-store-layout="'+layout+'"] h1').first().waitFor();
+      if(layout!=='classic')await page.locator('.sf-cover').first().evaluate(img=>img.decode());
+      await page.evaluate(()=>document.fonts.ready);
+      await capture('theme-'+layout+'-'+slug);
+    }
+  }
+  console.log('Rendered 15 demo categories in all four layouts.');
 
 } finally {
   await browser.close();

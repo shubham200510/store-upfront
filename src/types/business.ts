@@ -162,19 +162,23 @@ export interface SectionWithItems extends Section {
   items: Item[];
 }
 
-export interface BusinessStorefrontData {
-  business: Business;
-  sections: SectionWithItems[];
-  offers: GalleryOffer[];
-  gallery: GalleryOffer[];
-}
-export interface BusinessStorefrontData {
-  business: Business;
-  sections: SectionWithItems[];
-  offers: GalleryOffer[];
-  gallery: GalleryOffer[];
+export type StoreLayout = 'classic' | 'editorial' | 'market' | 'studio';
+
+export interface StoreVersion {
+  business_id: string;
+  revision: string;
+  layout: StoreLayout;
+  layout_version: number;
 }
 
+export interface BusinessStorefrontData {
+  layout?: StoreLayout;
+  revision?: string;
+  business: Business;
+  sections: SectionWithItems[];
+  offers: GalleryOffer[];
+  gallery: GalleryOffer[];
+}
 export interface ItemAddon {
   id: string;
   business_id: string;

@@ -4,8 +4,6 @@ import type {
   AnalyticsEventType,
   Business,
   BusinessStorefrontData,
-  Item,
-  ItemAddon,
 } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
@@ -27,7 +25,7 @@ function getClient() {
   return publicCatalog;
 }
 
-export async function resolveActiveBusiness(slug: string, signal: AbortSignal): Promise<Business | null> {
+export async function resolveActiveBusiness(slug: string, signal: AbortSignal): Promise<Pick<Business,'id'|'slug'|'google_review_url'> | null> {
   if (!isSupabaseConfigured) {
     const demo = await getDemoStorefront(slug);
     return demo?.business.is_active ? demo.business : null;
@@ -35,7 +33,7 @@ export async function resolveActiveBusiness(slug: string, signal: AbortSignal): 
 
   const { data, error } = await getClient()
     .from('businesses')
-    .select('*')
+    .select('id,slug,google_review_url')
     .eq('slug', slug)
     .eq('is_active', true)
     .abortSignal(signal)
@@ -45,61 +43,18 @@ export async function resolveActiveBusiness(slug: string, signal: AbortSignal): 
   return data;
 }
 
-async function loadStorefront(slug: string, signal: AbortSignal): Promise<BusinessStorefrontData | null> {
-  if (!isSupabaseConfigured) {
-    const demo = await getDemoStorefront(slug);
-    return demo?.business.is_active ? demo : null;
+async function loadStorefront(slug: string, signal: AbortSignal, previous?: BusinessStorefrontData) {
+  if (!isSupabaseConfigured) return getDemoStorefront(slug);
+  const { data, error } = await getClient().rpc('read_storefront', {
+    p_slug: slug, p_revision: previous?.revision ?? null,
+  }).abortSignal(signal);
+  if (error) throw new Error('Unable to load this storefront. Please try again.');
+  if (!data) return null;
+  if ('unchanged' in data) {
+    if (previous?.business.slug === slug) return previous;
+    throw new Error('Reload the shop to refresh your catalog.');
   }
-
-  const business = await resolveActiveBusiness(slug, signal);
-  if (!business || signal.aborted) return null;
-
-  const client = getClient();
-  const [sections, items, addons, media] = await Promise.all([
-    client.from('sections').select('*').eq('business_id', business.id).eq('is_active', true)
-      .order('sort_order').order('id').abortSignal(signal),
-    client.from('items').select('*').eq('business_id', business.id)
-      .order('sort_order').order('id').abortSignal(signal),
-    client.from('item_addons').select('*').eq('business_id', business.id).eq('is_active', true)
-      .order('sort_order').order('id').abortSignal(signal),
-    client.from('gallery_offers').select('*').eq('business_id', business.id).eq('is_active', true)
-      .order('sort_order').order('id').abortSignal(signal),
-  ]);
-
-  if (sections.error || items.error || addons.error || media.error) {
-    throw new Error('Unable to load this storefront\u2019s content. Please try again.');
-  }
-
-  const addonsByItem = new Map<string, ItemAddon[]>();
-  for (const addon of addons.data) {
-    const itemAddons = addonsByItem.get(addon.item_id);
-    if (itemAddons) {
-      itemAddons.push(addon);
-    } else {
-      addonsByItem.set(addon.item_id, [addon]);
-    }
-  }
-
-  const itemsBySection = new Map<string, Item[]>();
-  for (const item of items.data) {
-    const itemWithAddons: Item = { ...item, addons: addonsByItem.get(item.id) ?? [] };
-    const sectionItems = itemsBySection.get(item.section_id);
-    if (sectionItems) {
-      sectionItems.push(itemWithAddons);
-    } else {
-      itemsBySection.set(item.section_id, [itemWithAddons]);
-    }
-  }
-
-  return {
-    business,
-    sections: sections.data.map((section) => ({
-      ...section,
-      items: itemsBySection.get(section.id) ?? [],
-    })),
-    offers: media.data.filter((entry) => entry.type === 'offer_banner'),
-    gallery: media.data.filter((entry) => entry.type === 'gallery_photo' || entry.type === 'before_after'),
-  };
+  return { ...data, business: { ...data.business, owner_user_id: null } };
 }
 
 export async function recordBusinessEvent(businessId: string, eventType: AnalyticsEventType): Promise<void> {
@@ -121,6 +76,7 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
   const [resolved, setResolved] = useState<{ slug: string; state: BusinessState }>();
   const state = !slug ? notFound : resolved?.slug === slug ? resolved.state : loading;
   const businessId = state.data?.business.id;
+  const snapshot = state.data;
 
   useEffect(() => {
     if (!slug) return;
@@ -150,9 +106,10 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
 
   // Live catalogue: refetch quietly when the owner changes anything, plus a 30-second safety refresh.
   useEffect(() => {
-    if (!slug || !businessId || !publicCatalog) return;
+    if (!slug || !snapshot || !businessId || !publicCatalog) return;
 
     const client = publicCatalog;
+    let latest = snapshot;
     let disposed = false;
     let activeRefresh: AbortController | null = null;
     let debounce: number | undefined;
@@ -164,9 +121,10 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
       activeRefresh = current;
 
       const deadline = window.setTimeout(() => current.abort(), 10000);
-      void loadStorefront(slug, current.signal).then(
+      void loadStorefront(slug, current.signal, latest).then(
         (data) => {
-          if (disposed || current.signal.aborted) return;
+          if (disposed || current.signal.aborted || data === latest) return;
+          if (data) latest = data;
           setResolved({ slug, state: data ? { status: 'ready', data, errorMessage: null } : notFound });
         },
         (error: unknown) => {
@@ -189,10 +147,7 @@ export function useBusiness(slug: string | undefined): BusinessState & { trackEv
     const filter = `business_id=eq.${businessId}`;
     const channel = client
       .channel(`storefront:${businessId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter }, scheduleRefresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sections', filter }, scheduleRefresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'item_addons', filter }, scheduleRefresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_offers', filter }, scheduleRefresh)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'storefront_versions', filter }, scheduleRefresh)
       .subscribe();
 
     const fallback = window.setInterval(refresh, 30000);

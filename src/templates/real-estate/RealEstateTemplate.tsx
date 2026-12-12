@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -118,7 +119,9 @@ export default function RealEstateTemplate({ data, onTrackEvent }: TemplateProps
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--estate-paper)] pb-28 sm:border-x sm:border-[#E5E2DC]" style={style}>
-      <RealEstateHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <RealEstateHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={controls} className="sticky top-0 z-20 border-b border-[#E5E2DC] bg-[var(--estate-paper)]">
         <div className="px-4 pt-3 sm:px-6">
           <label className="flex items-center gap-2 rounded-md border border-[#D8D2C7] bg-[var(--estate-surface)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#805628]">

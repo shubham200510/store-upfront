@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -121,7 +122,9 @@ export default function CafeTemplate({ data, cart, onTrackEvent }: TemplateProps
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--cafe-paper)] pb-28 sm:border-x sm:border-[var(--cafe-border)]" style={storefrontStyle}>
-      <CafeHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <CafeHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
 
       <div className="sticky top-0 z-20 border-b border-[var(--cafe-border)] bg-[var(--cafe-paper)]">
         <div className="flex items-center gap-2 px-4 pt-3 pb-1 sm:px-6">

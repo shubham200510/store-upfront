@@ -42,7 +42,8 @@ function hasTemplate(key: string): key is BusinessCategory {
 
 export default function TemplateRouter(props: TemplateProps) {
   const { business } = props.data;
-  const key = business.theme_config.template_key ?? business.category;
+  const configured = business.theme_config.template_key;
+  const key = configured && hasTemplate(configured) ? configured : business.category;
 
   if (!hasTemplate(key)) {
     return <main role="alert" className="mx-auto max-w-2xl px-6 py-12">This storefront template is unavailable.</main>;
@@ -51,7 +52,9 @@ export default function TemplateRouter(props: TemplateProps) {
   const Template = templates[key];
   return (
     <Suspense fallback={<PageLoadStatus><main role="status" className="mx-auto max-w-2xl px-6 py-12">Loading storefront…</main></PageLoadStatus>}>
-      <Template {...props} />
+      <div data-store-layout={props.data.layout ?? 'classic'}>
+        <Template {...props} />
+      </div>
     </Suspense>
   );
 }

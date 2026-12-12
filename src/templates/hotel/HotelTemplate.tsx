@@ -1,3 +1,4 @@
+import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -114,7 +115,9 @@ export default function HotelTemplate({ data, cart, onTrackEvent }: TemplateProp
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-[var(--hotel-paper)] pb-28 sm:border-x sm:border-[var(--hotel-border)]" style={style}>
-      <HotelHero data={data} onTrackEvent={onTrackEvent} />
+      <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
+        <HotelHero data={data} onTrackEvent={onTrackEvent} />
+      </StorefrontHeader>
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--hotel-paper)]">
         <div className="px-5 pt-3">
           <label className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--hotel-border)] bg-[var(--hotel-surface)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">
