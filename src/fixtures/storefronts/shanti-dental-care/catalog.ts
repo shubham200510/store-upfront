@@ -1,6 +1,6 @@
 import type { BusinessStorefrontData } from '@/types/business';
-import { sectionDefaults, itemDefaults, mediaDefaults, taggedMetadata } from './defaults.ts';
-import { clinic as business } from './profiles.ts';
+import { sectionDefaults, itemDefaults, mediaDefaults, taggedMetadata } from '../defaults.ts';
+import { business } from './profile.ts';
 
 const shantiDiagnosticsId = '20000000-0000-4000-8000-000000000025';
 const shantiRestorativeId = '20000000-0000-4000-8000-000000000026';

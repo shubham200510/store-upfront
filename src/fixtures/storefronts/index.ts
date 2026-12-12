@@ -1,19 +1,19 @@
 import type { BusinessStorefrontData } from '@/types/business';
-import cafe from './roast-house-cafe.ts';
-import salon from './velvet-studio-salon.ts';
-import sweetShop from './shree-kesar-mithai.ts';
-import cosmetics from './noor-beauty-bar.ts';
-import gym from './iron-pulse-fitness.ts';
-import clothing from './vastra-loom-studio.ts';
-import grocery from './green-basket-kirana.ts';
-import hotel from './aranya-heritage-stay.ts';
-import clinic from './shanti-dental-care.ts';
-import electronics from './volt-hub-electronics.ts';
-import chemist from './jeevan-care-pharmacy.ts';
-import bar from './copper-barrel-lounge.ts';
-import dryCleaner from './sparkle-press-laundry.ts';
-import education from './apex-scholars-academy.ts';
-import realEstate from './aurelia-estates-advisory.ts';
+import cafe from './roast-house-cafe/catalog.ts';
+import salon from './velvet-studio-salon/catalog.ts';
+import sweetShop from './shree-kesar-mithai/catalog.ts';
+import cosmetics from './noor-beauty-bar/catalog.ts';
+import gym from './iron-pulse-fitness/catalog.ts';
+import clothing from './vastra-loom-studio/catalog.ts';
+import grocery from './green-basket-kirana/catalog.ts';
+import hotel from './aranya-heritage-stay/catalog.ts';
+import clinic from './shanti-dental-care/catalog.ts';
+import electronics from './volt-hub-electronics/catalog.ts';
+import chemist from './jeevan-care-pharmacy/catalog.ts';
+import bar from './copper-barrel-lounge/catalog.ts';
+import dryCleaner from './sparkle-press-laundry/catalog.ts';
+import education from './apex-scholars-academy/catalog.ts';
+import realEstate from './aurelia-estates-advisory/catalog.ts';
 
 export const DEMO_STOREFRONTS: Record<string, BusinessStorefrontData> = {
   'roast-house-cafe': cafe,

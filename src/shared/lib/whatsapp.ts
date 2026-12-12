@@ -26,7 +26,7 @@ export function normalizeIndianPhone(raw: string): string {
   return digits.length === 10 ? `91${digits}` : digits;
 }
 
-function whatsappUrl(phone: string, message: string): string {
+export function whatsappUrl(phone: string, message: string): string {
   return `https://wa.me/${normalizeIndianPhone(phone)}?text=${encodeURIComponent(message)}`;
 }
 

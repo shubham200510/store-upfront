@@ -1,6 +1,6 @@
 import type { BusinessStorefrontData } from '@/types/business';
-import { sectionDefaults, itemDefaults, mediaDefaults, taggedMetadata } from './defaults.ts';
-import { electronics as business } from './profiles.ts';
+import { sectionDefaults, itemDefaults, mediaDefaults, taggedMetadata } from '../defaults.ts';
+import { business } from './profile.ts';
 
 const voltPhonesId = '20000000-0000-4000-8000-000000000028';
 const voltComputingId = '20000000-0000-4000-8000-000000000029';

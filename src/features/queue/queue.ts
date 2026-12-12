@@ -2,7 +2,7 @@ import { readQueue, joinQueue, leaveQueue, manageQueue } from '@/data/queue';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { publicCatalog, supabase } from '@/data/supabase';
 
-import type { Board, Reminder, Ticket } from '@/types/queue';
+import type { Board, Reminder } from '@/types/queue';
 export type { Board, Reminder, Ticket } from '@/types/queue';
 
 export const reminderText: Record<Reminder, string> = {

@@ -12,24 +12,6 @@ type BusinessFields = Pick<Business,
 
 export type BusinessInput = BusinessFields & { id?: string; theme_config?: Business['theme_config'] };
 
-export async function fetchAllBusinesses(): Promise<Business[]> {
-  if (isSupabaseConfigured) {
-    const db = client();
-    return fetchRows((offset, last) => db.from('businesses').select('*').order('name').order('id').range(offset, last));
-  }
-  return [...(await demo()).businesses.values()].sort((left, right) => left.name.localeCompare(right.name));
-}
-
-export async function fetchOwnerBusiness(userId: string): Promise<Business | null> {
-  if (!isSupabaseConfigured) {
-    return (await fetchAllBusinesses()).find((business) => business.owner_user_id === userId) ?? null;
-  }
-  const { data, error } = await client().from('businesses').select('*')
-    .eq('owner_user_id', userId).order('name').order('id').limit(1).maybeSingle();
-  if (error) throw new Error(error.message);
-  return data;
-}
-
 async function fetchAnalytics(businessId: string): Promise<AnalyticsSummary> {
   const counts = readResult(await client().rpc('shop_event_counts', { p_business_id: businessId }));
 

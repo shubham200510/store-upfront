@@ -1,6 +1,6 @@
 import type { BusinessStorefrontData } from '@/types/business';
-import { sectionDefaults, itemDefaults, mediaDefaults } from './defaults.ts';
-import { cafe as business } from './profiles.ts';
+import { sectionDefaults, itemDefaults, mediaDefaults } from '../defaults.ts';
+import { business } from './profile.ts';
 
 const coffeeId = '20000000-0000-4000-8000-000000000001';
 const breakfastId = '20000000-0000-4000-8000-000000000002';

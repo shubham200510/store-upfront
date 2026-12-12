@@ -28,7 +28,7 @@ Start with the screen or feature in the middle column. The last column points to
 - [Pages](src/pages) compose routes. [Features](src/features) own their screens, state, forms and feature rules. Put reusable UI, hooks and utilities in [shared](src/shared).
 - [Data](src/data) owns table queries, RPCs and edge function calls. Hooks manage subscriptions and cleanup. Keep guest requests on the anonymous client and owner actions on the signed-in client. Enforce permissions in Postgres and server functions.
 - [Types](src/types) holds shared TypeScript contracts. [Config](src/config) holds application settings. Credentials for server integrations belong in server secrets.
-- [Fixtures](src/fixtures/storefronts) contains example shops. Use profiles.ts for public card details and the corresponding slug file for products, services and images. Live shop changes go through the dashboard. Keep customer records out of fixtures and templates.
+- [Fixtures](src/fixtures/storefronts) contains example shops. Open the folder named after the shop slug. Edit profile.ts for shop details and catalog.ts for products, services and images. The landing page loads only the profiles. Live shop changes go through the dashboard. Keep customer records out of fixtures and templates.
 - [Migrations](supabase/migrations) are ordered history. Add a new migration for schema or access changes and cover it with a [database regression](tests/database). Check with a second shop, a guest and the intended owner.
 - [Build helpers](build) generate SEO output. [Public assets](public) retain stable URLs. The application imports browser modules through the @/ alias. Build scripts and edge functions use paths their own runtimes can resolve.
 

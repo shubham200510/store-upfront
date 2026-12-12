@@ -3,11 +3,8 @@ import { CheckoutActions, useCheckout } from '@/features/checkout/CheckoutAction
 import { useState } from 'react';
 import { BottomSheet } from '@/shared/animations/BottomSheet';
 import { formatINR } from '@/shared/lib/format';
-import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/shared/lib/whatsapp';
-import {
-  buildWhatsappOrderMessage,
-  buildWhatsappUrl,
-} from '@/data/orders';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone, whatsappUrl } from '@/shared/lib/whatsapp';
+import { buildWhatsappOrderMessage } from '@/features/checkout/orderMessage';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { PharmacyQuantity } from './PharmacyItemRow';
@@ -99,7 +96,7 @@ export function ChemistOrderDrawer({ business, cart, onTrackEvent, isOpen, attac
       });
 
       setIsSubmitting(false);
-      checkout.finish(order, buildWhatsappUrl(shopPhone, message));
+      checkout.finish(order, whatsappUrl(shopPhone, message));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not place the order. Please try again.');
       setIsSubmitting(false);

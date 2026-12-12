@@ -1,4 +1,4 @@
-import { buttonClass, fieldClass, primaryClass } from '@/shared/console/adminUi';
+import { fieldClass, primaryClass } from '@/shared/console/adminUi';
 import type { ReadyOperations } from './useOperations';
 import { savePreferences } from '@/data/agency';
 

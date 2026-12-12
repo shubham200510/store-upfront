@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { OrdersPanel } from '../orders/OrdersPanel';
 import { Metric } from '@/shared/console/ConsoleLayout';
 import { CopyLinkButton } from '@/features/qr/QrStandeeModal';
-import { buttonClass, saveRow } from '@/shared/console/adminUi';
+import { saveRow } from '@/shared/console/adminUi';
 import { supabase } from '@/data/supabase';
 import { getGoogleReviewDestination } from '@/shared/lib/qr';
 import { toggleItemStock } from '@/data/catalog';

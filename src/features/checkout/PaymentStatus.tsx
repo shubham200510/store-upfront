@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { publicCatalog } from '@/data/supabase';
-import { paymentProgress, checkoutReceipt, forget, gateway, recover, remember, type Ticket } from '@/data/instantPayment';
+import { forget, recover, remember } from './paymentSession';
+import { paymentProgress, checkoutReceipt, gateway, type Ticket } from '@/data/instantPayment';
 import type { OrderStatus } from '@/types/business';
 
 type Progress = { status: OrderStatus; paid: boolean; number: string; total: number; gateway: boolean };

@@ -1,6 +1,6 @@
 import type { BusinessStorefrontData } from '@/types/business';
-import { sectionDefaults, itemDefaults, mediaDefaults } from './defaults.ts';
-import { salon as business } from './profiles.ts';
+import { sectionDefaults, itemDefaults, mediaDefaults } from '../defaults.ts';
+import { business } from './profile.ts';
 
 const cutId = '20000000-0000-4000-8000-000000000004';
 const colourId = '20000000-0000-4000-8000-000000000005';
