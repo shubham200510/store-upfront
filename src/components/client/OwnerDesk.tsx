@@ -1,3 +1,4 @@
+import type {useStockDrafts} from '@/hooks/useStockDrafts';
 import { useEffect, useState } from 'react';
 import { OrdersPanel } from './OrdersPanel';
 import { Metric } from '@/components/admin/ConsoleLayout';
@@ -11,10 +12,11 @@ import type { DayStats } from '@/types/console';
 import { formatINR } from '@/lib/format';
 
 export function OwnerDesk({
-  workspace,
+  workspace,stock,
   onChange,
 }: {
   workspace: BusinessWorkspace;
+  stock:ReturnType<typeof useStockDrafts>;
   onChange: (update: (value: BusinessWorkspace) => BusinessWorkspace) => void;
 }) {
   const { business, items } = workspace;
@@ -77,9 +79,10 @@ export function OwnerDesk({
                   <span>{item.name}</span>
                   <button
                     className="su-switch" aria-label={'Availability for '+item.name}
-                    disabled={busy}
-                    aria-pressed={item.in_stock}
+                    disabled={busy||stock.syncing||(stock.online&&stock.changes.length>0)}
+                    aria-pressed={stock.changes.find(c=>c.id===item.id)?.next??item.in_stock}
                     onClick={async () => {
+                      if(!stock.online){stock.queue(item);return;}
                       setBusy(true);
                       setError('');
                       try {

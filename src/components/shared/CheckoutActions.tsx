@@ -1,3 +1,4 @@
+import {useOnline} from '@/hooks/useOnline';
 import { OrderAgreement } from '@/components/legal/PolicyLinks';
 import { useRef, useState } from 'react';
 import { PaymentStatus } from './PaymentStatus';
@@ -33,7 +34,10 @@ export function useCheckout() {
       }
       attempt.current = { key, id, shop: payload.business_id };
     }
-    return submitWhatsappOrder({ ...payload, request_id: attempt.current.id }, mode);
+    if(!navigator.onLine)throw new Error('Reconnect before placing your order.');
+    const order=await submitWhatsappOrder({ ...payload, request_id: attempt.current.id }, mode);
+    window.dispatchEvent(new Event('order-saved:'+payload.business_id));
+    return order;
   }
   function finish(order: CreateWhatsappOrderResult, whatsapp: string) {
     if (order.gateway && attempt.current) {
@@ -105,6 +109,7 @@ export function CheckoutActions({
   reset: () => void;
   onWhatsapp: () => void;
 }) {
+  const online=useOnline();
   if (saved?.ticket)
     return (
       <PaymentStatus
@@ -156,6 +161,7 @@ export function CheckoutActions({
         </button>
       </div>
     );
+  if (!online)return <p role="status">Offline · Your bag is a draft. Reconnect to confirm prices and order.</p>;
   if (business.accepting_orders === false) return <p role="status">This shop has paused orders.</p>;
   return (
     <div className="grid gap-2">

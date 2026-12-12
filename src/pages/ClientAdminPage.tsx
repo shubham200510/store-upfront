@@ -1,3 +1,4 @@
+import {useStockDrafts} from '@/hooks/useStockDrafts';
 import { QueueDesk } from '@/components/queue/QueueDesk';
 import { supportsQueue } from '@/components/queue/queue';
 import { Fragment, useEffect, useState } from 'react';
@@ -14,7 +15,7 @@ import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
 import { OrdersPanel } from '@/components/client/OrdersPanel';
 import { OwnerDesk } from '@/components/client/OwnerDesk';
 import { StatusPoster } from '@/components/client/StatusPoster';
-import { CustomerDirectory } from '@/components/client/CustomerDirectory';
+import { CareDesk } from '@/components/client/CareDesk';
 import { ConsoleLayout } from '@/components/admin/ConsoleLayout';
 import { authClient } from '@/lib/clientAuth';
 import { getStorefrontUrl } from '@/lib/qr';
@@ -37,6 +38,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
   const [switching,setSwitching]=useState(false),[notice,setNotice]=useState('');
   const [showStandee, setShowStandee] = useState(false);
   const { workspace, error, loading, updateWorkspace } = useAdminWorkspace(business.id);
+  const stock=useStockDrafts(business.id,updateWorkspace);
   const enabled = supportsQueue(business.category);
   const storefront = getStorefrontUrl(business.slug);
 
@@ -52,6 +54,11 @@ function OwnerWorkspace({ business }: { business: Business }) {
         <Link className={buttonClass} to={getStorefrontUrl(business.slug,'')}>View live storefront ↗</Link>
       </div></header>{notice && <p role="alert">{notice}</p>}
 
+      {(!stock.online||stock.changes.length>0||stock.message)&&<div role="status" className="mb-3 rounded-lg bg-amber-100 p-3 text-sm">
+        {!stock.online?'Offline · Quick stock edits will sync when you reconnect. Keep this dashboard open. Orders and totals may be stale. ':stock.message}
+        {stock.changes.length>0&&<> {stock.changes.length} pending.
+          {stock.online&&<button className="underline" disabled={stock.syncing} onClick={()=>void stock.send()}>{stock.syncing?'Syncing…':'Retry sync'}</button>}</>}
+      </div>}
       {tab === 'share' ? (
         <section className="space-y-3 rounded-md border border-stone-300 bg-[#FFFCF7] p-4">
           <h2 className="font-serif text-2xl font-semibold">QR &amp; Share</h2>
@@ -66,9 +73,9 @@ function OwnerWorkspace({ business }: { business: Business }) {
         <>
           {loading && <p role="status">Loading workspace…</p>}
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-          {workspace && tab==='overview' && <OwnerDesk workspace={workspace} onChange={updateWorkspace}/>}
+          {workspace && tab==='overview' && <OwnerDesk stock={stock} workspace={workspace} onChange={updateWorkspace}/>}
           {enabled && tab==='queue' && <QueueDesk shop={business.id}/>}
-          {tab==='customers' && <CustomerDirectory shop={business.id}/>}
+          {tab==='customers' && workspace && <CareDesk workspace={workspace}/>}
           {workspace && tab==='poster' && <StatusPoster key={business.id} workspace={workspace}/>}
           {tab === 'orders' && <OrdersPanel businessId={business.id} />}
           {workspace && tab === 'catalog' && <CatalogEditor workspace={workspace} onChange={updateWorkspace} />}

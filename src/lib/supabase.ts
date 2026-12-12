@@ -27,9 +27,15 @@ type Table<Row, RequiredOnInsert extends keyof Row> = {
   Relationships: [];
 };
 
+export type CareSettings={business_id:string;receptionist:boolean;earning:boolean;goal:number;reward:string};
+export type StampCard={business_id:string;customer_id:string;active:boolean;stamps:number;redeemed:number};
+export type Callback={business_id:string;message_id:string;phone:string;created_at:string;state:string};
 type Database = {
   public: {
     Tables: {
+      care_settings:Table<CareSettings,'business_id'>;
+      stamp_cards:Table<StampCard,'business_id'|'customer_id'>;
+      care_inbox:Table<Callback,'business_id'|'message_id'>;
       website_enquiries: Table<{ id:string; phone:string; category:string; created_at:string; contacted:boolean },'phone'|'category'>;
       storefront_versions: Table<StoreVersion, 'business_id'>;
       storefront_layout_history: Table<{ business_id:string;version:number;previous_layout:StoreLayout;layout:StoreLayout;changed_at:string;changed_by:string }, 'business_id' | 'version'>;
@@ -53,6 +59,7 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      manage_care:{Args:{p_shop:string;p_action:string;p_data:Record<string,string|number|boolean>};Returns:undefined};
       queue_view:{Args:{p_shop:string;p_key:string|null;p_owner:boolean};Returns:Board|null};
       queue_manage:{Args:{p_shop:string;p_action:string;p_day:string;p_number:number|null;p_minutes:number};Returns:Board};
       queue_join:{Args:{p_shop:string;p_key:string;p_items:string[]};Returns:Board};

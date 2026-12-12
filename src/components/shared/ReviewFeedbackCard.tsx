@@ -1,9 +1,10 @@
+import {ReviewWriter} from './ReviewWriter';
 import { buildWhatsAppFeedbackUrl, normalizeIndianPhone } from '@/lib/whatsapp';
 import type { Business } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 
 interface ReviewFeedbackCardProps {
-  business: Pick<Business, 'name' | 'google_review_url' | 'whatsapp_number'>;
+  business: Pick<Business, 'category' | 'name' | 'google_review_url' | 'whatsapp_number'>;
   onTrackEvent: TrackEventFn;
   theme?: 'light' | 'dark';
 }
@@ -57,6 +58,7 @@ export function ReviewFeedbackCard({ business, onTrackEvent, theme = 'light' }: 
           Have a private suggestion? Message the owner directly
         </a>
       )}
+      {review&&<ReviewWriter category={business.category} href={review} track={()=>onTrackEvent('qr_review_scan')}/>}
     </section>
   );
 }
