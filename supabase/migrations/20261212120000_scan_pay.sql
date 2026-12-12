@@ -491,4 +491,19 @@ do $$ begin
     perform cron.schedule('su-expire-upi','*/5 * * * *','select public.expire_upi_sessions()');
  end if;
 end $$;
+create function public.checkout_receipt(p_shop uuid,p_order uuid,p_key text)
+returns jsonb language sql stable security definer set search_path='' as $$
+  select jsonb_build_object('shop',b.name,'number',o.order_number,'date',o.created_at,
+    'customer',o.customer_name,'status',case when o.status='pending_whatsapp' and o.channel='storefront' then 'new' else o.status::text end,
+    'payment_method',o.payment_method,'received_at',o.received_at,'bank_reference',o.bank_reference,'subtotal',o.subtotal,'addons',o.addon_total,'total',o.grand_total,
+    'lines',coalesce((select jsonb_agg(jsonb_build_object('name',l.item_name,'qty',l.quantity,'price',l.unit_price,'total',l.line_total,
+      'extras',coalesce((select jsonb_agg(jsonb_build_object('name',a.addon_name,'qty',a.quantity*l.quantity,'total',a.total)
+        order by a.created_at,a.id) from public.order_line_addons a where a.order_line_id=l.id),'[]'))
+      order by l.created_at,l.id) from public.order_lines l where l.order_id=o.id),'[]'))
+  from public.orders o join public.businesses b on b.id=o.business_id
+  where o.id=p_order and o.business_id=p_shop and o.gateway_payment is not null and o.received_at is not null
+    and o.request_id=p_key and p_key ~ '^[0-9a-f-]{36}$' and o.created_at>now()-interval '24 hours';
+$$;
+revoke all on function public.checkout_receipt(uuid,uuid,text) from public;
+grant execute on function public.checkout_receipt(uuid,uuid,text) to anon,authenticated;
 commit;

@@ -189,7 +189,9 @@ try {
   await page.getByRole('button',{name:'Live orders',exact:true}).click();
   await page.getByRole('heading',{name:'Live orders queue'}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await page.getByRole('button',{name:'Start preparing'}).waitFor();
+  for(const text of ['Table 4','Checkout buyer']){
+    await page.locator('article.su-order').filter({hasText:text}).getByRole('button',{name:'Start preparing'}).waitFor();
+  }
   await capture('owner-mobile');
   await page.setViewportSize({width:1440,height:960});
   console.log('Eight concurrent 80-item imports persisted 80 rows. An owner downloaded the saved order as a PDF.');
@@ -303,7 +305,7 @@ try {
   await page.goto(tableHref);
   await page.getByRole('button',{name:'Add Masala sandwich to order',exact:true}).click();
   await page.getByRole('button',{name:/View Order/i}).click();
-  await page.getByLabel('Mobile number for UPI').fill(phone);
+  await page.getByLabel('Mobile number for UPI').fill('9999999999');
   await capture('table-checkout');
   await page.getByRole('button',{name:'Pay by UPI · auto-confirm'}).click();
   await page.locator('body[data-checkout="opened"]').waitFor();
@@ -312,10 +314,18 @@ try {
   assert.equal(sql(`select count(*) from public.orders where business_id='${shopId}' and id='${checkedOrder}' and received_at is null and gateway_id='${account}'`),'1');
   await page.goto(origin+'/fixture-'+shopId);
   await page.getByText(/Waiting for UPI confirmation/).waitFor();
+  await capture('upi-pending');
   sql(`begin;set local role service_role;select public.capture_checkout('${shopId}','${account}','${checkedOrder}',100,'0123456789');commit;`);
   await page.getByText(/UPI verified/).waitFor();
   await page.getByText(/Order confirmed · SU-/).waitFor();
   await capture('upi-verified');
+  const receiptEvent=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download receipt PDF'}).click();
+  const receipt=await receiptEvent;
+  assert.equal(readFileSync(await receipt.path()).subarray(0,5).toString(),'%PDF-');
+  await page.getByRole('button',{name:'Done',exact:true}).click();
+  await page.reload();
+  assert.equal(await page.getByText(/UPI verified/).count(),0);
   console.log('Simulated checkout restored pending payment and displayed server confirmation automatically.');
 
 } finally {

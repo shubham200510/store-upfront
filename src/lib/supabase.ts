@@ -59,6 +59,7 @@ type Database = {
       owner_day: { Args: { p_shop: string }; Returns: DayStats };
       table_code: {Args:{p_shop:string;p_seat:number;p_reset:boolean};Returns:string};
       configure_quick_orders: {Args:{p_shop:string;p_enable:boolean};Returns:undefined};
+      checkout_receipt: {Args:{p_shop:string;p_order:string;p_key:string};Returns:Receipt|null};
       checkout_progress: {Args:{p_shop:string;p_order:string;p_key:string};Returns:{status:OrderStatus;paid:boolean;number:string;total:number;gateway:boolean}|null};
       place_store_order: { Args: { payload: CreateWhatsappOrderPayload; method: 'later' | 'upi' }; Returns: CreateWhatsappOrderResult };
       confirm_bank_receipt: { Args: { p_shop: string; p_order: string; p_reference: string }; Returns: undefined };

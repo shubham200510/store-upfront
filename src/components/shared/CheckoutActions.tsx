@@ -36,7 +36,12 @@ export function useCheckout() {
   }
   function finish(order: CreateWhatsappOrderResult, whatsapp: string) {
     if (order.gateway && attempt.current) {
-      const ticket = { shop: attempt.current.shop, order: order.order_id, key: attempt.current.id };
+      const ticket = {
+        shop: attempt.current.shop,
+        order: order.order_id,
+        key: attempt.current.id,
+        attempt: attempt.current.key,
+      };
       setSaved({ order, whatsapp, ticket });
       if (!order.received_at) {
         const failed = (error: unknown) =>

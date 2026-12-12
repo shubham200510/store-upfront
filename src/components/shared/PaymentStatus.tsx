@@ -30,6 +30,8 @@ export function PaymentStatus({
   const [opening, setOpening] = useState(false);
   const [revision, refresh] = useState(0);
   const { shop, order, key } = ticket;
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
   useEffect(() => {
     let disposed = false,
       timer: number | undefined,
@@ -95,6 +97,33 @@ export function PaymentStatus({
       ) : (
         <p>Checking your order…</p>
       )}
+      {progress?.paid && (
+        <button
+          type="button"
+          className="rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white"
+          disabled={downloading}
+          onClick={async () => {
+            if (!publicCatalog || downloading) return;
+            setDownloading(true);
+            setDownloadError(false);
+            try {
+              const [{ data, error }, pdf] = await Promise.all([
+                publicCatalog.rpc('checkout_receipt', { p_shop: shop, p_order: order, p_key: key }),
+                import('@/lib/receiptPdf'),
+              ]);
+              if (error || !data) throw Error();
+              pdf.downloadPdf(pdf.buildReceipt(data));
+            } catch {
+              setDownloadError(true);
+            } finally {
+              setDownloading(false);
+            }
+          }}
+        >
+          {downloading ? 'Preparing…' : 'Download receipt PDF'}
+        </button>
+      )}
+      {downloadError && <p role="alert">Could not download the receipt. Try again.</p>}
       {!progress?.paid && (message || problem) && <p>{message || problem}</p>}
       {!progress?.paid && !closed && (
         <>
@@ -124,16 +153,18 @@ export function PaymentStatus({
           )}
         </>
       )}
-      <button
-        type="button"
-        className="block underline"
-        onClick={() => {
-          forget(ticket);
-          dismiss();
-        }}
-      >
-        {progress?.paid || closed ? 'Done' : 'Close status'}
-      </button>
+      {(progress?.paid || closed || !progress) && (
+        <button
+          type="button"
+          className="block underline"
+          onClick={() => {
+            forget(ticket);
+            dismiss();
+          }}
+        >
+          {progress?.paid || closed ? 'Done' : 'Close status'}
+        </button>
+      )}
     </div>
   );
 }

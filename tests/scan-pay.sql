@@ -42,6 +42,7 @@ begin
  r:=public.place_store_order(p,'upi');
  assert r->>'gateway'='true' and r->>'received_at' is null and r->>'payee_vpa' is null;
  perform set_config('test.order',r->>'order_id',true);
+ assert public.checkout_receipt(shop,(r->>'order_id')::uuid,p->>'request_id') is null;
  assert public.checkout_progress(shop,(r->>'order_id')::uuid,gen_random_uuid()::text) is null;
  assert public.checkout_progress(shop,(r->>'order_id')::uuid,p->>'request_id')->>'paid'='false';
 end $$;
@@ -71,6 +72,9 @@ reset role;
 set local role anon;
 do $$ declare r jsonb:=public.checkout_progress('a0000000-0000-4000-8000-000000000001',current_setting('test.order')::uuid,'e0000000-0000-4000-8000-000000000002');
 begin
+ assert public.checkout_receipt('a0000000-0000-4000-8000-000000000001',current_setting('test.order')::uuid,'e0000000-0000-4000-8000-000000000002')->>'bank_reference'='CF-1000001';
+ assert public.checkout_receipt('a0000000-0000-4000-8000-000000000002',current_setting('test.order')::uuid,'e0000000-0000-4000-8000-000000000002') is null;
+ assert public.checkout_receipt('a0000000-0000-4000-8000-000000000001',current_setting('test.order')::uuid,gen_random_uuid()::text) is null;
  assert r->>'paid'='true' and r->>'status'='confirmed' and not (r?'customer_phone');
 end $$;
 rollback;

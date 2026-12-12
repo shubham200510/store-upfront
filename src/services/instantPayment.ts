@@ -1,6 +1,6 @@
 import { publicCatalog } from '@/lib/supabase';
 
-export type Ticket = { shop: string; order: string; key: string };
+export type Ticket = { shop: string; order: string; key: string; attempt?: string };
 type Checkout = (options: { mode: 'production' | 'sandbox' }) => {
   checkout: (params: { paymentSessionId: string; redirectTarget: '_self' }) => Promise<unknown>;
 };
@@ -29,6 +29,10 @@ export function recover(shop: string): Ticket | undefined {
 export function forget(ticket: Ticket) {
   try {
     if (recover(ticket.shop)?.order === ticket.order) sessionStorage.removeItem(storage(ticket.shop));
+    if (ticket.attempt && /^storeupfront-checkout:[a-f0-9]{64}$/.test(ticket.attempt)) {
+      const saved = JSON.parse(sessionStorage.getItem(ticket.attempt) ?? 'null');
+      if (saved?.id === ticket.key) sessionStorage.removeItem(ticket.attempt);
+    }
   } catch {
     /* Private mode */
   }
