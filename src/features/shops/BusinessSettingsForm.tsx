@@ -1,7 +1,7 @@
 import { QuickOrders } from './QuickOrders';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { updateBusinessSettings } from '@/data/adminApi';
+import { updateBusinessSettings } from '@/data/shops';
 import { readOwnerSettings, settingsLimits } from '@/features/shops/businessSettings';
 import type { Business } from '@/types/business';
 import { HoursEditor } from './HoursEditor';

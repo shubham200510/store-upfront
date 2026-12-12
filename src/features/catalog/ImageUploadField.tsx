@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { ACCEPT_ATTRIBUTE } from '@/features/catalog/mediaRules';
-import type { ImageKind } from '@/features/catalog/mediaRules';
+import { ACCEPT_ATTRIBUTE } from '@/shared/lib/mediaRules';
+import type { ImageKind } from '@/shared/lib/mediaRules';
 import { uploadBusinessImage, uploadsAvailable } from '@/data/mediaUpload';
 import { errorText, fieldClass } from '@/shared/console/adminUi';
 

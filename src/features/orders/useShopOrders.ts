@@ -1,18 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/data/supabase';
-import type { Order, OrderLine, OrderLineAddon, OrderStatus } from '@/types/business';
+import type { OrderStatus } from '@/types/business';
+import { readOrders, setOrderStatus, pageSize, type OrderView, type OrderWithLines } from '@/data/shopOrders';
 
-interface OrderLineWithAddons extends OrderLine {
-  addons: OrderLineAddon[];
-}
-
-export interface OrderWithLines extends Order {
-  lines: OrderLineWithAddons[];
-}
-
-export type OrderView = 'active' | 'payment' | 'history';
-const pageSize=12;
-const closedStatuses: OrderStatus[]=['completed','cancelled','expired'];
 export function useShopOrders(businessId: string, view: OrderView, page: number) {
   const key = businessId+'/'+view+'/'+page;
   const [result,setResult] = useState<{key:string;orders:OrderWithLines[];hasMore:boolean}>();
@@ -41,17 +31,7 @@ export function useShopOrders(businessId: string, view: OrderView, page: number)
     }
 
     try {
-      let query = supabase.from('orders')
-        .select('*,lines:order_lines(*,addons:order_line_addons(*))')
-        .eq('business_id', businessId);
-      if(view==='payment') query=query.eq('payment_method','upi').is('received_at',null).gt('expires_at',new Date().toISOString()).not('status','in','(cancelled,expired)');
-      else if(view==='history') query=query.in('status',closedStatuses);
-      else query=query.not('status','in','(completed,cancelled,expired)').or('gateway_id.is.null,received_at.not.is.null');
-      const { data,error } = await query
-        .order('created_at', { ascending: false }).order('id')
-        .order('created_at', { referencedTable: 'lines' })
-        .range(page*pageSize,(page+1)*pageSize).abortSignal(controller.signal)
-        .overrideTypes<OrderWithLines[], { merge: false }>();
+      const { data, error } = await readOrders(businessId, view, page, controller.signal);
       if (controller.signal.aborted) return;
       if (error) throw error;
       setResult({key,orders:data.slice(0,pageSize),hasMore:data.length>pageSize});
@@ -121,10 +101,7 @@ export function useShopOrders(businessId: string, view: OrderView, page: number)
     setErrorMessage(null);
 
     try {
-      const { error } = await supabase.rpc('update_order_status', {
-        target_order_id: orderId,
-        target_status: status,
-      });
+      const { error } = await setOrderStatus(orderId, status);
 
       if (error) throw error;
       await loadOrders(true);

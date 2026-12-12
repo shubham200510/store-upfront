@@ -1,3 +1,4 @@
+import { guest } from '@/data/query';
 import { publicCatalog } from '@/data/supabase';
 
 export type Ticket = { shop: string; order: string; key: string; attempt?: string };
@@ -74,4 +75,13 @@ export async function gateway(ticket: Ticket, action: 'start' | 'check') {
     throw Error('UPI is unavailable.');
   const init = await loadCheckout();
   await init({ mode: data.mode }).checkout({ paymentSessionId: data.session, redirectTarget: '_self' });
+}
+
+export function paymentProgress({ shop, order, key }: Ticket) {
+  return guest().rpc('checkout_progress', { p_shop: shop, p_order: order, p_key: key })
+    .abortSignal(AbortSignal.timeout(8000));
+}
+
+export function checkoutReceipt({ shop, order, key }: Ticket) {
+  return guest().rpc('checkout_receipt', { p_shop: shop, p_order: order, p_key: key });
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchBusinessWorkspace } from '@/data/adminApi';
-import type { BusinessWorkspace } from '@/data/adminApi';
+import { fetchBusinessWorkspace } from '@/data/shops';
+import type { BusinessWorkspace } from '@/types/workspace';
 
 type WorkspaceResult = { id: string; workspace: BusinessWorkspace } | { id: string; error: string };
 

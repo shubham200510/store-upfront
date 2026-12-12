@@ -1,5 +1,5 @@
-import { MAX_EDGE_BY_KIND, MAX_UPLOAD_BYTES, MEDIA_BUCKET, checkImageFile, fitWithin, mediaObjectPath } from '../features/catalog/mediaRules';
-import type { ImageKind } from '../features/catalog/mediaRules';
+import { MAX_EDGE_BY_KIND, MAX_UPLOAD_BYTES, MEDIA_BUCKET, checkImageFile, fitWithin, mediaObjectPath } from '../shared/lib/mediaRules';
+import type { ImageKind } from '../shared/lib/mediaRules';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 export const uploadsAvailable: boolean = isSupabaseConfigured;

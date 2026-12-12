@@ -1,3 +1,4 @@
+import { readPublishedWebsite } from '@/data/website';
 import { useEffect, useState } from 'react';
 import { publicCatalog } from '@/data/supabase';
 import type { ConsolePlan, PlatformPreferences } from '@/types/console';
@@ -9,10 +10,7 @@ export function usePublishedWebsite() {
   useEffect(() => {
     if (!publicCatalog) return;
     let current = true;
-    void Promise.all([
-      publicCatalog.from('platform_preferences').select('*').eq('id', true).maybeSingle(),
-      publicCatalog.from('published_plans').select('*').order('annual'),
-    ]).then(([p, rows]) => {
+    void readPublishedWebsite().then(([p, rows]) => {
       if (current) {
         if (p.data) setPrefs(p.data);
         if (rows.data) setPlans(rows.data);

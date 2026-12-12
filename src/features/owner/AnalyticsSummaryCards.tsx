@@ -1,4 +1,4 @@
-import type { AnalyticsSummary } from '@/data/adminApi';
+import type { AnalyticsSummary } from '@/types/workspace';
 
 const metrics = [
   ['qr_menu_scan', 'Menu QR Scans'],

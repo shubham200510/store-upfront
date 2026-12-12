@@ -1,5 +1,5 @@
 import type { OrderStatus } from '@/types/business';
-import type { OrderWithLines } from './useShopOrders';
+import type { OrderWithLines } from '@/data/shopOrders';
 import { ReceiptAction } from './ReceiptAction';
 import { BankReceipt } from './BankReceipt';
 import {

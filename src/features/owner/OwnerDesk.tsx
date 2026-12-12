@@ -1,3 +1,4 @@
+import { ownerDay } from '@/data/shops';
 import type {useStockDrafts} from '@/features/owner/useStockDrafts';
 import { useEffect, useState } from 'react';
 import { OrdersPanel } from '../orders/OrdersPanel';
@@ -5,9 +6,9 @@ import { Metric } from '@/shared/console/ConsoleLayout';
 import { CopyLinkButton } from '@/features/qr/QrStandeeModal';
 import { buttonClass, saveRow } from '@/shared/console/adminUi';
 import { supabase } from '@/data/supabase';
-import { getGoogleReviewDestination } from '@/features/qr/qr';
-import { toggleItemStock } from '@/data/adminApi';
-import type { BusinessWorkspace } from '@/data/adminApi';
+import { getGoogleReviewDestination } from '@/shared/lib/qr';
+import { toggleItemStock } from '@/data/catalog';
+import type { BusinessWorkspace } from '@/types/workspace';
 import type { DayStats } from '@/types/console';
 import { formatINR } from '@/shared/lib/format';
 
@@ -28,7 +29,7 @@ export function OwnerDesk({
     let live = true;
     async function read() {
       if (!supabase || document.hidden) return;
-      const { data, error } = await supabase.rpc('owner_day', { p_shop: business.id });
+      const { data, error } = await ownerDay(business.id);
       if (live && data && !error) {
         setStats(data);
         setError('');

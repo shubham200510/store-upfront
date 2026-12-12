@@ -1,4 +1,4 @@
-import { tableFromUrl } from '@/features/qr/qr';
+import { tableFromUrl } from '@/shared/lib/qr';
 import { CheckoutActions, useCheckout } from '@/features/checkout/CheckoutActions';
 import { useState } from 'react';
 import { BottomSheet } from '@/shared/animations/BottomSheet';

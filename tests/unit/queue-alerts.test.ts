@@ -14,7 +14,7 @@ const env = {
 const endpoint = 'https://edge.test/queue-alerts';
 test('Webhook binds only a signed WhatsApp opt-in, handles STOP and tracks delivery', async () => {
   const code = randomUUID(),
-    calls: any[] = [];
+    calls: [string | undefined, Record<string, unknown>][] = [];
   const handle = queueAlerts(env, async (url, init) => {
     calls.push([String(url).split('/').pop(), JSON.parse(String(init?.body))]);
     return new Response(null, { status: 204 });
@@ -68,7 +68,7 @@ for (const [status, state] of [
 ] as const) {
   test('Dispatcher checks the current claim, sends minimal template and records ' + status, async () => {
     let sends = 0;
-    const results: any[] = [];
+    const results: Record<string, unknown>[] = [];
     const handle = queueAlerts(env, async (url, init) => {
       const args = JSON.parse(String(init?.body));
       if (String(url).endsWith('/queue_due')) return Response.json([{ ticket: 'due' }, { ticket: 'cancelled' }]);

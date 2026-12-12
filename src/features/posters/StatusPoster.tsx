@@ -1,9 +1,10 @@
+import { draftPoster } from '@/data/drafts';
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { Download, Copy } from 'lucide-react';
 import { buttonClass, fieldClass, primaryClass } from '@/shared/console/adminUi';
-import type { BusinessWorkspace } from '@/data/adminApi';
-import { getStorefrontUrl } from '@/features/qr/qr';
+import type { BusinessWorkspace } from '@/types/workspace';
+import { getStorefrontUrl } from '@/shared/lib/qr';
 import { supabase } from '@/data/supabase';
 import { paintPoster, posterChoices, posterLanguages, type PosterLanguage } from '@/features/posters/posterCanvas';
 
@@ -38,9 +39,7 @@ export function StatusPoster({ workspace }: {workspace: BusinessWorkspace}) {
     if(!supabase || !selected || busy || !ai) return;
     setBusy(true); setDraft(''); setMessage('');
     try {
-      const {data,error} = await supabase.functions.invoke<{draft:string}>('catalog-draft',{
-        body:{businessId:business.id,mode:'poster',itemId:selected.item,language},
-      });
+      const {data,error} = await draftPoster(business.id, selected.item, language);
       if(error || !data?.draft) throw Error();
       setDraft(data.draft);
     } catch {

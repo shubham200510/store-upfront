@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import {
   applyCatalogStarter, deleteGalleryOffer, deleteItem, deleteSection, toggleItemStock, upsertGalleryOffer, upsertSection,
-} from '@/data/adminApi';
-import type { BusinessWorkspace } from '@/data/adminApi';
+} from '@/data/catalog';
+import type { BusinessWorkspace } from '@/types/workspace';
 import type { Item, Section } from '@/types/business';
 import { CatalogMediaEditor } from './CatalogMediaEditor';
 import { CatalogBulkImport } from './import/CatalogBulkImport';

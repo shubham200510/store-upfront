@@ -1,3 +1,4 @@
+import type { Business } from './business';
 export interface ShopOps {
   business_id: string;
   plan: string | null;
@@ -31,3 +32,16 @@ export interface PlatformPreferences {
   show_demos: boolean;
   support_email: string | null;
 }
+
+export type DirectoryPage = {
+  total: number;
+  page: number;
+  live: number;
+  pending: number;
+  dispatch: number;
+  shops: Business[];
+  rows: string[];
+  queue: string[];
+  ops: ShopOps[];
+  planCounts: Record<string, number>;
+};

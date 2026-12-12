@@ -1,20 +1,9 @@
+import { readDirectory } from '@/data/agency';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/data/supabase';
-import { BUSINESS_CATEGORY_LABELS, type Business } from '@/types/business';
-import type { ShopOps } from '@/types/console';
+import { BUSINESS_CATEGORY_LABELS } from '@/types/business';
+import type { DirectoryPage } from '@/types/console';
 
-export type DirectoryPage = {
-  total: number;
-  page: number;
-  live: number;
-  pending: number;
-  dispatch: number;
-  shops: Business[];
-  rows: string[];
-  queue: string[];
-  ops: ShopOps[];
-  planCounts: Record<string, number>;
-};
 export function pagedTab(tab: string) {
   return tab !== 'settings';
 }
@@ -42,15 +31,7 @@ export function useAgencyDirectory(tab: string, search: string, revision: number
         const categories = Object.entries(BUSINESS_CATEGORY_LABELS)
           .filter(([, label]) => label.toLowerCase().includes(search.trim().toLowerCase()))
           .map(([key]) => key);
-        const response = await db
-          .rpc('agency_directory', {
-            p_search: search,
-            p_categories: categories,
-            p_filter: filter,
-            p_page: page,
-            p_demos: tab === 'demos',
-            p_overview: tab === 'overview',
-          })
+        const response = await readDirectory(search, categories, filter, page, tab)
           .abortSignal(controller.signal);
         if (controller.signal.aborted) return;
         if (response.error) {

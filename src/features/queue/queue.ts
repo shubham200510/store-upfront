@@ -1,27 +1,10 @@
+import { readQueue, joinQueue, leaveQueue, manageQueue } from '@/data/queue';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { publicCatalog, supabase } from '@/data/supabase';
 
-export type Reminder = 'off' | 'scheduled' | 'sending' | 'accepted' | 'delivered' | 'failed' | 'unknown' | 'stopped';
-export type Ticket = {
-  num: number;
-  state: 'waiting' | 'serving' | 'done' | 'cancelled';
-  eta: string;
-  reminder: Reminder;
-};
-export type Board =
-  | { day: string; open: boolean; started: false; wa: string | null }
-  | {
-      day: string;
-      started: true;
-      open: boolean;
-      minutes: number;
-      wa: string | null;
-      serving: number | null;
-      waiting: number;
-      next: string;
-      mine: (Ticket & { code: string | null; ahead: number }) | null;
-      line: (Ticket & { duration: number })[] | null;
-    };
+import type { Board, Reminder, Ticket } from '@/types/queue';
+export type { Board, Reminder, Ticket } from '@/types/queue';
+
 export const reminderText: Record<Reminder, string> = {
   off: 'No alert',
   scheduled: 'WhatsApp scheduled',
@@ -86,8 +69,7 @@ export function useQueue(shop: string, owner = false) {
       lastDay.current = today();
     }
     if (!owner) key.current = readCode(shop) ?? key.current;
-    const result = await client
-      .rpc('queue_view', { p_shop: shop, p_owner: owner, p_key: key.current })
+    const result = await readQueue(shop, owner, key.current)
       .abortSignal(AbortSignal.timeout(9000));
     if (current !== version.current) return;
     if (result.error) setError('Queue update delayed. Refresh to check your place.');
@@ -157,10 +139,10 @@ export function useQueue(shop: string, owner = false) {
     if (owner) {
       const id = (walkIn.current ??= crypto.randomUUID());
       return change(async () => {
-        const result = await publicCatalog!.rpc('queue_join', { p_shop: shop, p_key: id, p_items: [] });
+        const result = await joinQueue(shop, id, []);
         if (result.error) return result;
         walkIn.current = null;
-        return supabase!.rpc('queue_view', { p_shop: shop, p_key: null, p_owner: true });
+        return readQueue(shop, true, null);
       });
     }
     const previous = board.mine;
@@ -169,24 +151,16 @@ export function useQueue(shop: string, owner = false) {
     pending.current = true;
     const id = key.current;
     saveCode(shop, id);
-    return change(() => publicCatalog!.rpc('queue_join', { p_shop: shop, p_key: id, p_items: items }));
+    return change(() => joinQueue(shop, id, items));
   }
   function leave(cancel: boolean) {
     if (!publicCatalog || !key.current || (cancel && !window.confirm('Leave this queue and give up your place?')))
       return;
-    return change(() => publicCatalog!.rpc('queue_leave', { p_shop: shop, p_key: key.current!, p_cancel: cancel }));
+    return change(() => leaveQueue(shop, key.current!, cancel));
   }
   function manage(action: string, number: number | null = null, minutes = 15) {
     if (!supabase || !board || !owner) return;
-    return change(() =>
-      supabase!.rpc('queue_manage', {
-        p_shop: shop,
-        p_day: board.day,
-        p_action: action,
-        p_number: number,
-        p_minutes: minutes,
-      }),
-    );
+    return change(() => manageQueue(shop, board.day, action, number, minutes));
   }
   return { board, busy, error, load, join, leave, manage };
 }

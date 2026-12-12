@@ -1,3 +1,5 @@
+import { ownedBusinesses } from '@/data/accounts';
+import { setOrderAvailability } from '@/data/shops';
 import {useStockDrafts} from '@/features/owner/useStockDrafts';
 import { QueueDesk } from '@/features/queue/QueueDesk';
 import { supportsQueue } from '@/features/queue/queue';
@@ -17,8 +19,7 @@ import { OwnerDesk } from '@/features/owner/OwnerDesk';
 import { StatusPoster } from '@/features/posters/StatusPoster';
 import { CareDesk } from '@/features/customers/CareDesk';
 import { ConsoleLayout } from '@/shared/console/ConsoleLayout';
-import { authClient } from '@/features/auth/clientAuth';
-import { getStorefrontUrl } from '@/features/qr/qr';
+import { getStorefrontUrl } from '@/shared/lib/qr';
 import type { Business } from '@/types/business';
 
 const ownerTabs = [
@@ -47,8 +48,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
       <header className="su-header"><h2>{ownerTabs.find(t=>t[0]===tab)?.[1]}</h2><div className="flex flex-wrap gap-2">
         {tab!=='queue' && <button className="su-open" aria-pressed={workspace?.business.accepting_orders!==false} disabled={!workspace||switching} onClick={async()=>{
           if(!workspace)return;setSwitching(true);setNotice('');
-          const {data,error}=await authClient().from('businesses').update({accepting_orders:workspace.business.accepting_orders===false})
-            .eq('id',business.id).select().single();if(error)setNotice('Could not update order availability.');
+          const {data,error}=await setOrderAvailability(business.id, workspace.business.accepting_orders === false);if(error)setNotice('Could not update order availability.');
           else updateWorkspace(w=>({...w,business:data}));setSwitching(false);
         }}>{workspace?.business.accepting_orders===false?'Orders paused · resume':'Orders open · pause'}</button>}
         <Link className={buttonClass} to={getStorefrontUrl(business.slug,'')}>View live storefront ↗</Link>
@@ -103,8 +103,7 @@ function OwnerDashboard({ userId }: { userId: string }) {
 
     async function loadBusinesses() {
       try {
-        const { data, error } = await authClient().from('businesses').select('*')
-          .eq('owner_user_id', userId).order('name').order('id');
+        const { data, error } = await ownedBusinesses(userId);
         if (error) throw error;
         if (current) setBusinesses(data);
       } catch (failure) {

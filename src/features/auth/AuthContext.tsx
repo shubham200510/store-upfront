@@ -1,7 +1,8 @@
+import { loadAccountProfile } from '@/data/accounts';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { authClient } from '@/features/auth/clientAuth';
+import { authClient } from '@/data/auth';
 import { supabase } from '@/data/supabase';
 import type { ClientProfile } from '@/types/clientAuth';
 
@@ -71,10 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const [profile, claim] = await Promise.all([
-        client.from('client_profiles').select('*').eq('id', verified.user.id).maybeSingle(),
-        client.rpc('claim_matching_business'),
-      ]);
+      const [profile, claim] = await loadAccountProfile(verified.user.id);
       if (current) {
         let setupError = '';
         if (profile.error) setupError = `Could not read your account profile (${profile.error.code || 'connection error'}).`;

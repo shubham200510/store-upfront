@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { OrderCard } from './OrderCard';
 import { OrderSound } from './OrderSound';
-import { useShopOrders, type OrderView } from './useShopOrders';
+import type { OrderView } from '@/data/shopOrders';
+import { useShopOrders } from './useShopOrders';
 
 const views: Record<OrderView, string> = { active: 'In progress', payment: 'Check UPI', history: 'History' };
 export function OrdersPanel({ businessId }: { businessId: string }) {

@@ -313,3 +313,8 @@ export interface CreateWhatsappOrderResult {
   grand_total: number;
   expires_at: string;
 }
+
+/** Fields an owner may change from the dashboard. Slug, category, status and owner stay agency-controlled. */
+export type OwnerSettings = Pick<Business,
+  'name' | 'tagline' | 'bio' | 'city' | 'address' | 'phone' | 'whatsapp_number' | 'instagram_url'
+  | 'google_maps_url' | 'google_review_url' | 'logo_url' | 'cover_image_url' | 'timings' | 'theme_config' | 'upi_vpa' | 'upi_mcc'>;

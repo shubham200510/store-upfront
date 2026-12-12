@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readOwnerSettings } from '../../src/features/shops/businessSettings.ts';
-import { slugProblem } from '../../src/features/storefront/reservedSlugs.ts';
+import { slugProblem } from '../../src/config/reservedSlugs.ts';
 import type { Business } from '../../src/types/business.ts';
 
 const business = {

@@ -1,6 +1,6 @@
+import { ownerInvitation, setOwnerInvitation } from '@/data/accounts';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { authClient } from '@/features/auth/clientAuth';
 import type { Business } from '@/types/business';
 import { buttonClass, errorText, fieldClass, primaryClass } from '@/shared/console/adminUi';
 
@@ -18,8 +18,7 @@ export function OwnerInvitationPanel({ business }: { business: Business }) {
 
     async function load() {
       try {
-        const { data, error } = await authClient().from('business_owner_invitations')
-          .select('email').eq('business_id', business.id).maybeSingle();
+        const { data, error } = await ownerInvitation(business.id);
         if (error) throw error;
         if (current) {
           setEmail(data?.email ?? '');
@@ -41,7 +40,7 @@ export function OwnerInvitationPanel({ business }: { business: Business }) {
     setError('');
     setStatus('');
     try {
-      const { error } = await authClient().rpc('set_business_owner_invitation', { p_business_id: business.id, p_email: address });
+      const { error } = await setOwnerInvitation(business.id, address);
       if (error) throw error;
       setEmail(address ?? '');
       setStatus(address ? 'Storefront assignment saved.' : 'Pending assignment removed.');

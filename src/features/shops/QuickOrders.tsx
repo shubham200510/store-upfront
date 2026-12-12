@@ -1,3 +1,4 @@
+import { quickOrderSettings, configureQuickOrders } from '@/data/versions';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/data/supabase';
 import { buttonClass } from '@/shared/console/adminUi';
@@ -8,11 +9,8 @@ export function QuickOrders({ shop }: { shop: string }) {
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    void supabase
-      ?.from('storefront_versions')
-      .select('auto_accept,instant_upi')
-      .eq('business_id', shop)
-      .single()
+    if (!supabase) return;
+    void quickOrderSettings(shop)
       .then(({ data }) => {
         if (active) {
           if (data) setSettings(data);
@@ -39,7 +37,7 @@ export function QuickOrders({ shop }: { shop: string }) {
             setBusy(true);
             setError('');
             const enable = !settings.auto_accept;
-            const result = await supabase.rpc('configure_quick_orders', { p_shop: shop, p_enable: enable });
+            const result = await configureQuickOrders(shop, enable);
             if (result.error) setError('Could not change auto-accept. Please retry.');
             else setSettings({ ...settings, auto_accept: enable });
             setBusy(false);

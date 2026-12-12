@@ -8,7 +8,8 @@ import { VerificationFailure } from '@/features/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/features/auth/authFields';
 import { useAuthAction } from '@/features/auth/useAuthAction';
 import { useAuth } from '@/features/auth/AuthContext';
-import { authClient, authErrorMessage, indiaPhone, isGoogleAuthEnabled, openGoogleSignIn, safeAuthRedirect } from '@/features/auth/clientAuth';
+import { authClient, openGoogleSignIn } from '@/data/auth';
+import { authErrorMessage, indiaPhone, isGoogleAuthEnabled, safeAuthRedirect } from '@/features/auth/clientAuth';
 import { supabase } from '@/data/supabase';
 
 export default function SignupPage() {

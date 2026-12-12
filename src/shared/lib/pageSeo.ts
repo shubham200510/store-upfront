@@ -1,6 +1,6 @@
 import { BUSINESS_CATEGORY_LABELS } from '../../types/business.ts';
 import type { Business } from '../../types/business.ts';
-import { getStorefrontUrl } from '../../features/qr/qr.ts';
+import { getStorefrontUrl } from './qr.ts';
 
 export const SITE_ORIGIN = 'https://storeupfront.com';
 const shareImage = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&h=630&q=80';

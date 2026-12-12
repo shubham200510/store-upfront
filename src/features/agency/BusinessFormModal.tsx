@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { BottomSheet } from '@/shared/animations/BottomSheet';
-import { upsertBusiness } from '@/data/adminApi';
-import { getGoogleReviewDestination } from '@/features/qr/qr';
-import { slugProblem } from '@/features/storefront/reservedSlugs';
+import { upsertBusiness } from '@/data/shops';
+import { getGoogleReviewDestination } from '@/shared/lib/qr';
+import { slugProblem } from '@/config/reservedSlugs';
 import { normalizeIndianPhone } from '@/shared/lib/whatsapp';
 import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS } from '@/types/business';
 import type { Business, BusinessCategory } from '@/types/business';

@@ -1,7 +1,8 @@
+import { draftDescription } from '@/data/drafts';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { BottomSheet } from '@/shared/animations/BottomSheet';
-import { upsertItem } from '@/data/adminApi';
+import { upsertItem } from '@/data/catalog';
 import { supabase } from '@/data/supabase';
 import type { Item, Section } from '@/types/business';
 import { ImageUploadField } from './ImageUploadField';
@@ -29,7 +30,7 @@ export function ItemEditorModal({ section, item, sortOrder, onClose, onSaved }: 
     if (!name || name.length > 120) { setError('Enter an item name of up to 120 characters first.'); return; }
     setDrafting(true);
     try {
-      const result = await supabase.functions.invoke<{ draft: string }>('catalog-draft', { body: { businessId: section.business_id, name } });
+      const result = await draftDescription(section.business_id, name);
       if (result.error || !result.data?.draft) {
         throw new Error(result.error?.context?.status === 429 ? 'Daily AI draft limit reached.' : 'AI drafting is unavailable. You can enter a description and save.');
       }

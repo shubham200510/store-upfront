@@ -1,10 +1,11 @@
+import { tableCode } from '@/data/shops';
 import { supabase } from '@/data/supabase';
-import { tableQuery, type TableCode } from '@/features/qr/qr';
+import { tableQuery, type TableCode } from '@/shared/lib/qr';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { BottomSheet } from '@/shared/animations/BottomSheet';
-import { getGoogleReviewDestination, getStorefrontUrl, getTrackableMenuUrl } from '@/features/qr/qr';
+import { getGoogleReviewDestination, getStorefrontUrl, getTrackableMenuUrl } from '@/shared/lib/qr';
 import type { Business } from '@/types/business';
 import { buttonClass, primaryClass } from '@/shared/console/adminUi';
 
@@ -75,11 +76,7 @@ export function QrStandeeModal({ business, isOpen, onClose }: QrStandeeModalProp
     if (reset && !window.confirm('Replace this table code? The old print will stop working.')) return;
     setBusy(true);
     setMessage('');
-    const { data, error } = await supabase.rpc('table_code', {
-      p_shop: business.id,
-      p_seat: Number(seat),
-      p_reset: reset,
-    });
+    const { data, error } = await tableCode(business.id, Number(seat), reset);
     if (error || !data) setMessage('Could not create the table code. Retry.');
     else setCode({ shop: business.id, seat: Number(seat), token: data });
     setBusy(false);

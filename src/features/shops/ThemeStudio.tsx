@@ -1,7 +1,8 @@
+import { storefrontVersion, previousLayout, publishLayout } from '@/data/versions';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { useCart } from '@/features/checkout/useCart';
-import type { BusinessWorkspace } from '@/data/adminApi';
+import type { BusinessWorkspace } from '@/types/workspace';
 import { supabase } from '@/data/supabase';
 import TemplateRouter from '@/templates/TemplateRouter';
 import type { StoreLayout, StoreVersion } from '@/types/business';
@@ -31,7 +32,7 @@ export function ThemeStudio({ workspace }: { workspace: BusinessWorkspace }) {
     if (!db) return;
     async function load() {
       if (!db) return;
-      const result = await db.from('storefront_versions').select('*').eq('business_id', id).single();
+      const result = await storefrontVersion(id);
       if (!current) return;
       if (result.error) {
         setError('Could not load the current theme.');
@@ -41,12 +42,7 @@ export function ThemeStudio({ workspace }: { workspace: BusinessWorkspace }) {
       setLive(version);
       setDraft(version.layout);
       if (version.layout_version > 0) {
-        const history = await db
-          .from('storefront_layout_history')
-          .select('previous_layout')
-          .eq('business_id', id)
-          .eq('version', version.layout_version)
-          .maybeSingle();
+        const history = await previousLayout(id, version.layout_version);
         if (current) setPrevious(history.data?.previous_layout);
       }
     }
@@ -81,11 +77,7 @@ export function ThemeStudio({ workspace }: { workspace: BusinessWorkspace }) {
     setBusy(true);
     setMessage('');
     setError('');
-    const result = await supabase.rpc('publish_shop_layout', {
-      p_shop: id,
-      p_layout: draft,
-      p_expected: live.layout_version,
-    });
+    const result = await publishLayout(id, draft, live.layout_version);
     setBusy(false);
     if (result.error || result.data?.business_id !== id) {
       setError(

@@ -1,4 +1,4 @@
-import type { BusinessWorkspace } from '@/data/adminApi';
+import type { BusinessWorkspace } from '@/types/workspace';
 import { formatINR } from '@/shared/lib/format';
 
 export const posterLanguages = {

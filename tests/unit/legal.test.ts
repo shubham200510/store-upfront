@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { policies, policyUrl, platform, supportEmail, supportPhone } from '../../src/config/legal.ts';
 import { policyText } from '../../src/config/policyText.ts';
-import { isReservedSlug } from '../../src/features/storefront/reservedSlugs.ts';
+import { isReservedSlug } from '../../src/config/reservedSlugs.ts';
 import { allowed, parseConsent, saveConsent, whenAllowed, consentKey, essentialOnly } from '../../src/shared/lib/consent.ts';
 
 test('policy registry matches reserved routes, SQL, sitemap and shop links',()=>{

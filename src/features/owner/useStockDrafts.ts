@@ -1,9 +1,10 @@
+import { updateStock, readStock } from '@/data/catalog';
 import {useEffect,useRef,useState} from 'react';
 import {useOnline} from '@/shared/hooks/useOnline';
 import type {Item} from '@/types/business';
 import {supabase} from '@/data/supabase';
 import {saveRow} from '@/shared/console/adminUi';
-import type {BusinessWorkspace} from '@/data/adminApi';
+import type {BusinessWorkspace} from '@/types/workspace';
 
 type Change={id:string;version:string;next:boolean};
 type Update=(update:(w:BusinessWorkspace)=>BusinessWorkspace)=>void;
@@ -28,12 +29,11 @@ export function useStockDrafts(shop:string,update:Update){
     let conflict=false,failed=false;
     try{
       for(const c of changes){
-        const result=await db.from('items').update({in_stock:c.next}).eq('business_id',shop)
-          .eq('id',c.id).eq('updated_at',c.version).eq('in_stock',!c.next).select('*').maybeSingle();
+        const result=await updateStock(shop, c.id, c.version, c.next);
         if(result.error){failed=true;break;}
         let row=result.data;
         if(!row){
-          const current=await db.from('items').select('*').eq('business_id',shop).eq('id',c.id).maybeSingle();
+          const current=await readStock(shop, c.id);
           if(current.error){failed=true;break;}
           row=current.data;
           if(!row||row.in_stock!==c.next)conflict=true;

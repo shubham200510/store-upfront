@@ -1,4 +1,4 @@
-import { policies } from '../../config/legal.ts';
+import { policies } from './legal.ts';
 /**
  * Top-level routes that a storefront slug must never shadow. Keep this list in sync with
  * src/App.tsx and with the `businesses_slug_not_reserved` constraint in supabase/migrations.

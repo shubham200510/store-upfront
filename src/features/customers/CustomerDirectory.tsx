@@ -1,5 +1,7 @@
+import { listCustomers, customerCards } from '@/data/customers';
 import { useState, useEffect } from 'react';
-import { supabase, type CareSettings, type StampCard } from '@/data/supabase';
+import { supabase } from '@/data/supabase';
+import type { CareSettings, StampCard } from '@/types/database';
 import { buttonClass,fieldClass,primaryClass } from '@/shared/console/adminUi';
 import type { Customer } from '@/types/business';
 type Row=Pick<Customer,'id'|'phone'|'name'|'last_order_at'> & {card?:StampCard};
@@ -10,17 +12,13 @@ export function CustomerDirectory({shop,config,revision,save,busy}:{
   const [page,setPage]=useState(0),[phone,setPhone]=useState('');
   const [rows,setRows]=useState<Row[]>(),[error,setError]=useState('');
   useEffect(()=>{
-    const client=supabase;
-    if(!client)return;
+    if(!supabase)return;
     let active=true;
     const timer=setTimeout(async()=>{
-      let query=client.from('customers').select('id,name,phone,last_order_at').eq('business_id',shop);
-      if(phone)query=query.like('phone','%'+phone+'%');
-      const list=await query.order('last_order_at',{ascending:false}).order('id').range(page*25,page*25+25);
+      const list = await listCustomers(shop, phone, page);
       if(!active)return;
       if(list.error){setError('Customer list unavailable.');return;}
-      const cards=list.data.length&&config?await client.from('stamp_cards').select('*').eq('business_id',shop)
-        .in('customer_id',list.data.map(c=>c.id)):{data:[],error:null};
+      const cards=list.data.length&&config?await customerCards(shop, list.data.map(c => c.id)):{data:[],error:null};
       if(!active)return;
       setError(cards.error?'Unable to check balances.':'');
       setRows(list.data.map(c=>({...c,card:cards.data?.find(a=>a.customer_id===c.id)})));

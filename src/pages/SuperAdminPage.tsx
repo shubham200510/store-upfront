@@ -2,8 +2,9 @@ import { ThemeStudio } from '@/features/shops/ThemeStudio';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConsoleLayout } from '@/shared/console/ConsoleLayout';
-import { AgencyOperations, adminTabs } from '@/features/agency/AgencyOperations';
-import type { AgencyTab } from '@/features/agency/AgencyOperations';
+import { AgencyOperations } from '@/features/agency/AgencyOperations';
+import { adminTabs } from '@/features/agency/useOperations';
+import type { AgencyTab } from '@/features/agency/useOperations';
 import { OwnerInvitationPanel } from '@/features/agency/OwnerInvitationPanel';
 import { AnalyticsSummaryCards } from '@/features/owner/AnalyticsSummaryCards';
 import { BusinessFormModal } from '@/features/agency/BusinessFormModal';
@@ -11,8 +12,8 @@ import { CatalogEditor } from '@/features/catalog/CatalogEditor';
 import { QrStandeeModal } from '@/features/qr/QrStandeeModal';
 import { buttonClass, errorText } from '@/shared/console/adminUi';
 import { useAdminWorkspace } from '@/features/shops/useAdminWorkspace';
-import { toggleBusinessActive } from '@/data/adminApi';
-import { getStorefrontUrl } from '@/features/qr/qr';
+import { toggleBusinessActive } from '@/data/shops';
+import { getStorefrontUrl } from '@/shared/lib/qr';
 import type { Business } from '@/types/business';
 
 function AgencyDashboard() {

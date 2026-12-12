@@ -1,6 +1,8 @@
+import { importReviewedMenu } from '@/data/catalog';
+import { draftMenu } from '@/data/drafts';
 import { useState } from 'react';
 import { supabase } from '@/data/supabase';
-import type { BusinessWorkspace } from '@/data/adminApi';
+import type { BusinessWorkspace } from '@/types/workspace';
 import { buttonClass, fieldClass, saveRow } from '@/shared/console/adminUi';
 
 import { readPriceList, type PriceListRow } from '@/features/catalog/import/priceList';
@@ -10,7 +12,6 @@ const listKinds: Partial<Record<BusinessCategory, string>> = {
   cafe: 'Menu', bar: 'Menu', sweet_shop: 'Menu', salon: 'Services', dry_cleaner: 'Services',
   clinic: 'Services', gym: 'Memberships', hotel: 'Rooms', education: 'Courses', real_estate: 'Listings',
 };
-interface Result { items: { section: string; name: string; price: number | null }[]; incomplete: boolean }
 async function photoData(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024)
     throw new Error('Choose a JPG, PNG or WebP menu photo under 12 MB.');
@@ -52,7 +53,7 @@ export function MenuImport({ shop, category, aiEnabled, onChange }: {
         setRows(local); setMessage('Review the list and fill any missing prices.'); return;
       }
       const source = photo ? { photo: await photoData(photo) } : { text: text.trim() };
-      const { data, error } = await supabase.functions.invoke<Result>('catalog-draft', { body: { businessId: shop, mode: 'menu', ...source } });
+      const { data, error } = await draftMenu(shop, source);
       if (error || !data?.items?.length) {
         if (local.length) {
           setRows(local); setMessage('AI is unavailable. Your pasted lines are ready to review. Fill any missing prices.'); return;
@@ -69,7 +70,7 @@ export function MenuImport({ shop, category, aiEnabled, onChange }: {
     setBusy(true); setMessage('');
     try {
       const entries = rows.map(r => ({ section: r.section.trim(), name: r.name.trim(), price: Number(r.price) }));
-      const { data, error } = await supabase.rpc('import_reviewed_menu', { p_shop: shop, p_rows: entries });
+      const { data, error } = await importReviewedMenu(shop, entries);
       if (error || !data) throw new Error('Could not confirm the import. Keep your preview and retry.');
       onChange(w => ({ ...w, sections: data.sections.reduce((a,v) => saveRow(a,v), w.sections),
         items: data.items.reduce((a,v) => saveRow(a,v), w.items) }));

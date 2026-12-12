@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import type { BusinessWorkspace } from '@/data/adminApi';
+import type { BusinessWorkspace } from '@/types/workspace';
 import type { Receipt } from '@/types/shopTools';
 
 const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);

@@ -6,7 +6,7 @@ import { VerificationFailure } from '@/features/auth/VerificationFailure';
 import { authField, authLink, authPrimary } from '@/features/auth/authFields';
 import { useAuthAction } from '@/features/auth/useAuthAction';
 import { useAuth } from '@/features/auth/AuthContext';
-import { authClient } from '@/features/auth/clientAuth';
+import { authClient } from '@/data/auth';
 
 export default function ResetPasswordPage() {
   const auth = useAuth();

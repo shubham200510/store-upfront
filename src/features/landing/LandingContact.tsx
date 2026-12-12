@@ -1,3 +1,4 @@
+import { requestCallback as submitCallback } from '@/data/website';
 import { publicCatalog } from '@/data/supabase';
 import { useState } from 'react';
 import {
@@ -20,7 +21,7 @@ export function LandingContact({email=AGENCY_EMAIL}:{email?:string}) {
     if(!publicCatalog||requesting)return;
     setRequesting(true);
     try {
-      const {error}=await publicCatalog.rpc('request_callback',{p_phone:digits,p_category:cat});
+      const {error}=await submitCallback(digits, cat);
       if(error)throw error;
       setCallback('Callback requested. Our team can reach you on +91 '+digits+'.');
     }catch{setCallback('Could not save your request. Retry or message us on WhatsApp.');}

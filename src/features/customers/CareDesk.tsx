@@ -1,10 +1,11 @@
+import { readCare, manageCare } from '@/data/customers';
 import {useEffect, useState} from 'react';
 import { Gift, MessagesSquare } from 'lucide-react';
 import {supabase} from '@/data/supabase';
 import {buttonClass,fieldClass,primaryClass} from '@/shared/console/adminUi';
 import {answer} from '../../../supabase/functions/_shared/reception';
-import type {BusinessWorkspace} from '@/data/adminApi';
-import type {CareSettings, Callback} from '@/data/supabase';
+import type {BusinessWorkspace} from '@/types/workspace';
+import type {CareSettings, Callback} from '@/types/database';
 import {CustomerDirectory} from './CustomerDirectory';
 
 function Rehearsal({workspace}:{workspace:BusinessWorkspace}) {
@@ -38,11 +39,7 @@ export function CareDesk({workspace}:{workspace:BusinessWorkspace}) {
     async function load(){
       if(!db||document.hidden)return;
       const id=++serial;
-      const [cfg,rows]=await Promise.all([
-        db.from('care_settings').select('*').eq('business_id',shop).maybeSingle(),
-        db.from('care_inbox').select('*').eq('business_id',shop).in('state',['help','failed'])
-          .order('created_at',{ascending:false}).limit(25),
-      ]);
+      const [cfg,rows]=await readCare(shop);
       if(!active||id!==serial)return;
       if(rows.error||cfg.error){setNotice('Customer tools unavailable. Check your connection and shop setup.');return;}
       setConfig(cfg.data??{business_id:shop,goal:5,earning:false,reward:'',receptionist:false});
@@ -67,7 +64,7 @@ export function CareDesk({workspace}:{workspace:BusinessWorkspace}) {
   async function save(action:string,data:Record<string,string|number|boolean>){
     if(busy||!supabase)return;
     setNotice('');setBusy(true);
-    const {error}=await supabase.rpc('manage_care',{p_shop:shop,p_action:action,p_data:data});
+    const {error}=await manageCare(shop, action, data);
     setBusy(false);
     if(error){
       setNotice(error.message.includes('Connect WhatsApp')?'Connect your verified WhatsApp Business sender before enabling replies.':

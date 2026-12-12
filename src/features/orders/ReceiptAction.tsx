@@ -1,3 +1,4 @@
+import { orderReceipt } from '@/data/shopOrders';
 import { useState } from 'react';
 import { supabase } from '@/data/supabase';
 import { buttonClass } from '@/shared/console/adminUi';
@@ -12,7 +13,7 @@ export function ReceiptAction({ shop, order }: { shop: string; order: string }) 
     setBusy(true); setError('');
     try {
       const [{ data, error }, { buildReceipt, downloadPdf }] = await Promise.all([
-        supabase.rpc('order_receipt', { p_shop: shop, p_order: order }), import('@/features/orders/receiptPdf'),
+        orderReceipt(shop, order), import('@/features/orders/receiptPdf'),
       ]);
       if (error || !data || !data.lines.length) throw new Error('Receipt unavailable. Refresh the order and retry.');
       const pdf = buildReceipt(data, kind);

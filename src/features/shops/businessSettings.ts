@@ -1,14 +1,10 @@
+import type { OwnerSettings } from '@/types/business';
 import { THEME_PRESETS } from '@/config/themePresets';
 import { WEEKDAYS } from '@/types/business';
 import type { Business, BusinessTimings, DayHours, ThemeConfig, Weekday } from '@/types/business';
 import { formText, formUrl } from '@/shared/console/adminUi';
-import { getGoogleReviewDestination } from '../qr/qr';
+import { getGoogleReviewDestination } from '@/shared/lib/qr';
 import { normalizeIndianPhone } from '@/shared/lib/whatsapp';
-
-/** Fields an owner may change from the dashboard. Slug, category, status and owner stay agency-controlled. */
-export type OwnerSettings = Pick<Business,
-  'name' | 'tagline' | 'bio' | 'city' | 'address' | 'phone' | 'whatsapp_number' | 'instagram_url'
-  | 'google_maps_url' | 'google_review_url' | 'logo_url' | 'cover_image_url' | 'timings' | 'theme_config' | 'upi_vpa' | 'upi_mcc'>;
 
 const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const colorKeys = ['background', 'text', 'accent'] as const;

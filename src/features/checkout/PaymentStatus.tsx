@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { publicCatalog } from '@/data/supabase';
-import { forget, gateway, recover, remember, type Ticket } from '@/data/instantPayment';
+import { paymentProgress, checkoutReceipt, forget, gateway, recover, remember, type Ticket } from '@/data/instantPayment';
 import type { OrderStatus } from '@/types/business';
 
 type Progress = { status: OrderStatus; paid: boolean; number: string; total: number; gateway: boolean };
@@ -42,9 +42,7 @@ export function PaymentStatus({
       if (working || disposed || !publicCatalog || document.hidden) return;
       working = true;
       try {
-        const { data, error } = await publicCatalog
-          .rpc('checkout_progress', { p_shop: shop, p_order: order, p_key: key })
-          .abortSignal(AbortSignal.timeout(8000));
+        const { data, error } = await paymentProgress({ shop, order, key });
         if (disposed) return;
         if (error || !data) throw Error();
         setProgress(data);
@@ -108,7 +106,7 @@ export function PaymentStatus({
             setDownloadError(false);
             try {
               const [{ data, error }, pdf] = await Promise.all([
-                publicCatalog.rpc('checkout_receipt', { p_shop: shop, p_order: order, p_key: key }),
+                checkoutReceipt({ shop, order, key }),
                 import('@/features/orders/receiptPdf'),
               ]);
               if (error || !data) throw Error();

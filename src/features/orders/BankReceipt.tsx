@@ -1,3 +1,4 @@
+import { confirmBankReceipt } from '@/data/shopOrders';
 import { useState } from 'react';
 import { supabase } from '@/data/supabase';
 import { upiLink } from '@/features/checkout/upi';
@@ -48,11 +49,7 @@ export function BankReceipt({ order }: { order: Order }) {
           setBusy(true);
           setMessage('');
           try {
-            const { error } = await supabase.rpc('confirm_bank_receipt', {
-              p_shop: order.business_id,
-              p_order: order.id,
-              p_reference: reference,
-            });
+            const { error } = await confirmBankReceipt(order.business_id, order.id, reference);
             if (error) throw error;
             setConfirmed(true);
           } catch {
