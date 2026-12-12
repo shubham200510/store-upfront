@@ -10,3 +10,7 @@ verify_jwt = false
 # Both the checkout capability and Cashfree webhook signature are verified in the handler.
 [functions.upi-checkout]
 verify_jwt = false
+
+# Meta webhook requests use HMAC and the scheduler has its own shared secret.
+[functions.queue-alerts]
+verify_jwt = false

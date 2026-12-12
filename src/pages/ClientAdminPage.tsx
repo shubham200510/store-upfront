@@ -1,3 +1,5 @@
+import { QueueDesk } from '@/components/queue/QueueDesk';
+import { supportsQueue } from '@/components/queue/queue';
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AdminShell } from '@/components/admin/AdminShell';
@@ -20,6 +22,7 @@ import type { Business } from '@/types/business';
 
 const ownerTabs = [
   ['overview','Overview'],
+  ['queue', 'Live tokens'],
   ['orders', 'Live orders'],
   ['catalog', 'Photo menu'],
   ['customers','Customers CRM'],
@@ -34,17 +37,18 @@ function OwnerWorkspace({ business }: { business: Business }) {
   const [switching,setSwitching]=useState(false),[notice,setNotice]=useState('');
   const [showStandee, setShowStandee] = useState(false);
   const { workspace, error, loading, updateWorkspace } = useAdminWorkspace(business.id);
+  const enabled = supportsQueue(business.category);
   const storefront = getStorefrontUrl(business.slug);
 
   return (
-    <ConsoleLayout label={workspace?.business.name??business.name} subtitle="Shop owner" tabs={ownerTabs} active={tab} onSelect={setTab}>
+    <ConsoleLayout label={workspace?.business.name??business.name} subtitle="Shop owner" tabs={ownerTabs.filter(([k])=>k!=='queue'||enabled)} active={tab} onSelect={setTab}>
       <header className="su-header"><h2>{ownerTabs.find(t=>t[0]===tab)?.[1]}</h2><div className="flex flex-wrap gap-2">
-        <button className="su-open" aria-pressed={workspace?.business.accepting_orders!==false} disabled={!workspace||switching} onClick={async()=>{
+        {tab!=='queue' && <button className="su-open" aria-pressed={workspace?.business.accepting_orders!==false} disabled={!workspace||switching} onClick={async()=>{
           if(!workspace)return;setSwitching(true);setNotice('');
           const {data,error}=await authClient().from('businesses').update({accepting_orders:workspace.business.accepting_orders===false})
             .eq('id',business.id).select().single();if(error)setNotice('Could not update order availability.');
           else updateWorkspace(w=>({...w,business:data}));setSwitching(false);
-        }}>{workspace?.business.accepting_orders===false?'Orders paused · resume':'Orders open · pause'}</button>
+        }}>{workspace?.business.accepting_orders===false?'Orders paused · resume':'Orders open · pause'}</button>}
         <Link className={buttonClass} to={getStorefrontUrl(business.slug,'')}>View live storefront ↗</Link>
       </div></header>{notice && <p role="alert">{notice}</p>}
 
@@ -63,6 +67,7 @@ function OwnerWorkspace({ business }: { business: Business }) {
           {loading && <p role="status">Loading workspace…</p>}
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
           {workspace && tab==='overview' && <OwnerDesk workspace={workspace} onChange={updateWorkspace}/>}
+          {enabled && tab==='queue' && <QueueDesk shop={business.id}/>}
           {tab==='customers' && <CustomerDirectory shop={business.id}/>}
           {tab==='poster' && <StatusPoster business={workspace?.business??business}/>}
           {tab === 'orders' && <OrdersPanel businessId={business.id} />}

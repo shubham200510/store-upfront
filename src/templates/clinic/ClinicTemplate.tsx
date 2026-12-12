@@ -1,3 +1,4 @@
+import { LiveQueue } from '@/components/queue/LiveQueue';
 import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -122,6 +123,7 @@ export default function ClinicTemplate({ data, cart, onTrackEvent }: TemplatePro
       <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
         <ClinicHero data={data} onTrackEvent={onTrackEvent} />
       </StorefrontHeader>
+      {data.revision && <LiveQueue key={business.id} data={data} cart={cart} />}
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--clinic-paper)]">
         <div className="px-5 pt-3">
           <label className="flex min-w-0 items-center gap-2 rounded-sm border border-[var(--clinic-border)] bg-[var(--clinic-surface)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">

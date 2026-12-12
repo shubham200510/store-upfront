@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Store,
   House,
+  Ticket,
   ShoppingBasket,
   Images,
   Users,
@@ -23,6 +24,7 @@ import { Link } from 'react-router-dom';
 import { AccountActions } from './AdminShell';
 const icons: Record<string, typeof Store> = {
   overview: House,
+  queue: Ticket,
   orders: ShoppingBasket,
   catalog: Images,
   customers: Users,
