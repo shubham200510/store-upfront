@@ -1,3 +1,4 @@
+import { LiveQueue } from '@/components/queue/LiveQueue';
 import { StorefrontHeader } from '../StorefrontHeader';
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -129,6 +130,7 @@ export default function ChemistTemplate({ data, cart, onTrackEvent }: TemplatePr
       <StorefrontHeader data={data} onTrackEvent={onTrackEvent}>
         <ChemistHero data={data} onTrackEvent={onTrackEvent} />
       </StorefrontHeader>
+      {data.revision && <LiveQueue key={business.id} data={data} cart={cart} />}
       <PrescriptionUploadBanner onOpen={() => openOrder('prescription')} />
       <div ref={bar} className="sticky top-0 z-20 bg-[var(--chemist-paper)]">
         <div className="px-5 pt-3">

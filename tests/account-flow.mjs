@@ -16,7 +16,7 @@ function sql(query) {
   { encoding: 'utf8' }).trim();
 }
 
-for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql','scan-pay.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
+for (const file of ['shop-foundation.sql','checkout-console.sql','shop-architecture.sql','scan-pay.sql','live-queue.sql']) execFileSync('docker', ['exec', '-i', 'supabase_db_store-upfront', 'psql',
   '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'],
   { input: readFileSync(new URL(file, import.meta.url)), stdio: ['pipe', 'inherit', 'inherit'] });
 const browser = await chromium.launch();
@@ -195,6 +195,54 @@ try {
   await capture('owner-mobile');
   await page.setViewportSize({width:1440,height:960});
   console.log('Eight concurrent 80-item imports persisted 80 rows. An owner downloaded the saved order as a PDF.');
+  // Exercise a separate shop and a second, signed-out device. Do not contact Meta.
+  const queueId=randomUUID();
+  sql(`insert into public.businesses(id,slug,name,category,whatsapp_number,owner_user_id)
+      values ('${queueId}','queue-${queueId}','Zen Clinic','clinic','9999999999','${id}');
+      insert into public.queue_senders(business_id,phone_id,wa_number,template_name,vault_secret_id,enabled)
+      values ('${queueId}','123456','919999999999','fixture',gen_random_uuid(),true)`);
+  await page.goto(origin+'/manage');
+  await page.getByRole('combobox',{name:'Storefront'}).selectOption(queueId);
+  await page.getByRole('button',{name:'Live tokens',exact:true}).click();
+  await page.getByRole('button',{name:'Open live queue'}).click();
+  await page.getByRole('button',{name:'Add walk-in'}).click();
+  await page.getByRole('button',{name:'Call next · #01'}).click();
+  await page.getByRole('button',{name:'Finish #01'}).waitFor();
+  const remaining=Number(sql("select 1440-floor(extract(epoch from (now() at time zone 'Asia/Kolkata')::time)/60)"));
+  if(remaining>46){
+    await page.getByRole('button',{name:'Add walk-in'}).click();
+    await page.getByRole('button',{name:'Call next · #02'}).waitFor();
+  }else sql(`update public.queue_boards set next_at=now() where business_id='${queueId}'`);
+  const visitor=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await visitor.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)
+    ?route.continue():route.abort());
+  await visitor.goto(origin+'/queue-'+queueId);
+  await visitor.getByRole('button',{name:'Get live token'}).click();
+  const queueCard=visitor.getByRole('region',{name:'Live queue'});
+  const alertLink=queueCard.getByRole('link',{name:'Enable WhatsApp alert'});
+  await alertLink.waitFor();
+  const link=new URL(await alertLink.getAttribute('href'));
+  assert.equal(link.hostname,'wa.me');
+  const code=link.searchParams.get('text');
+  assert.match(code,/^REMIND [a-f0-9-]{36}$/);
+  await visitor.reload();
+  await alertLink.waitFor();
+  await queueCard.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await visitor.screenshot({path:'dashboard-previews/queue-guest.png',animations:'disabled'});
+  assert.ok(await visitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  sql(`select public.queue_inbound('123456','919999999999','${code.slice(7)}',false,now())`);
+  await visitor.getByRole('button',{name:'Refresh queue'}).click();
+  await visitor.getByText(/WhatsApp scheduled/).waitFor();
+  await page.bringToFront();
+  await page.getByRole('button',{name:'Refresh queue'}).click();
+  await page.getByText('WhatsApp scheduled').waitFor();
+  await capture('queue-owner');
+  await page.getByRole('button',{name:'Call next · #02'}).click();
+  await visitor.bringToFront();
+  await queueCard.getByText('#02',{exact:true}).last().waitFor();
+  await visitor.close();
+  await page.bringToFront();
+  console.log('Clinic owner called next. Guest token survived reload and updated automatically. No external messages sent.');
   await logout();
   await page.goto(origin + '/manage');
   await page.getByRole('heading', { name: 'Sign in to your store' }).waitFor();

@@ -1,3 +1,4 @@
+import type { Board } from '@/components/queue/queue';
 import { createClient } from '@supabase/supabase-js';
 import type { MenuEntry, Receipt } from '@/types/shopTools';
 import type { ShopOps, ConsolePlan, Collection, DayStats, PlatformPreferences } from '@/types/console';
@@ -51,6 +52,10 @@ type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      queue_view:{Args:{p_shop:string;p_key:string|null;p_owner:boolean};Returns:Board|null};
+      queue_manage:{Args:{p_shop:string;p_action:string;p_day:string;p_number:number|null;p_minutes:number};Returns:Board};
+      queue_join:{Args:{p_shop:string;p_key:string;p_items:string[]};Returns:Board};
+      queue_leave:{Args:{p_shop:string;p_key:string;p_cancel:boolean};Returns:Board};
       read_storefront: { Args: {p_slug:string;p_revision:string|null}; Returns: BusinessStorefrontData | {unchanged:true} | null };
       agency_directory:{Args:{p_search:string;p_categories:string[];p_filter:string;p_page:number;p_demos:boolean;p_overview:boolean};Returns:import('@/hooks/useAgencyDirectory').DirectoryPage};
       publish_shop_layout: { Args: {p_shop:string;p_layout:StoreLayout;p_expected:number}; Returns: StoreVersion };
