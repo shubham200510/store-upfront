@@ -1,0 +1,43 @@
+import { publicCatalog } from '@/data/supabase';
+import type {
+  CreateWhatsappOrderPayload,
+  CreateWhatsappOrderResult,
+} from '@/types/business';
+
+export async function submitWhatsappOrder(
+  payload: CreateWhatsappOrderPayload,
+  method: 'later' | 'upi' = 'later',
+): Promise<CreateWhatsappOrderResult> {
+  if (!publicCatalog) throw new Error('The storefront connection is misconfigured.');
+
+  const { data, error } = await publicCatalog.rpc('place_store_order', { payload, method });
+
+  if (error || !data) {
+    const message = error?.message ?? '';
+    if (message.includes('price changed')) throw new Error('A price changed. Check the latest menu and add the items again.');
+    if (message.includes('Rescan')) throw new Error('Scan the current QR at your table to continue.');
+    if (message.includes('Table order limit')) throw new Error('Too many orders at this table. Ask the shop for help.');
+    if (message.includes('Phone required') || message.includes('Indian phone')) throw new Error('Enter a 10-digit Indian mobile number.');
+    if (message.includes('already used')) throw new Error('This checkout was already used. Check your previous order before starting another.');
+    if (message.includes('paused')) throw new Error('This shop has paused new orders.');
+    if (message.includes('UPI')) throw new Error('UPI is unavailable for this order. Choose Place order.');
+    if (message.includes('too many pending orders')) {
+      throw new Error('Too many orders from this number. Please try again in an hour.');
+    }
+    if (message.includes('item not available')) {
+      throw new Error('An item in your cart is no longer available. Please review your cart.');
+    }
+    throw new Error('Could not place the order. Please try again.');
+  }
+
+  return data;
+}
+
+export async function markWhatsappOpened(orderId: string): Promise<void> {
+  if (!publicCatalog) return;
+  try {
+    await publicCatalog.rpc('mark_order_whatsapp_opened', { target_order_id: orderId });
+  } catch (error) {
+    console.warn('Could not mark the order as opened.', error);
+  }
+}

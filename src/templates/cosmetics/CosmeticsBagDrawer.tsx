@@ -1,12 +1,9 @@
-import { MessageCircle } from 'lucide-react';
-import { CheckoutActions, useCheckout } from '@/components/shared/CheckoutActions';
+import { whatsappUrl } from '@/shared/lib/whatsapp';
+import { CheckoutActions, useCheckout } from '@/features/checkout/CheckoutActions';
 import { useState } from 'react';
-import { BottomSheet } from '@/components/animations/BottomSheet';
-import { formatINR } from '@/lib/format';
-import {
-  buildWhatsappOrderMessage,
-  buildWhatsappUrl,
-} from '@/services/orders';
+import { BottomSheet } from '@/shared/animations/BottomSheet';
+import { formatINR } from '@/shared/lib/format';
+import { buildWhatsappOrderMessage } from '@/features/checkout/orderMessage';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { BeautyQuantity } from './CosmeticsProductCard';
@@ -91,7 +88,7 @@ export function CosmeticsBagDrawer({ business, cart, onTrackEvent, isOpen, onClo
       });
 
       setIsSubmitting(false);
-      checkout.finish(order, buildWhatsappUrl(shopPhone, message));
+      checkout.finish(order, whatsappUrl(shopPhone, message));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not place the order. Please try again.');
       setIsSubmitting(false);

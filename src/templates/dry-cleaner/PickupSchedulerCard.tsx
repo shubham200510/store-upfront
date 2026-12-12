@@ -1,8 +1,8 @@
-import { OrderAgreement } from '@/components/legal/PolicyLinks';
+import { OrderAgreement } from '@/features/legal/PolicyLinks';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/shared/lib/whatsapp';
 import type { Business } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 

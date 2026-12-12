@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Camera, MapPin } from 'lucide-react';
-import { OpenStatusBadge } from '@/components/shared/OpenStatusBadge';
+import { OpenStatusBadge } from '@/shared/ui/OpenStatusBadge';
 import { BUSINESS_CATEGORY_LABELS, type BusinessStorefrontData } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 import './storefrontLayouts.css';

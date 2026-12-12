@@ -1,11 +1,11 @@
 import { policies } from '@/config/legal';
-import { CookieControls } from '@/components/legal/CookieControls';
+import { CookieControls } from '@/features/legal/CookieControls';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { SessionSpinner } from '@/components/auth/AuthLayout';
-import { PageLoadStatus } from '@/components/shared/PageLoadStatus';
-import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import { AuthProvider } from '@/context/AuthContext';
+import { SessionSpinner } from '@/features/auth/AuthLayout';
+import { PageLoadStatus } from '@/shared/ui/PageLoadStatus';
+import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
+import { AuthProvider } from '@/features/auth/AuthContext';
 import RedirectPage from '@/pages/RedirectPage';
 import StorefrontPage from '@/pages/StorefrontPage';
 

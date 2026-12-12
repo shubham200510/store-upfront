@@ -1,0 +1,221 @@
+import type { BusinessStorefrontData } from '@/types/business';
+import { sectionDefaults, itemDefaults, mediaDefaults, taggedMetadata } from '../defaults.ts';
+import { business } from './profile.ts';
+
+const gymMembershipId = '20000000-0000-4000-8000-000000000013';
+const gymCoachingId = '20000000-0000-4000-8000-000000000014';
+const gymClassesId = '20000000-0000-4000-8000-000000000015';
+
+const storefront: BusinessStorefrontData = {
+  business,
+  sections: [
+    {
+      ...sectionDefaults,
+      id: gymMembershipId,
+      business_id: business.id,
+      title: "Membership Plans",
+      subtitle: "Open-floor access and coached starts",
+      sort_order: 1,
+      items: [
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000036',
+          business_id: business.id,
+          section_id: gymMembershipId,
+          name: "Club Access",
+          description: "Train on the strength and cardio floor with an introductory equipment walk-through.",
+          price: 1799,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: '1-month', name: '1 Month', price: 1799 },
+            { id: '3-months', name: '3 Months', price: 4799 },
+            { id: '12-months', name: '12 Months', price: 14999 },
+          ], ["AC Floor","Strength","Free Trial"]),
+          sort_order: 1,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000037',
+          business_id: business.id,
+          section_id: gymMembershipId,
+          name: "Off-Peak Access",
+          description: "Weekday training during the quieter midday window.",
+          price: 1299,
+          metadata: taggedMetadata([
+            { id: '1-month', name: '1 Month', price: 1299 },
+            { id: '3-months', name: '3 Months', price: 3499 },
+          ], ["AC Floor","Free Trial"]),
+          sort_order: 2,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000038',
+          business_id: business.id,
+          section_id: gymMembershipId,
+          name: "Club Plus",
+          description: "Full floor access with scheduled group classes included.",
+          price: 2499,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: '1-month', name: '1 Month', price: 2499 },
+            { id: '3-months', name: '3 Months', price: 6499 },
+            { id: '12-months', name: '12 Months', price: 19999 },
+          ], ["AC Floor","Group Classes"]),
+          sort_order: 3,
+        },
+      ],
+    },
+    {
+      ...sectionDefaults,
+      id: gymCoachingId,
+      business_id: business.id,
+      title: "Personal Training & Transformation",
+      subtitle: "Coach-led sessions and structured progression",
+      sort_order: 2,
+      items: [
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000039',
+          business_id: business.id,
+          section_id: gymCoachingId,
+          name: "Strength Coaching",
+          description: "One-to-one technique coaching and a progressive lifting programme.",
+          price: 7299,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: '12-sessions', name: '12 Sessions', price: 7299 },
+            { id: '24-sessions', name: '24 Sessions', price: 13499 },
+          ], ["Strength","Personal Training"]),
+          sort_order: 1,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000040',
+          business_id: business.id,
+          section_id: gymCoachingId,
+          name: "Foundation Programme",
+          description: "An introduction to strength training with a coach and habit check-ins.",
+          price: 5999,
+          metadata: taggedMetadata([
+            { id: '4-weeks', name: '4 Weeks', price: 5999 },
+            { id: '8-weeks', name: '8 Weeks', price: 10999 },
+          ], ["Strength","Personal Training"]),
+          sort_order: 2,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000041',
+          business_id: business.id,
+          section_id: gymCoachingId,
+          name: "Training & Nutrition Check-In",
+          description: "A coached plan and a basic meal-planning discussion around training habits.",
+          price: 6499,
+          metadata: taggedMetadata([
+            { id: '4-weeks', name: '4 Weeks', price: 6499 },
+            { id: '8-weeks', name: '8 Weeks', price: 11999 },
+          ], ["Personal Training","Diet Plan"]),
+          sort_order: 3,
+        },
+      ],
+    },
+    {
+      ...sectionDefaults,
+      id: gymClassesId,
+      business_id: business.id,
+      title: "Group Classes & Recovery",
+      subtitle: "Small-group conditioning and mobility",
+      sort_order: 3,
+      items: [
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000042',
+          business_id: business.id,
+          section_id: gymClassesId,
+          name: "HIIT Circuit",
+          description: "Coach-led intervals with options for different training levels.",
+          price: 1299,
+          metadata: taggedMetadata([
+            { id: '4-classes', name: '4 Classes', price: 1299 },
+            { id: '8-classes', name: '8 Classes', price: 2299 },
+          ], ["HIIT","Group Classes"]),
+          sort_order: 1,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000043',
+          business_id: business.id,
+          section_id: gymClassesId,
+          name: "Mobility Lab",
+          description: "Guided mobility and low-impact work for recovery days.",
+          price: 999,
+          metadata: taggedMetadata([
+            { id: '4-classes', name: '4 Classes', price: 999 },
+            { id: '8-classes', name: '8 Classes', price: 1799 },
+          ], ["Recovery","Group Classes"]),
+          sort_order: 2,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000044',
+          business_id: business.id,
+          section_id: gymClassesId,
+          name: "Strength Circuit",
+          description: "Small-group strength circuits with form coaching.",
+          price: 1499,
+          in_stock: false,
+          metadata: taggedMetadata([
+            { id: '4-classes', name: '4 Classes', price: 1499 },
+            { id: '8-classes', name: '8 Classes', price: 2699 },
+          ], ["Strength","Group Classes"]),
+          sort_order: 3,
+        },
+      ],
+    },
+  ],
+  offers: [
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000015',
+      business_id: business.id,
+      type: "offer_banner",
+      title: "Joining offer",
+      subtitle: "New members can book a complimentary first-day floor orientation with a coach.",
+      image_url: null,
+      sort_order: 1,
+    },
+  ],
+  gallery: [
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000016',
+      business_id: business.id,
+      type: "gallery_photo",
+      title: "The training floor",
+      subtitle: null,
+      image_url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80",
+      sort_order: 1,
+    },
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000017',
+      business_id: business.id,
+      type: "gallery_photo",
+      title: "Strength equipment",
+      subtitle: null,
+      image_url: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1200&q=80",
+      sort_order: 2,
+    },
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000018',
+      business_id: business.id,
+      type: "gallery_photo",
+      title: "Conditioning floor",
+      subtitle: null,
+      image_url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80",
+      sort_order: 3,
+    },
+  ],
+};
+
+export default storefront;

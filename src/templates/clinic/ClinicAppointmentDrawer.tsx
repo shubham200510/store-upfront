@@ -1,9 +1,9 @@
-import { OrderAgreement } from '@/components/legal/PolicyLinks';
+import { OrderAgreement } from '@/features/legal/PolicyLinks';
 import { MessageCircle } from 'lucide-react';
 import { useId, useState } from 'react';
-import { BottomSheet } from '@/components/animations/BottomSheet';
-import { formatINR } from '@/lib/format';
-import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import { BottomSheet } from '@/shared/animations/BottomSheet';
+import { formatINR } from '@/shared/lib/format';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/shared/lib/whatsapp';
 import type { Business } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 

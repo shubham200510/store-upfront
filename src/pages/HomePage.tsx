@@ -1,15 +1,15 @@
-import { LandingHero } from '@/components/landing/LandingHero';
-import { OrderWalkthrough } from '@/components/landing/OrderWalkthrough';
-import { IndustryShowcase } from '@/components/landing/IndustryShowcase';
-import { Features } from '@/components/landing/Features';
-import { StorefrontGallery } from '@/components/landing/StorefrontGallery';
-import { LandingFaq } from '@/components/landing/LandingFaq';
-import { LandingContact } from '@/components/landing/LandingContact';
-import { PublicPlans,usePublishedWebsite } from '@/components/landing/PublicPlans';
-import { PremiumFooter } from '@/components/landing/PremiumFooter';
-import '@/components/landing/premium-home.css';
-import { usePageSeo } from '@/hooks/usePageSeo';
-import { homeSeo } from '@/lib/pageSeo';
+import { LandingHero } from '@/features/landing/LandingHero';
+import { OrderWalkthrough } from '@/features/landing/OrderWalkthrough';
+import { IndustryShowcase } from '@/features/landing/IndustryShowcase';
+import { Features } from '@/features/landing/Features';
+import { StorefrontGallery } from '@/features/landing/StorefrontGallery';
+import { LandingFaq } from '@/features/landing/LandingFaq';
+import { LandingContact } from '@/features/landing/LandingContact';
+import { PublicPlans,usePublishedWebsite } from '@/features/landing/PublicPlans';
+import { PremiumFooter } from '@/features/landing/PremiumFooter';
+import '@/features/landing/premium-home.css';
+import { usePageSeo } from '@/shared/hooks/usePageSeo';
+import { homeSeo } from '@/shared/lib/pageSeo';
 
 export default function HomePage() {
   usePageSeo(homeSeo);

@@ -1,6 +1,6 @@
 import { Check, Search } from 'lucide-react';
 import { useState } from 'react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata, SectionWithItems } from '@/types/business';
 
 function getCareTags(metadata: ItemMetadata): string[] {

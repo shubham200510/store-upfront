@@ -91,7 +91,7 @@ from public.item_addons a join public.items i on i.id = a.item_id
 where a.business_id <> i.business_id;
 ```
 
-Run `tests/shop-foundation.sql` on the migrated test database. It uses two
+Run `tests/database/shop-foundation.sql` on the migrated test database. It uses two
 synthetic shops in a rolled-back transaction and exercises owner permissions,
 starter retries, the draft quota and the add-on foreign key.
 

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/lib/whatsapp';
+import { buildWhatsAppBookingUrl, normalizeIndianPhone } from '@/shared/lib/whatsapp';
 import type { Business } from '@/types/business';
 import type { TrackEventFn } from '@/types/template';
 

@@ -1,18 +1,19 @@
-import { ThemeStudio } from '@/components/admin/ThemeStudio';
+import { ThemeStudio } from '@/features/shops/ThemeStudio';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ConsoleLayout } from '@/components/admin/ConsoleLayout';
-import { AgencyOperations, adminTabs } from '@/components/admin/AgencyOperations';
-import type { AgencyTab } from '@/components/admin/AgencyOperations';
-import { OwnerInvitationPanel } from '@/components/admin/OwnerInvitationPanel';
-import { AnalyticsSummaryCards } from '@/components/admin/AnalyticsSummaryCards';
-import { BusinessFormModal } from '@/components/admin/BusinessFormModal';
-import { CatalogEditor } from '@/components/admin/CatalogEditor';
-import { QrStandeeModal } from '@/components/admin/QrStandeeModal';
-import { buttonClass, errorText } from '@/components/admin/adminUi';
-import { useAdminWorkspace } from '@/hooks/useAdminWorkspace';
-import { toggleBusinessActive } from '@/lib/adminApi';
-import { getStorefrontUrl } from '@/lib/qr';
+import { ConsoleLayout } from '@/shared/console/ConsoleLayout';
+import { AgencyOperations } from '@/features/agency/AgencyOperations';
+import { adminTabs } from '@/features/agency/useOperations';
+import type { AgencyTab } from '@/features/agency/useOperations';
+import { OwnerInvitationPanel } from '@/features/agency/OwnerInvitationPanel';
+import { AnalyticsSummaryCards } from '@/features/owner/AnalyticsSummaryCards';
+import { BusinessFormModal } from '@/features/agency/BusinessFormModal';
+import { CatalogEditor } from '@/features/catalog/CatalogEditor';
+import { QrStandeeModal } from '@/features/qr/QrStandeeModal';
+import { buttonClass, errorText } from '@/shared/console/adminUi';
+import { useAdminWorkspace } from '@/features/shops/useAdminWorkspace';
+import { toggleBusinessActive } from '@/data/shops';
+import { getStorefrontUrl } from '@/shared/lib/qr';
 import type { Business } from '@/types/business';
 
 function AgencyDashboard() {

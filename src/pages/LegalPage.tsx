@@ -1,15 +1,16 @@
+import { sellerDetails } from '@/data/storefront';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Store } from 'lucide-react';
 import { platform, brand, supportEmail, supportPhone, updateDate, updated, policyUrl, type Policy } from '@/config/legal';
 import { policyText } from '@/config/policyText';
-import { usePageSeo } from '@/hooks/usePageSeo';
-import { SITE_ORIGIN } from '@/lib/pageSeo';
-import { slugProblem } from '@/lib/reservedSlugs';
-import { normalizeIndianPhone } from '@/lib/whatsapp';
-import { publicCatalog } from '@/lib/supabase';
-import { PolicyLinks, Copyright } from '@/components/legal/PolicyLinks';
-import { CookieSettings } from '@/components/legal/CookieControls';
+import { usePageSeo } from '@/shared/hooks/usePageSeo';
+import { SITE_ORIGIN } from '@/shared/lib/pageSeo';
+import { slugProblem } from '@/config/reservedSlugs';
+import { normalizeIndianPhone } from '@/shared/lib/whatsapp';
+import { publicCatalog } from '@/data/supabase';
+import { PolicyLinks, Copyright } from '@/features/legal/PolicyLinks';
+import { CookieSettings } from '@/features/legal/CookieControls';
 import type { Business } from '@/types/business';
 
 type Seller = Pick<Business,'name'|'address'|'slug'|'city'|'whatsapp_number'|'phone'>;
@@ -20,13 +21,11 @@ function SellerContact({slug}:{slug:string}){
     const controller=new AbortController();
     async function load(){
       if(!publicCatalog){
-        const { getDemoStorefront } = await import('@/lib/adminApi');
+        const { getDemoStorefront } = await import('@/fixtures/demoStore');
         const demo=await getDemoStorefront(slug);
         return demo?.business.is_active ? demo.business : null;
       }
-      const {data}=await publicCatalog.from('businesses')
-        .select('name,address,slug,city,whatsapp_number,phone')
-        .eq('is_active',true).eq('slug',slug).abortSignal(controller.signal).maybeSingle();
+      const {data}=await sellerDetails(slug, controller.signal);
       return data;
     }
     void load().catch(()=>null).then(row=>{if(!controller.signal.aborted)setSeller(row)});

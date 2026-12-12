@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { recordBusinessEvent, resolveActiveBusiness } from '@/hooks/useBusiness';
-import { getGoogleReviewDestination, getStorefrontUrl, tableFromUrl,tableQuery } from '@/lib/qr';
+import { recordBusinessEvent, resolveActiveBusiness } from '@/data/storefront';
+import { getGoogleReviewDestination, getStorefrontUrl, tableFromUrl,tableQuery } from '@/shared/lib/qr';
 import type { AnalyticsEventType } from '@/types/business';
 
 const analyticsTimeoutMs = 200;

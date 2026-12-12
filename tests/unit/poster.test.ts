@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogDraft } from '../../supabase/functions/catalog-draft/handler';
 import { usableCaption } from '../../supabase/functions/catalog-draft/poster';
-import { posterChoices } from '../../src/lib/statusPoster';
+import { posterChoices } from '../../src/features/posters/posterCanvas';
 import type { Business,Section,Item } from '../../src/types/business';
 
 const shop = '10000000-0000-4000-8000-000000000001';

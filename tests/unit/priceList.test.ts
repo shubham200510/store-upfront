@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readPriceList } from '../../src/lib/priceList';
+import { readPriceList } from '../../src/features/catalog/import/priceList';
 
 test('plain lists preserve section, names, quantities and decimal prices', () => {
   assert.deepEqual(readPriceList('ચા ₹20\nCoffee:\nFilter (200 ml) - 40.50', 'Drinks'), [

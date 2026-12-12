@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata, ItemVariant } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 

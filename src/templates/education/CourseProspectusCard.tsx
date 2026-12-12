@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata } from '@/types/business';
 
 export function getCourseTags(metadata: ItemMetadata): string[] {

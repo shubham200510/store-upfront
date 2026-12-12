@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { upiCheckout } from '../../supabase/functions/upi-checkout/handler.ts';
-import { tableFromUrl, tableQuery } from '../../src/lib/qr.ts';
+import { tableFromUrl, tableQuery } from '../../src/shared/lib/qr.ts';
 
 const id = 'a0000000-0000-4000-8000-000000000001',
   key = crypto.randomUUID();

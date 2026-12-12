@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogDraft } from '../../supabase/functions/catalog-draft/handler';
-import { catalogStarters } from '../../src/config/catalogStarters';
+import { catalogStarters } from '../../src/features/catalog/catalogStarters';
 import { BUSINESS_CATEGORIES } from '../../src/types/business';
 
 const settings = { url: 'https://example.invalid', anonKey: 'test', apiKey: 'test', model: 'test' };

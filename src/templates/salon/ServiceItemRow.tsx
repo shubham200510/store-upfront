@@ -1,6 +1,6 @@
 import { Check, Clock } from 'lucide-react';
 import { useState } from 'react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 import type { Item, ItemMetadata } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 

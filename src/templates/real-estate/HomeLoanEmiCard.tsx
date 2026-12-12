@@ -1,6 +1,6 @@
 import { ArrowUpRight, Calculator } from 'lucide-react';
 import { useState } from 'react';
-import { formatINR } from '@/lib/format';
+import { formatINR } from '@/shared/lib/format';
 
 const loanRange = { min: 2_500_000, max: 20_000_000, step: 100_000 };
 const interestRange = { min: 7.5, max: 11, step: 0.05 };

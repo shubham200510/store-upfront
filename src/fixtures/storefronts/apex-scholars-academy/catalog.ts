@@ -1,0 +1,213 @@
+import type { BusinessStorefrontData } from '@/types/business';
+import { sectionDefaults, itemDefaults, mediaDefaults, taggedMetadata } from '../defaults.ts';
+import { business } from './profile.ts';
+
+const apexFoundationId = '20000000-0000-4000-8000-000000000040';
+const apexEntranceId = '20000000-0000-4000-8000-000000000041';
+const apexSkillsId = '20000000-0000-4000-8000-000000000042';
+
+const storefront: BusinessStorefrontData = {
+  business,
+  sections: [
+    {
+      ...sectionDefaults,
+      id: apexFoundationId,
+      business_id: business.id,
+      title: 'Class 9–10 Board Foundation',
+      subtitle: 'CBSE and ICSE foundations, revision and board practice.',
+      sort_order: 1,
+      items: [
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000118',
+          business_id: business.id,
+          section_id: apexFoundationId,
+          name: 'Class 9 Maths & Science Foundation',
+          description: 'Build an algebra and geometry foundation, then cover motion, matter and basic biology through guided problem sets.\nWeekly topic tests and an optional doubt-clearing session help students review each unit.',
+          unit_label: '/ year',
+          price: 18000,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: 'morning', name: 'Morning Batch (7 AM)', price: 18000 },
+            { id: 'evening', name: 'Evening Batch (5 PM)', price: 20000 },
+          ], ['Free Demo Class', 'CBSE / ICSE', 'Small Batch (1:20)']),
+          sort_order: 1,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000119',
+          business_id: business.id,
+          section_id: apexFoundationId,
+          name: 'Class 10 Board Intensive',
+          description: 'Work through board-style questions in maths, science and English. Topic tests lead into timed sample papers and individual feedback on written answers.\nAsk the counseling desk about the CBSE or ICSE track.',
+          unit_label: '/ plan',
+          price: 6400,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: 'quarterly', name: 'Quarterly Plan', price: 6400 },
+            { id: 'annual', name: 'Annual Plan', price: 22400 },
+          ], ['Free Demo Class', 'CBSE / ICSE', 'Printed Notes']),
+          sort_order: 2,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000120',
+          business_id: business.id,
+          section_id: apexFoundationId,
+          name: 'Class 10 Board Revision Camp',
+          description: 'Review high-weightage chapters in six weeks. Sessions include timed board papers, marking-scheme practice and an individual revision plan.',
+          unit_label: '/ course',
+          price: 7600,
+          metadata: taggedMetadata([
+            { id: 'weekday', name: 'Weekday Batch (6 PM)', price: 7600 },
+            { id: 'weekend', name: 'Weekend Batch (10 AM)', price: 8000 },
+          ], ['CBSE / ICSE', 'Printed Notes']),
+          sort_order: 3,
+        },
+      ],
+    },
+    {
+      ...sectionDefaults,
+      id: apexEntranceId,
+      business_id: business.id,
+      title: 'JEE & NEET Target Batches',
+      subtitle: 'Exam preparation for Class 11–12 and repeat candidates.',
+      sort_order: 2,
+      items: [
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000121',
+          business_id: business.id,
+          section_id: apexEntranceId,
+          name: 'JEE Main & Advanced Target',
+          description: 'Study mechanics, physical chemistry and calculus with graded problem sets. Monthly cumulative mock exams cover the JEE Main and Advanced formats.\nDoubt sessions help students revisit difficult questions from each mock.',
+          unit_label: '/ year',
+          price: 58000,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: 'morning', name: 'Morning Batch (7 AM)', price: 58000 },
+            { id: 'evening', name: 'Evening Batch (5 PM)', price: 62000 },
+          ], ['Free Demo Class', 'Scholarship Test', 'Small Batch (1:20)']),
+          sort_order: 1,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000122',
+          business_id: business.id,
+          section_id: apexEntranceId,
+          name: 'NEET UG Target',
+          description: 'Study NCERT biology, physics and chemistry with chapter question banks and mixed-subject tests. Full-length OMR practice includes a follow-up review of skipped and incorrect questions.',
+          unit_label: '/ year',
+          price: 54000,
+          is_bestseller: true,
+          metadata: taggedMetadata([
+            { id: 'morning', name: 'Morning Batch (8 AM)', price: 54000 },
+            { id: 'evening', name: 'Evening Batch (6 PM)', price: 58000 },
+          ], ['Free Demo Class', 'Scholarship Test', 'Printed Notes']),
+          sort_order: 2,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000123',
+          business_id: business.id,
+          section_id: apexEntranceId,
+          name: 'PCB Mock Test Series',
+          description: 'Sit timed physics, chemistry and biology papers and get topic-level feedback. Review common errors in a guided session after each mock.',
+          unit_label: '/ quarter',
+          price: 4800,
+          metadata: taggedMetadata([
+            { id: 'saturday', name: 'Saturday Batch (10 AM)', price: 4800 },
+            { id: 'sunday', name: 'Sunday Batch (11 AM)', price: 5200 },
+          ], ['Printed Notes', 'Small Batch (1:20)']),
+          sort_order: 3,
+        },
+      ],
+    },
+    {
+      ...sectionDefaults,
+      id: apexSkillsId,
+      business_id: business.id,
+      title: 'Coding & Spoken English',
+      subtitle: 'Small-group practice in computing and communication.',
+      sort_order: 3,
+      items: [
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000124',
+          business_id: business.id,
+          section_id: apexSkillsId,
+          name: 'Python Coding Lab',
+          description: 'Learn variables, loops and functions through small Python projects. Build a quiz or budget tracker and explain how it works in the final session.',
+          unit_label: '/ course',
+          price: 9200,
+          metadata: taggedMetadata([
+            { id: 'weekday', name: 'Weekday Batch (5 PM)', price: 9200 },
+            { id: 'weekend', name: 'Weekend Batch (11 AM)', price: 9800 },
+          ], ['Free Demo Class', 'Small Batch (1:20)']),
+          sort_order: 1,
+        },
+        {
+          ...itemDefaults,
+          id: '30000000-0000-4000-8000-000000000125',
+          business_id: business.id,
+          section_id: apexSkillsId,
+          name: 'Spoken English & Presentation',
+          description: 'Practise conversation, pronunciation and short presentations in small groups. Peer feedback and a final speaking exercise help students track their progress.',
+          unit_label: '/ course',
+          price: 6600,
+          metadata: taggedMetadata([
+            { id: 'morning', name: 'Morning Batch (9 AM)', price: 6600 },
+            { id: 'evening', name: 'Evening Batch (6 PM)', price: 7200 },
+          ], ['Free Demo Class', 'Small Batch (1:20)']),
+          sort_order: 2,
+        },
+      ],
+    },
+  ],
+  offers: [
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000048',
+      business_id: business.id,
+      type: 'offer_banner',
+      title: '2026–27 Admissions Open',
+      subtitle: 'Ask the counseling desk about the next scholarship test and available batches.',
+      image_url: null,
+      sort_order: 1,
+    },
+  ],
+  gallery: [
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000049',
+      business_id: business.id,
+      type: 'gallery_photo',
+      title: 'Campus architecture',
+      subtitle: null,
+      image_url: 'https://images.unsplash.com/photo-1604032685517-bcde6606ee91?auto=format&fit=crop&w=840&q=80',
+      sort_order: 1,
+    },
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000050',
+      business_id: business.id,
+      type: 'gallery_photo',
+      title: 'Classroom',
+      subtitle: null,
+      image_url: 'https://images.unsplash.com/photo-1636772523547-5577d04e8dc1?auto=format&fit=crop&w=840&q=80',
+      sort_order: 2,
+    },
+    {
+      ...mediaDefaults,
+      id: '40000000-0000-4000-8000-000000000051',
+      business_id: business.id,
+      type: 'gallery_photo',
+      title: 'Library and study tables',
+      subtitle: null,
+      image_url: 'https://images.unsplash.com/photo-1767102060241-130cb9260718?auto=format&fit=crop&w=840&q=80',
+      sort_order: 3,
+    },
+  ],
+};
+
+export default storefront;

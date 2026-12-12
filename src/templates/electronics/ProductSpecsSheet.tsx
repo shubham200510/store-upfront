@@ -1,5 +1,5 @@
-import { BottomSheet } from '@/components/animations/BottomSheet';
-import { formatINR } from '@/lib/format';
+import { BottomSheet } from '@/shared/animations/BottomSheet';
+import { formatINR } from '@/shared/lib/format';
 import type { Item } from '@/types/business';
 import type { TemplateProps } from '@/types/template';
 import { ElectronicsOptions, ElectronicsPhoto, ElectronicsQuantity, getElectronicsTags, getElectronicsVariant } from './ElectronicsProductCard';
