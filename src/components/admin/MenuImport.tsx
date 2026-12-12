@@ -87,7 +87,7 @@ export function MenuImport({ shop, category, aiEnabled, onChange }: {
         {aiEnabled && <label>Or choose a price list photo<input key={fileKey} type="file" accept="image/jpeg,image/png,image/webp" disabled={!!text.trim()}
           onChange={e => setPhoto(e.target.files?.[0])} /></label>}
         {photo && <button type="button" onClick={() => { setPhoto(undefined); setFileKey(k => k+1); }}>Remove photo</button>}
-        <p className="text-sm">One item per line, up to 80 at a time. {aiEnabled && 'Photos and unstructured lists are sent to AI. Use only public catalog information.'}</p>
+        <p className="text-sm">One item per line, up to 80 at a time. {aiEnabled && 'Photos and unstructured lists go to AI. Only use public price lists. Do not upload prescriptions, bills, customer details or private information.'}</p>
         <button type="button" className={buttonClass} disabled={!photo && !text.trim()} onClick={() => void extract()}>{busy ? 'Reading…' : 'Preview items'}</button>
       </> : <form onSubmit={e => { e.preventDefault(); void publish(); }} className="space-y-2">
         {rows.map((row,index) => <div key={index} className="grid gap-2 sm:grid-cols-4">
